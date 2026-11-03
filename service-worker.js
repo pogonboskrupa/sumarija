@@ -1,6 +1,6 @@
 // ========== Service Worker - Offline Support ==========
 
-const CACHE_VERSION = 'v172';
+const CACHE_VERSION = 'v173';
 const CACHE_NAME = `sumarija-cache-${CACHE_VERSION}`;
 
 // Resursi koji se keširaju odmah pri instalaciji — aplikacija se tako otvara offline već
@@ -61,6 +61,10 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
 
     if (request.method !== 'GET') return;
+
+    // APK/preuzimanja — nikad kroz SW: navigate grana bi nakon 3 s vratila keširani index.html
+    // umjesto fajla (3 MB APK na sporoj vezi), pa "Preuzmi aplikaciju" otvori aplikaciju umjesto APK-a.
+    if (url.origin === self.location.origin && (url.pathname.includes('/downloads/') || /\.apk$/i.test(url.pathname))) return;
 
     // Google Apps Script — ne interceptuj (fetchWithCache u app.js ima stale fallback)
     if (url.hostname === 'script.google.com') return;

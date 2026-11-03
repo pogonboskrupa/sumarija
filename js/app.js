@@ -12699,7 +12699,12 @@ try {
 
         function downloadAppFromPrompt() {
             // Isti link kao stavka menija "⬇️ Preuzmi aplikaciju"
-            window.open(encodeURI('/downloads/Šumarija.apk'), '_blank');
+            var a = document.createElement('a');
+            a.href = encodeURI('/downloads/Šumarija.apk');
+            a.download = 'Šumarija.apk';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
             // Poruka se ne vraća ni ako korisnik nije završio instalaciju —
             // dugme "⬇️ Preuzmi aplikaciju" ostaje trajno dostupno u meniju ⚙️.
             dismissInstallPrompt();
