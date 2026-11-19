@@ -61,6 +61,16 @@ Dvije godine (default tekuća vs prethodna). Prikaz: sječa i otprema po mjeseci
 3. Tab "Uporedba godina".
 Svaka faza se spaja u main zasebno; backend zahtijeva ručni deploy (New version).
 
+## Dopuna (2026-11-19): godišnje preseljenje završenih odjela
+Plan vlasnika: u glavnom folderu odjela su samo odjeli koji se siječu u tekućoj godini. Početkom nove godine odjeli završeni prošle godine prebacuju se u folder `<GODINA> ODJELI` (npr. `2026 ODJELI`), a odjeli koji se nastavljaju ostaju. Do kraja godine se dogovara konačni postupak.
+
+Šta to znači za dizajn (činjenice iz koda): `syncIndexSheet()` **briše cijeli** `INDEKS_PRIMKA`/`INDEKS_OTPREMA` i ponovo ga gradi iz fajlova u `ODJELI_FOLDER_ID`; `INDEKS_DODAJ_NOVE()` (dugme sinhronizacije) samo dodaje. Odjeli i `STANJE_ZALIHA` se vide iz glavnog foldera.
+- **Redoslijed na kraju godine (obavezan):** 1) zatvori godinu (arhiva se pravi dok su svi odjeli još u glavnom folderu / živom INDEKS-u), 2) prebaci završene odjele u `<GODINA> ODJELI`, 3) tek onda puni rebuild INDEKS-a. Rebuild prije zatvaranja bi iz žive baze izbacio 2026 redove preseljenih odjela (ostaju samo u fajlovima u novom folderu, ne u arhivi).
+- **Zaštita:** zatvaranje godine pored provjere zbirova u INDEKS-u provjerava i zbir u fajlovima odjela (glavni folder + folder `<GODINA> ODJELI` ako je podešen); `syncIndexSheet` upozorava/odbija puni rebuild ako prethodna godina nije zatvorena a postoje 2026 redovi koji bi nestali.
+- **Poslije preseljenja:** živa baza i Stanje zaliha sadrže samo aktivne odjele (cilj vlasnika). Odjel koji se nastavlja zadržava i svoje redove iz prethodne godine u fajlu (zaliha se računa kontinuirano); prikaz prošle godine uvijek dolazi iz arhive.
+- **Arhiva** pamti listu odjela koje sadrži i ID foldera `<GODINA> ODJELI` (ako postoji) u listu `ARHIVA_INFO`.
+- Otvoreno za dogovor do kraja godine: da li se folder `<GODINA> ODJELI` čita pri zatvaranju (preporuka: da, kao dodatna provjera potpunosti), i ko pokreće rebuild.
+
 ## Testiranje
 Apps Script se ne može pokrenuti lokalno: backend logika ide u čiste funkcije (filtriranje po godini, zbirovi, provjera jednakosti) koje se testiraju u Nodeu; frontend kroz Playwright sa mock odgovorima (izbornik godine, traka arhive, skrivene forme, uporedba). Ručni test na pravom backendu: zatvoriti probnu godinu (npr. 2025) i uporediti brojeve.
 
