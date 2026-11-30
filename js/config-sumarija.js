@@ -141,6 +141,11 @@
         ]
     };
 
+    // ---- 7. PREBACIVANJE PROFILA (zajednički desktop) ----
+    // Samo ovi korisnici (korisničko ime, mala slova) vide "Promijeni profil" i brzu prijavu, i to samo
+    // na desktop ekranu. Šifre se NE upisuju ovdje — pamte se lokalno nakon prve prijave.
+    var PROFILI_PREBACIVANJE = ['jasminporic', 'harbasm', 'irfanh'];
+
     // ============================================================
     // IZVEDENE VRIJEDNOSTI — ne mijenjati ručno
     // ============================================================
@@ -171,6 +176,7 @@
         PLAN_ENTRIES_MAPA: PLAN_ENTRIES_MAPA,
         PLAN_ENTRIES_NAREDNA: PLAN_ENTRIES_NAREDNA,
         POSLOVODJA_RADILISTA_OSNOVNI: POSLOVODJA_RADILISTA_OSNOVNI,
-        POSLOVODJA_RADILISTA_KARTA: POSLOVODJA_RADILISTA_KARTA
+        POSLOVODJA_RADILISTA_KARTA: POSLOVODJA_RADILISTA_KARTA,
+        PROFILI_PREBACIVANJE: PROFILI_PREBACIVANJE
     };
 })();

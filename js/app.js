@@ -2,7 +2,7 @@
         // izvor istine je fajl VERSION u root-u repozitorija. Ručno se povećava
         // (minor+1) uz SVAKI novi commit (ne samo pri merge-u u main) — nema CI
         // koraka, ovo se ažurira direktno u istom commit-u koji nosi stvarnu izmjenu.
-        const APP_VERSION = '2.149';
+        const APP_VERSION = '2.150';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -1774,7 +1774,7 @@ try {
                 // Registruj vlasnika keša + offline snapshot (za sesije nastale
                 // prije uvođenja offline prijave — inače bi im nedostajali)
                 try {
-                    localStorage.setItem('sumarija_cache_owner', parsedUser.username || '');
+                    localStorage.setItem('sumarija_cache_owner', typeof _cacheOwnerKey === 'function' ? _cacheOwnerKey(parsedUser.username, parsedUser.type) : (parsedUser.username || ''));
                     if (!localStorage.getItem('sumarija_offline_auth')) {
                         localStorage.setItem('sumarija_offline_auth', JSON.stringify({
                             username: parsedUser.username, pass: savedPass, user: parsedUser

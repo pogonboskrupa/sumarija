@@ -4485,3 +4485,21 @@ body.mapa-fokus .kt-wrap { padding-top: 6px; }
 .oa-table tbody tr:hover td { background-image: linear-gradient(rgba(30,58,95,.06), rgba(30,58,95,.06)); }
 .oa-table tr.oa-total:hover td { background-image: none; }
 .oa-table tr.oa-total td, .oa-table tr.oa-total td.is-subtotal, .oa-table tr.oa-total td.is-total { background: #064e3b !important; color: #fff !important; }
+
+/* ===== Prebacivanje profila (zajednički desktop) ===== */
+#brza-prijava { display: flex; flex-direction: column; gap: 10px; margin: 0 0 18px; }
+.pf-label { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #047857; }
+.pf-ili { text-align: center; font-size: 12px; color: #6b7280; margin-top: 2px; }
+.pf-btn { width: 100%; min-height: 48px; font-size: 17px; font-weight: 700; font-family: inherit; color: #064e3b; background: #ecfdf5; border: 2px solid #6ee7b7; border-radius: 12px; cursor: pointer; padding: 10px 14px; }
+.pf-btn:hover:not(:disabled) { background: #d1fae5; border-color: #059669; }
+.pf-btn.on { background: #fff; color: #047857; border-color: #059669; cursor: default; opacity: .9; }
+.pf-modal { display: none; position: fixed; inset: 0; z-index: 20600; background: rgba(15, 23, 42, .6); align-items: center; justify-content: center; padding: 16px; }
+.pf-modal.show { display: flex; }
+.pf-card { background: #fff; border-radius: 16px; width: 100%; max-width: 420px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 10px; max-height: 92vh; overflow-y: auto; }
+.pf-head { display: flex; justify-content: space-between; align-items: center; font-size: 18px; color: #064e3b; }
+.pf-x, .pf-rm { background: none; border: 1px solid #d1d5db; border-radius: 8px; width: 38px; height: 38px; cursor: pointer; font-size: 15px; color: #6b7280; flex: 0 0 auto; }
+.pf-red { display: flex; gap: 8px; align-items: center; }
+.pf-prazno { color: #6b7280; margin: 4px 0; }
+.pf-dodaj summary { cursor: pointer; font-weight: 700; color: #047857; padding: 8px 2px; }
+.pf-dodaj input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 10px; margin: 6px 0; }
+.pf-err { color: #b91c1c; font-size: 13px; margin: 2px 0 6px; }
