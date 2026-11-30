@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.0" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.0" as="style">
+    <link rel="preload" href="css/main.css?v=2.1" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.1" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.0">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.0">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.0">
+    <link rel="stylesheet" href="css/main.css?v=2.1">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.1">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.1">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,30 +49,30 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.0" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.0" defer></script>
-    <script src="js/print-utils.js?v=2.0" defer></script>
-    <script src="js/kubikator.js?v=2.0" defer></script>
-    <script src="js/sihtarica.js?v=2.0" defer></script>
+    <script src="js/config-sumarija.js?v=2.1" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.1" defer></script>
+    <script src="js/print-utils.js?v=2.1" defer></script>
+    <script src="js/kubikator.js?v=2.1" defer></script>
+    <script src="js/sihtarica.js?v=2.1" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.0" defer></script>
-    <script src="data-sync.js?v=2.0" defer></script>
+    <script src="idb-helper.js?v=2.1" defer></script>
+    <script src="data-sync.js?v=2.1" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.0" defer></script>
-    <script src="js/app.js?v=2.0" defer></script>
-    <script src="js/auth.js?v=2.0" defer></script>
-    <script src="js/ui.js?v=2.0" defer></script>
-    <script src="js/drag-scroll.js?v=2.0" defer></script>
-    <script src="js/charts.js?v=2.0" defer></script>
-    <script src="js/godisnji-plan.js?v=2.0" defer></script>
-    <script src="js/karta-odjela.js?v=2.0" defer></script>
-    <script src="js/mapa-radnika.js?v=2.0" defer></script>
-    <script src="js/notifications.js?v=2.0" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.0" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.0" defer></script>
-    <script src="js/profili.js?v=2.0" defer></script>
+    <script src="js/utils.js?v=2.1" defer></script>
+    <script src="js/app.js?v=2.1" defer></script>
+    <script src="js/auth.js?v=2.1" defer></script>
+    <script src="js/ui.js?v=2.1" defer></script>
+    <script src="js/drag-scroll.js?v=2.1" defer></script>
+    <script src="js/charts.js?v=2.1" defer></script>
+    <script src="js/godisnji-plan.js?v=2.1" defer></script>
+    <script src="js/karta-odjela.js?v=2.1" defer></script>
+    <script src="js/mapa-radnika.js?v=2.1" defer></script>
+    <script src="js/notifications.js?v=2.1" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.1" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.1" defer></script>
+    <script src="js/profili.js?v=2.1" defer></script>
 
     <style>
         @media print {
@@ -2369,7 +2369,7 @@
             <div class="page-header">
                 <div class="page-header-left">
                     <h1>🪓 SJEČA</h1>
-                    <p>Pregled sječe zadnjih 10 dana po danima i odjelima</p>
+                    <p id="poslovodja-sjeca-podnaslov">Pregled sječe po danima i odjelima</p>
                 </div>
                 <div class="page-header-right">
                     <button class="btn btn-primary" onclick="loadPoslovodjaSjeca()">🔄 Osvježi</button>
@@ -2379,10 +2379,15 @@
                 <p style="margin: 0; color: #1e40af; font-weight: 600;">📍 Vaša radilišta: <span id="poslovodja-radilista-list-sjeca"></span></p>
             </div>
 
+            <div class="dash-chips posl-period-chips" role="group" aria-label="Period">
+                <button type="button" class="sz-chip" data-period="5" onclick="setPoslovodjaPeriod('5')">Zadnjih 5 dana</button>
+                <button type="button" class="sz-chip" data-period="m1" onclick="setPoslovodjaPeriod('m1')">Zadnji mjesec</button>
+                <button type="button" class="sz-chip" data-period="m3" onclick="setPoslovodjaPeriod('m3')">Zadnja 3 mjeseca</button>
+            </div>
             <!-- Sječa po danima -->
             <div class="section">
-                <h2 style="color: #059669; margin-bottom: 15px;">📅 SJEČA - Zadnjih 10 dana</h2>
-                <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                <h2 id="poslovodja-sjeca-naslov" style="color: #059669; margin-bottom: 15px;">📅 SJEČA - Zadnjih 5 dana</h2>
+                <div class="dash-scroll">
                     <table class="monthly-table" id="poslovodja-sjeca-table">
                         <thead id="poslovodja-sjeca-header"></thead>
                         <tbody id="poslovodja-sjeca-body"></tbody>
@@ -2396,7 +2401,7 @@
             <div class="page-header">
                 <div class="page-header-left">
                     <h1>🚛 OTPREMA</h1>
-                    <p>Pregled otpreme po danima (odjel, otpremač, kupac, sortimenti)</p>
+                    <p id="poslovodja-otprema-podnaslov">Pregled otpreme po danima (odjel, otpremač, kupac, sortimenti)</p>
                 </div>
                 <div class="page-header-right">
                     <button class="btn btn-primary" onclick="loadPoslovodjaOtprema()">🔄 Osvježi</button>
@@ -2406,10 +2411,15 @@
                 <p style="margin: 0; color: #1e40af; font-weight: 600;">📍 Vaša radilišta: <span id="poslovodja-radilista-list-otprema"></span></p>
             </div>
 
+            <div class="dash-chips posl-period-chips" role="group" aria-label="Period">
+                <button type="button" class="sz-chip" data-period="5" onclick="setPoslovodjaPeriod('5')">Zadnjih 5 dana</button>
+                <button type="button" class="sz-chip" data-period="m1" onclick="setPoslovodjaPeriod('m1')">Zadnji mjesec</button>
+                <button type="button" class="sz-chip" data-period="m3" onclick="setPoslovodjaPeriod('m3')">Zadnja 3 mjeseca</button>
+            </div>
             <!-- Otprema po danima -->
             <div class="section">
-                <h2 style="color: #dc2626; margin-bottom: 15px;">📅 OTPREMA - Po danima</h2>
-                <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                <h2 id="poslovodja-otprema-naslov" style="color: #dc2626; margin-bottom: 15px;">📅 OTPREMA - Zadnjih 5 dana</h2>
+                <div class="dash-scroll">
                     <table class="monthly-table" id="poslovodja-otprema-table">
                         <thead id="poslovodja-otprema-header"></thead>
                         <tbody id="poslovodja-otprema-body"></tbody>
