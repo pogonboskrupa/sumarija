@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.0';
+        const APP_VERSION = '2.1';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -3973,12 +3973,58 @@ try {
         }
 
         // Helper: procesira primke podatke za poslovođa sječa tab
+        // ---- POSLOVOĐA SJEČA/OTPREMA: izbor perioda (zadnjih 5 dana / zadnji mjesec / zadnja 3 mjeseca) ----
+        const POSL_PERIODI = {
+            '5':  { label: 'Zadnjih 5 dana' },
+            'm1': { label: 'Zadnji mjesec' },
+            'm3': { label: 'Zadnja 3 mjeseca' }
+        };
+        let _poslPeriod = (function () { try { const v = localStorage.getItem('posl_period'); return POSL_PERIODI[v] ? v : '5'; } catch (_) { return '5'; } })();
+
+        function poslPeriodStart() {
+            const d = new Date();
+            if (_poslPeriod === 'm1') d.setMonth(d.getMonth() - 1);
+            else if (_poslPeriod === 'm3') d.setMonth(d.getMonth() - 3);
+            else d.setDate(d.getDate() - 5);
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        function poslPeriodText() {
+            const f = d => String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+            return `${POSL_PERIODI[_poslPeriod].label} (${f(poslPeriodStart())} – ${f(new Date())})`;
+        }
+
+        function osvjeziPoslPeriodUI() {
+            const lbl = POSL_PERIODI[_poslPeriod].label;
+            document.querySelectorAll('.posl-period-chips .sz-chip').forEach(c => {
+                const on = c.dataset.period === _poslPeriod;
+                c.classList.toggle('active', on);
+                c.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            [['poslovodja-sjeca-naslov', '📅 SJEČA — '], ['poslovodja-otprema-naslov', '📅 OTPREMA — ']].forEach(([id, pre]) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = pre + lbl;
+            });
+            [['poslovodja-sjeca-podnaslov', 'Pregled sječe po danima i odjelima — '], ['poslovodja-otprema-podnaslov', 'Pregled otpreme po danima (odjel, otpremač, kupac, sortimenti) — ']].forEach(([id, pre]) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = pre + poslPeriodText();
+            });
+        }
+
+        function setPoslovodjaPeriod(p) {
+            if (!POSL_PERIODI[p]) return;
+            _poslPeriod = p;
+            try { localStorage.setItem('posl_period', p); } catch (_) {}
+            osvjeziPoslPeriodUI();
+            if (window.currentTab === 'poslovodja-sjeca') loadPoslovodjaSjeca();
+            else if (window.currentTab === 'poslovodja-otprema') loadPoslovodjaOtprema();
+        }
+
         function processPrimkeForSjeca(primkeData) {
             const today = new Date();
             today.setHours(23, 59, 59, 999);
-            const tenDaysAgo = new Date();
-            tenDaysAgo.setDate(tenDaysAgo.getDate() - 10);
-            tenDaysAgo.setHours(0, 0, 0, 0);
+            const tenDaysAgo = poslPeriodStart();
 
             const radilista = getPoslovodjaRadilista();
             const userFullName = currentUser.fullName.toUpperCase().trim();
@@ -4027,6 +4073,7 @@ try {
 
             const radilista = getPoslovodjaRadilista();
             document.getElementById('poslovodja-radilista-list-sjeca').textContent = radilista.join(', ');
+            osvjeziPoslPeriodUI();
 
             // 🚀 TURBO: instant renderovanje iz keša
             var hasCached = false;
@@ -4079,7 +4126,7 @@ try {
 
             if (data.length === 0) {
                 headerElem.innerHTML = '';
-                bodyElem.innerHTML = '<tr><td colspan="100%" style="text-align: center; padding: 40px; color: #4b5563;">Nema podataka za zadnjih 10 dana</td></tr>';
+                bodyElem.innerHTML = '<tr><td colspan="100%" style="text-align: center; padding: 40px; color: #4b5563;">Nema podataka za izabrani period: ' + POSL_PERIODI[_poslPeriod].label.toLowerCase() + '</td></tr>';
                 return;
             }
 
@@ -4178,9 +4225,7 @@ try {
         function processOtpremeForOtprema(otpremeData) {
             const today = new Date();
             today.setHours(23, 59, 59, 999);
-            const tenDaysAgo = new Date();
-            tenDaysAgo.setDate(tenDaysAgo.getDate() - 10);
-            tenDaysAgo.setHours(0, 0, 0, 0);
+            const tenDaysAgo = poslPeriodStart();
 
             const radilista = getPoslovodjaRadilista();
             const userFullName = currentUser.fullName.toUpperCase().trim();
@@ -4231,6 +4276,7 @@ try {
 
             const radilista = getPoslovodjaRadilista();
             document.getElementById('poslovodja-radilista-list-otprema').textContent = radilista.join(', ');
+            osvjeziPoslPeriodUI();
 
             // 🚀 TURBO: instant renderovanje iz keša
             var hasCached = false;
@@ -4283,7 +4329,7 @@ try {
 
             if (data.length === 0) {
                 headerElem.innerHTML = '';
-                bodyElem.innerHTML = '<tr><td colspan="100%" style="text-align: center; padding: 40px; color: #4b5563;">Nema podataka za zadnjih 10 dana</td></tr>';
+                bodyElem.innerHTML = '<tr><td colspan="100%" style="text-align: center; padding: 40px; color: #4b5563;">Nema podataka za izabrani period: ' + POSL_PERIODI[_poslPeriod].label.toLowerCase() + '</td></tr>';
                 return;
             }
 

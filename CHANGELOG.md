@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.1
+- Poslovođa SJEČA i OTPREMA: izbor perioda — zadnjih 5 dana, zadnji mjesec, zadnja 3 mjeseca (pamti se izbor).
+
 ## 2.0 — prva službena verzija
 Sažetak razvoja do ovog trenutka (ranije razvojne oznake do 2.150; 1.0 je preskočen jer je viši broj potreban da klijenti vide nadogradnju):
 - Ispravka petlje "dostupna nova verzija": JS/CSS u `index.html` nose `?v=<verzija>`, a servis worker čuva jedan unos po fajlu.
