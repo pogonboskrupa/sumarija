@@ -7,7 +7,7 @@ Zadnje ažuriranje: v2.142. Ovaj dokument sažima sve što je naučeno kroz preg
 - **Frontend:** statički `index.html` + `js/*.js` (klasične skripte, dijele globalne varijable) + `css/main.css`, `css/table-contrast-fix.css`. PWA sa service workerom (`service-worker.js`, trenutno cache `v171`).
 - **Backend:** Google Apps Script (`apps-script/*.gs`): `main.gs` (doGet routing), `api-handlers.gs`, `services.gs`, `authentication.gs`, `config.gs`, `utils-triggers.gs`, `diagnostic.gs`. Podaci su u Google Sheetu (`BAZA_PODATAKA`: INDEKS_PRIMKA, INDEKS_OTPREMA, DINAMIKA, prijava…).
 - **Keš:** `fetchWithCache(url, cacheKey, force, timeout)`; localStorage `cache_*` sa pametnim TTL-om; veliki kešovi (`cache_primke_sjeca`, `cache_otpreme_tab`) u IndexedDB (`IDB_LARGE_KEYS`). Server dodatno kešira odgovore (`getCachedData/setCachedData`).
-- **Verzija:** `VERSION` fajl i `const APP_VERSION` u `js/app.js` moraju se mijenjati zajedno.
+- **Verzija:** od 1.0 službeno verzioniranje (major.minor[.patch]). Povećava se SAMO skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` zajedno), a opis ide u `CHANGELOG.md`. Raniji brojevi 2.x u ovom dokumentu su razvojne oznake prije 1.0.
 - **Tok rada koji korisnik traži ("MERGAJ U MAIN"):** commit na branch `claude/gifted-ride-xcq4mh` → bump verzije → merge `--no-ff` u `main` → push oba. Bez PR-ova.
 - **Backend se NE deploya sam.** Korisnik ručno lijepi `.gs` fajlove i radi *Deploy → Manage deployments → Edit → New version*. Svaka izmjena `.gs` zahtijeva tu napomenu korisniku.
 
