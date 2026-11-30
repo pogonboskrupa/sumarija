@@ -69,7 +69,7 @@ self.addEventListener('fetch', (event) => {
     // keširana aplikacija (nova verzija stiže pri sljedećem otvaranju). {cache:'no-cache'} =
     // uslovna provjera (304 kad nema promjena) umjesto punog preuzimanja 'reload'.
     if (request.mode === 'navigate') {
-        const fallback = () => caches.match(request, { ignoreSearch: true })
+        const fallback = () => caches.match(request, _OPT)
             .then(c => c || caches.match('index.html') || caches.match('./'))
             .then(c => c || caches.match('offline.html'));
         event.respondWith(new Promise(resolve => {
@@ -84,7 +84,7 @@ self.addEventListener('fetch', (event) => {
     // GeoJSON — cache-first (7.5MB, rijetko se mijenja)
     if (url.pathname.endsWith('.geojson')) {
         event.respondWith(
-            caches.match(request).then(cached => {
+            caches.match(request, _OPT).then(cached => {
                 if (cached) {
                     // Osvježi u pozadini
                     fetch(request).then(resp => { if (resp.ok) _cacheIfOk(resp, request); }).catch(() => {});
@@ -108,7 +108,7 @@ self.addEventListener('fetch', (event) => {
         /(^|\.)tile\.openstreetmap\.org$/.test(url.hostname) ||
         /(^|\.)tile\.opentopomap\.org$/.test(url.hostname)) {
         event.respondWith(
-            caches.match(request).then(cached => cached || fetch(request)
+            caches.match(request, _OPT).then(cached => cached || fetch(request)
                 .then(resp => { _cacheIfOk(resp.clone(), request); return resp; })
                 .catch(() => new Response('', { status: 503 })))
         );
@@ -121,10 +121,10 @@ self.addEventListener('fetch', (event) => {
     if (url.origin === self.location.origin && /\.(js|css)$/.test(url.pathname)) {
         event.respondWith(
             new Promise(resolve => {
-                const t = setTimeout(() => caches.match(request).then(c => c && resolve(c)), 4000);
+                const t = setTimeout(() => caches.match(request, _OPT).then(c => c && resolve(c)), 4000);
                 fetch(request, { cache: 'no-cache' })
                     .then(resp => { clearTimeout(t); _cacheIfOk(resp.clone(), request); resolve(resp); })
-                    .catch(() => { clearTimeout(t); caches.match(request).then(c => resolve(c || new Response('', { status: 503 }))); });
+                    .catch(() => { clearTimeout(t); caches.match(request, _OPT).then(c => resolve(c || new Response('', { status: 503 }))); });
             })
         );
         return;
@@ -137,7 +137,7 @@ self.addEventListener('fetch', (event) => {
     // nikad ne stigne u Cache Storage ni nakon više reload-ova.
     if (/\.(js|css|png|jpg|svg|ico|woff2?)$/.test(url.pathname)) {
         event.respondWith(
-            caches.match(request).then(cached => {
+            caches.match(request, _OPT).then(cached => {
                 const network = fetch(request, { cache: 'no-cache' }).then(resp => { _cacheIfOk(resp.clone(), request); return resp; })
                     .catch(() => cached || new Response('', { status: 503 }));
                 if (cached) event.waitUntil(network.catch(() => {}));
@@ -151,12 +151,24 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
         fetch(request)
             .then(resp => { _cacheIfOk(resp.clone(), request); return resp; })
-            .catch(() => caches.match(request)
+            .catch(() => caches.match(request, _OPT)
                 .then(c => c || new Response(JSON.stringify({ offline: true }), {
                     status: 503, headers: { 'Content-Type': 'application/json' }
                 })))
     );
 });
+
+// JS/CSS dolaze sa ?v=<verzija> (cache-busting iz index.html). U kešu se čuva JEDAN unos po fajlu
+// (bez query-ja), a pronalazi se uz ignoreSearch — tako stara verzija ne može preživjeti pored nove,
+// a offline radi i kad je zahtjev sa drugim ?v=.
+const _OPT = { ignoreSearch: true };
+function _cacheKey(request) {
+    try {
+        const u = new URL(request.url);
+        if (u.origin === self.location.origin && /\.(js|css)$/.test(u.pathname)) return u.origin + u.pathname;
+    } catch (_) {}
+    return request;
+}
 
 function _cacheIfOk(response, request) {
     // status 200 = normalan (isti-origin) odgovor. type 'opaque' = cross-origin
@@ -164,7 +176,7 @@ function _cacheIfOk(response, request) {
     // obzira na stvarni HTTP status, ali Cache API dozvoljava da se ipak snimi
     // i posluži offline (standardan pristup za offline tile keširanje).
     if (response && (response.status === 200 || response.type === 'opaque')) {
-        caches.open(CACHE_NAME).then(c => c.put(request, response));
+        caches.open(CACHE_NAME).then(c => c.put(_cacheKey(request), response));
     }
 }
 

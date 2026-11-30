@@ -1,11 +1,11 @@
-        // VERSION INFO — verzija 1.0 je prva službena (ranije razvojne oznake 2.x su zamijenjene).
-        // Format: major.minor[.patch] (1.0, 1.1, 1.2 ... 2.0; hitna ispravka 1.1.1).
+        // VERSION INFO — službeno verzioniranje počinje od 2.0 (raniji brojevi do 2.150 bili su razvojne oznake).
+        // Format: major.minor[.patch] (2.0, 2.1, 2.2 ... 3.0; hitna ispravka 2.1.1).
         // Izvor istine je fajl VERSION u root-u repozitorija; klijenti ga porede sa APP_VERSION
-        // ("različito" = dostupna nova verzija, pa i povratak na nižu radi). Povećava se skriptom
-        // scripts/bump-version.sh [minor|major|patch] koja ažurira VERSION i ovu konstantu zajedno.
-        // Pravila: minor = novi prikaz/funkcija ili veća izmjena, major = veliki skok (npr. nova
-        // arhitektura), patch = sitna ispravka. Opis svake verzije ide u CHANGELOG.md.
-        const APP_VERSION = '1.0';
+        // ("različito" = dostupna nova verzija). Povećava se SAMO skriptom
+        // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
+        // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
+        // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
+        const APP_VERSION = '2.0';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 

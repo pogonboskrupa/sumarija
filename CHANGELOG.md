@@ -3,8 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
-## 1.0 — prva službena verzija
-Sažetak razvoja do ovog trenutka (ranije razvojne oznake 2.0–2.150):
+## 2.0 — prva službena verzija
+Sažetak razvoja do ovog trenutka (ranije razvojne oznake do 2.150; 1.0 je preskočen jer je viši broj potreban da klijenti vide nadogradnju):
+- Ispravka petlje "dostupna nova verzija": JS/CSS u `index.html` nose `?v=<verzija>`, a servis worker čuva jedan unos po fajlu.
 - Dizajn i pregled: Šumarija Krupa (dashboard), Stanje zaliha, Izvještaji, Kupci, Sječa, Otprema, Karta, Kubikator, pregled i izvještaji za radnike, aktivni odjeli (modal i tab za poslovođe).
 - Brzina i offline: servis worker s pretkeširanjem, brza revalidacija, "zadnje učitano odmah, svježe u pozadini", periodično osvježavanje keša.
 - Poslovođe: prebacivanje profila na zajedničkom desktopu, filter "Tekuća godina — svi odjeli".
