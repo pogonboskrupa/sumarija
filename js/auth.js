@@ -4,9 +4,18 @@
         // Pri prijavi: ako se prijavljuje DRUGI korisnik od vlasnika keša,
         // obriši sav cache_* (privatnost na dijeljenom uređaju). Isti korisnik
         // zadržava keš — to omogućava pun offline rad i poslije odjave.
-        function _clearForeignCacheOnLogin(username) {
+        // Poslovođe dijele jednog "vlasnika keša": svi vide iste podatke iz iste baze (filtrirane po
+        // radilištima, a keševi zavisni od osobe već nose ime u ključu), pa prebacivanje između njih
+        // ne smije brisati keš i offline podatke.
+        function _cacheOwnerKey(username, tip) {
+            const t = String(tip || '').trim().toLowerCase();
+            return (t === 'poslovodja' || t === 'poslovođa') ? 'grupa:poslovodja' : (username || '');
+        }
+
+        function _clearForeignCacheOnLogin(username, tip) {
+            const ownerKey = _cacheOwnerKey(username, tip);
             const owner = localStorage.getItem('sumarija_cache_owner');
-            const uname = (username || '').toLowerCase();
+            const uname = ownerKey.toLowerCase();
             if (owner && owner.toLowerCase() !== uname) {
                 try {
                     const cacheKeys = [];
@@ -20,7 +29,7 @@
                     console.log(`[LOGIN] Novi korisnik — obrisano ${cacheKeys.length} ključeva prethodnog vlasnika keša`);
                 } catch(e) { console.error('foreign cache clear:', e); }
             }
-            localStorage.setItem('sumarija_cache_owner', username || '');
+            localStorage.setItem('sumarija_cache_owner', ownerKey);
         }
 
         // Isto za IndexedDB: primke/otpreme (delta sync + veliki keš prikazi) i
@@ -87,7 +96,8 @@
                 if (data.success) {
                     currentUser = data;
                     currentPassword = password;
-                    _clearForeignCacheOnLogin(data.username || username);
+                    _clearForeignCacheOnLogin(data.username || username, data.type);
+                    if (typeof saveProfil === 'function') saveProfil(data, password);
                     localStorage.setItem('sumarija_user', JSON.stringify(data));
                     localStorage.setItem('sumarija_pass', password);
                     // Offline snapshot — preživljava odjavu, omogućava offline prijavu
@@ -129,10 +139,14 @@
                 let offlineOk = false;
                 try {
                     const snapRaw = localStorage.getItem('sumarija_offline_auth');
-                    if (snapRaw) {
-                        const snap = JSON.parse(snapRaw);
-                        if (snap && snap.pass === password &&
-                            (snap.username || '').toLowerCase() === username.toLowerCase() && snap.user) {
+                    let snap = snapRaw ? JSON.parse(snapRaw) : null;
+                    if (!(snap && snap.pass === password && (snap.username || '').toLowerCase() === username.toLowerCase() && snap.user)) {
+                        // Poslovođe sa sačuvanim profilom (desktop) mogu se prijaviti offline i kad nisu zadnji korisnik
+                        const prof = typeof findProfil === 'function' ? findProfil(username, password) : null;
+                        snap = prof ? { username: prof.username, pass: prof.pass, user: prof.user } : null;
+                    }
+                    if (snap) {
+                        if (snap.pass === password) {
                             currentUser = snap.user;
                             currentPassword = password;
                             localStorage.setItem('sumarija_user', JSON.stringify(snap.user));
@@ -217,6 +231,7 @@
                     }
                 }).catch(() => {});
             }
+            if (typeof osvjeziMeniProfila === 'function') osvjeziMeniProfila();
             document.getElementById('user-name').textContent = currentUser.fullName;
             document.getElementById('user-role').textContent = _prikaziUloga(currentUser);
             var _avatarEl = document.getElementById('user-avatar');
@@ -595,6 +610,7 @@
             document.body.classList.remove('kubikator-fullscreen');
 
             document.getElementById('loading-screen').classList.remove('hidden');
+            if (typeof renderBrzaPrijava === 'function') renderBrzaPrijava();
         }
 
         // Load initial data based on user type (OPTIMIZED - lazy loading)

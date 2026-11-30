@@ -72,6 +72,7 @@
     <script src="js/notifications.js" defer></script>
     <script src="js/odjel-aktivnost.js" defer></script>
     <script src="js/odjeli-kartice.js" defer></script>
+    <script src="js/profili.js" defer></script>
 
     <style>
         @media print {
@@ -237,6 +238,7 @@
                                  onclick="event.stopPropagation(); closeUserMenu(); toggleDesktopView();">🖥️ Desktop prikaz</div>
                             <div class="user-menu-item view-toggle-item" id="android-view-btn" title="Prebaci na Android prikaz"
                                  onclick="event.stopPropagation(); closeUserMenu(); toggleAndroidView();">📱 Android prikaz</div>
+                            <div class="user-menu-item" id="switch-profile-btn" style="display:none;" onclick="event.stopPropagation(); otvoriPromjenuProfila();">👥 Promijeni profil</div>
                             <div class="user-menu-item danger" onclick="event.stopPropagation(); logout()">🚪 Odjavi se</div>
                             <div id="menu-app-version" style="padding:6px 16px 8px;font-size:10px;color:#6b7280;cursor:default;">v—</div>
                         </div>
