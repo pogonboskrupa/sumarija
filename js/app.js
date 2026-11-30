@@ -1,8 +1,11 @@
-        // VERSION INFO — od v2.0 format je major.minor (npr. 2.0, 2.1, 2.2, ...),
-        // izvor istine je fajl VERSION u root-u repozitorija. Ručno se povećava
-        // (minor+1) uz SVAKI novi commit (ne samo pri merge-u u main) — nema CI
-        // koraka, ovo se ažurira direktno u istom commit-u koji nosi stvarnu izmjenu.
-        const APP_VERSION = '2.150';
+        // VERSION INFO — verzija 1.0 je prva službena (ranije razvojne oznake 2.x su zamijenjene).
+        // Format: major.minor[.patch] (1.0, 1.1, 1.2 ... 2.0; hitna ispravka 1.1.1).
+        // Izvor istine je fajl VERSION u root-u repozitorija; klijenti ga porede sa APP_VERSION
+        // ("različito" = dostupna nova verzija, pa i povratak na nižu radi). Povećava se skriptom
+        // scripts/bump-version.sh [minor|major|patch] koja ažurira VERSION i ovu konstantu zajedno.
+        // Pravila: minor = novi prikaz/funkcija ili veća izmjena, major = veliki skok (npr. nova
+        // arhitektura), patch = sitna ispravka. Opis svake verzije ide u CHANGELOG.md.
+        const APP_VERSION = '1.0';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
