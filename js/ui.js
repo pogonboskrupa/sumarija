@@ -572,6 +572,7 @@
                 c.classList.toggle('active', c.dataset.mode === mode);
                 c.setAttribute('aria-pressed', c.dataset.mode === mode ? 'true' : 'false');
             });
+            if (typeof odjeliFoot === 'function') odjeliFoot('odjeli-table-body', 'odjeli-table-foot');
             const cnt = document.getElementById('odjeli-count');
             if (cnt) cnt.textContent = ukupno ? `Prikazano: ${prikazano} od ${ukupno} odjela` : '';
         }
@@ -694,8 +695,10 @@
             };
 
             const sortedRows = rows.sort((a, b) => {
-                const aValue = a.querySelectorAll('td')[columnIndex].innerText;
-                const bValue = b.querySelectorAll('td')[columnIndex].innerText;
+                const aCell = a.querySelectorAll('td')[columnIndex], bCell = b.querySelectorAll('td')[columnIndex];
+                // data-sort (npr. datum kao yyyymmdd, realizacija kao broj) ima prednost nad prikazanim tekstom
+                const aValue = aCell.dataset.sort !== undefined ? aCell.dataset.sort : aCell.innerText;
+                const bValue = bCell.dataset.sort !== undefined ? bCell.dataset.sort : bCell.innerText;
 
                 const aNum = sortVal(aValue);
                 const bNum = sortVal(bValue);
@@ -717,6 +720,12 @@
 
             // Re-append sorted rows
             sortedRows.forEach(row => tbody.appendChild(row));
+
+            // Strelica ▲/▼ na zaglavlju sortirane kolone (stilizuje CSS preko data-dir)
+            table.querySelectorAll('thead th').forEach((th, i) => {
+                if (i === columnIndex) th.dataset.dir = table.dataset.lastSort === columnIndex.toString() ? 'asc' : 'desc';
+                else delete th.dataset.dir;
+            });
         }
 
 

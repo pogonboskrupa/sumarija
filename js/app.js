@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.3';
+        const APP_VERSION = '2.4';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -1967,6 +1967,19 @@ try {
             return Math.round((start(new Date()) - start(d)) / 86400000);
         }
 
+        // UKUPNO red (tfoot) za trenutno vidljive redove tabele odjela (poštuje filter i pretragu)
+        function odjeliFoot(bodyId, footId) {
+            const body = document.getElementById(bodyId), foot = document.getElementById(footId);
+            if (!body || !foot) return;
+            let n = 0, sj = 0, ot = 0, za = 0;
+            Array.from(body.rows).forEach(tr => {
+                if (tr.style.display === 'none' || tr.dataset.sjeca === undefined) return;
+                n++; sj += parseFloat(tr.dataset.sjeca) || 0; ot += parseFloat(tr.dataset.otprema) || 0; za += parseFloat(tr.dataset.zaliha) || 0;
+            });
+            const f = v => v.toFixed(2);
+            foot.innerHTML = n ? `<tr class="sum-row"><td class="ot-first">UKUPNO (${n})</td><td class="num">${f(sj)}</td><td class="num">${f(ot)}</td><td class="num">${f(za)}</td><td class="od-hide-sm"></td><td class="od-hide-sm"></td><td class="od-hide-sm"></td><td></td></tr>` : '';
+        }
+
         let dashOdjeliFilter = ''; // '' | 'aktivni' (≤10 d) | '60' (≤60 d)
         function setOdjeliFilter(mode) {
             dashOdjeliFilter = (dashOdjeliFilter === mode) ? '' : mode;
@@ -2293,7 +2306,7 @@ try {
                         const radilisteSet = [...new Set(odjeliData.odjeli.map(o => (o && o.radiliste) || '').filter(r => r))];
                         const radilisteColorMap = {};
                         radilisteSet.forEach((r, idx) => {
-                            radilisteColorMap[r] = 'radiliste-' + ((idx % 10) + 1);
+                            radilisteColorMap[r] = 'od-c' + ((idx % 10) + 1);
                         });
 
                         // Helper function for realizacija heatmap class
@@ -2306,73 +2319,34 @@ try {
                             return 'real-0-50';
                         };
 
-                        // Deterministic hash function for izvođač colors
-                        const hashString = (str) => {
-                            let hash = 0;
-                            for (let i = 0; i < str.length; i++) {
-                                const char = str.charCodeAt(i);
-                                hash = ((hash << 5) - hash) + char;
-                                hash = hash & hash;
-                            }
-                            return Math.abs(hash);
-                        };
-
-                        // Build izvođač to color mapping (deterministic via hash)
-                        const izvodjacSet = [...new Set(odjeliData.odjeli.map(o => (o && o.izvođač) || '').filter(i => i))];
-                        const izvodjacColorMap = {};
-                        izvodjacSet.forEach(izv => {
-                            const hash = hashString(izv);
-                            const hue = hash % 360;
-                            const saturation = 35 + (hash % 25); // 35-60%
-                            const lightness = 75 + (hash % 15); // 75-90%
-                            izvodjacColorMap[izv] = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-                        });
-
-                        // Month color palette for "Zadnja Sječa" column
-                        const mjesecBoje = {
-                            1:  { bg: '#dbeafe', color: '#1e40af' },  // Jan - plava
-                            2:  { bg: '#e0e7ff', color: '#3730a3' },  // Feb - indigo
-                            3:  { bg: '#d1fae5', color: '#065f46' },  // Mar - zelena
-                            4:  { bg: '#ccfbf1', color: '#0f766e' },  // Apr - teal
-                            5:  { bg: '#fef9c3', color: '#854d0e' },  // Maj - žuta
-                            6:  { bg: '#ffedd5', color: '#9a3412' },  // Jun - narandžasta
-                            7:  { bg: '#fee2e2', color: '#991b1b' },  // Jul - crvena
-                            8:  { bg: '#fce7f3', color: '#9d174d' },  // Aug - roza
-                            9:  { bg: '#f3e8ff', color: '#6b21a8' },  // Sep - ljubičasta
-                            10: { bg: '#fef3c7', color: '#92400e' },  // Okt - amber
-                            11: { bg: '#ecfccb', color: '#3f6212' },  // Nov - lime
-                            12: { bg: '#e0f2fe', color: '#075985' }   // Dec - sky
-                        };
-
-                        const getSjecaMonthStyle = (datumStr) => {
-                            if (!datumStr || datumStr === '-') return '';
-                            const parts = datumStr.split('.');
-                            if (parts.length < 2) return '';
-                            const month = parseInt(parts[1], 10);
-                            const m = mjesecBoje[month];
-                            if (!m) return '';
-                            return `background-color: ${m.bg}; color: ${m.color}; font-weight: 600; border-radius: 4px; padding: 4px 8px;`;
-                        };
+                        // Zadnja sječa: relativno ("prije 3 d") + datum; tačka = svježina (≤10 d aktivno, ≤60 nedavno)
+                        const relDana = d => d <= 0 ? 'danas' : d === 1 ? 'jučer' : 'prije ' + d + ' d';
+                        const dmyKratko = str => { const p = String(str || '').split('.'); return p.length >= 2 ? p[0].padStart(2, '0') + '.' + p[1].padStart(2, '0') + '.' : ''; };
+                        const sortDatum = str => { const d = parseDatumDDMMYYYY(str); return d ? d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() : 0; };
+                        const f2 = v => (v != null && !isNaN(v)) ? v.toFixed(2) : '0.00';
 
                         const renderOdjelRow = (o, vrsta) => {
                             if (!o) return '';
-                            const radilisteClass = radilisteColorMap[o.radiliste] || '';
-                            const realizacijaClass = getRealizacijaClass(o.realizacija);
-                            const izvodjacBg = izvodjacColorMap[o.izvođač] || '';
-                            const izvodjacStyle = izvodjacBg ? `background-color: ${izvodjacBg};` : '';
-                            const sjecaDateStyle = getSjecaMonthStyle(o.datumZadnjeSjece);
-                            // Escapuj i navodnike i < — ime ide u onclick atribut (JS string u HTML atributu)
+                            const rad = o.radiliste || '';
+                            const radCls = radilisteColorMap[rad] || '';
+                            const dana = _dashDanaOdSjece(o.datumZadnjeSjece);
+                            const svj = dana <= 10 ? 'akt' : dana <= 60 ? 'ned' : 'staro';
+                            const realizacija = (o.realizacija != null && o.realizacija > 0) ? o.realizacija : 0;
+                            const realCls = realizacija >= 106 ? 'over' : realizacija >= 76 ? 'ok' : realizacija >= 51 ? 'mid' : 'low';
+                            const zaliha = (o.sumaPanj != null && !isNaN(o.sumaPanj)) ? o.sumaPanj : 0;
                             const odjelEsc = jsAttr(o.odjel);
+                            const datumTxt = dana < 9999 ? `<span class="od-dot od-dot-${svj}"></span><b>${relDana(dana)}</b> <small>${dmyKratko(o.datumZadnjeSjece)}</small>` : '-';
+                            const meta = [rad, o.izvođač, dana < 9999 ? relDana(dana) : ''].filter(Boolean).map(escapeHtml).join(' · ');
                             return `
-                                <tr style="cursor:pointer;" data-dana="${_dashDanaOdSjece(o.datumZadnjeSjece)}" onclick="${vrsta === 'aktivni' ? `otvoriOdjelAktivnost('${odjelEsc}', '${jsAttr(o.radiliste)}', '${jsAttr(o.izvođač)}')` : `showOdjelStanjeModal('${odjelEsc}')`}" title="${vrsta === 'aktivni' ? 'Klikni za sječu i otpremu po danima' : 'Klikni za stanje zaliha'}">
-                                    <td class="${radilisteClass}" style="font-weight: 500;">${escapeHtml(o.odjel || '-')}</td>
-                                    <td class="right ${radilisteClass}">${(o.sjeca != null && !isNaN(o.sjeca)) ? o.sjeca.toFixed(2) : '0.00'}</td>
-                                    <td class="right ${radilisteClass}">${(o.otprema != null && !isNaN(o.otprema)) ? o.otprema.toFixed(2) : '0.00'}</td>
-                                    <td class="right ${radilisteClass}">${(o.sumaPanj != null && !isNaN(o.sumaPanj)) ? o.sumaPanj.toFixed(2) : '0.00'}</td>
-                                    <td class="${radilisteClass}">${escapeHtml(o.radiliste || '-')}</td>
-                                    <td style="${izvodjacStyle}">${escapeHtml(o.izvođač || '-')}</td>
-                                    <td><span style="${sjecaDateStyle}">${o.datumZadnjeSjece || '-'}</span></td>
-                                    <td class="right ${realizacijaClass}">${(o.realizacija != null && o.realizacija > 0) ? o.realizacija.toFixed(1) + '%' : '-'}</td>
+                                <tr class="od-row" data-dana="${dana}" data-sjeca="${o.sjeca || 0}" data-otprema="${o.otprema || 0}" data-zaliha="${zaliha}" onclick="${vrsta === 'aktivni' ? `otvoriOdjelAktivnost('${odjelEsc}', '${jsAttr(o.radiliste)}', '${jsAttr(o.izvođač)}')` : `showOdjelStanjeModal('${odjelEsc}')`}" title="${vrsta === 'aktivni' ? 'Klikni za sječu i otpremu po danima' : 'Klikni za stanje zaliha'}">
+                                    <td class="ot-first"><div class="od-name">${escapeHtml(o.odjel || '-')}</div><div class="od-meta">${meta}</div></td>
+                                    <td class="num">${f2(o.sjeca)}</td>
+                                    <td class="num">${f2(o.otprema)}</td>
+                                    <td class="num${zaliha < 0 ? ' neg' : ''}">${f2(zaliha)}</td>
+                                    <td class="od-hide-sm">${rad ? `<span class="od-chip ${radCls}"><i></i>${escapeHtml(rad)}</span>` : '-'}</td>
+                                    <td class="od-hide-sm">${escapeHtml(o.izvođač || '-')}</td>
+                                    <td class="od-hide-sm" data-sort="${sortDatum(o.datumZadnjeSjece)}">${datumTxt}</td>
+                                    <td class="od-real-td" data-sort="${realizacija}">${realizacija > 0 ? `<div class="od-real od-real-${realCls}"><span class="od-real-n">${realizacija.toFixed(1)}%</span><div class="od-real-bar"><span style="width:${Math.min(100, realizacija).toFixed(1)}%"></span></div></div>` : '<span class="zero">-</span>'}</td>
                                 </tr>
                             `;
                         };
@@ -2389,8 +2363,9 @@ try {
                         if (aktivniBody) {
                             aktivniBody.innerHTML = aktivni.length
                                 ? aktivni.map(o => renderOdjelRow(o, 'aktivni')).join('')
-                                : '<tr><td colspan="8" style="text-align:center;padding:24px;color:#4b5563;">Trenutno nema odjela sa sječom u zadnjih 10 dana</td></tr>';
+                                : '<tr><td colspan="8" class="ot-empty">Trenutno nema odjela sa sječom u zadnjih 10 dana</td></tr>';
                         }
+                        if (typeof odjeliFoot === 'function') odjeliFoot('aktivni-odjeli-body', 'aktivni-odjeli-foot');
                         if (aktivniSub) aktivniSub.textContent = `Odjeli sa sječom u zadnjih 10 dana · ${aktivni.length} · klik na odjel: sječa i otprema po danima`;
                     } catch (e) {
                         console.error('Error rendering odjeli table:', e);

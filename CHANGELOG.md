@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.4
+- Šumarija Krupa: Pregled po odjelima i Aktivni odjeli — mirniji red (radilište kao oznaka), realizacija kao traka, zadnja sječa relativno sa tačkom svježine, UKUPNO red (prati filter i pretragu), ▲▼ sortiranje i prilagođen prikaz za telefon.
+
 ## 2.3
 - Stanje zaliha: prekidač prikaza Kartice | Tabela (kompaktna tabela svih odjela sa sortiranjem i klikom na odjel), kompaktnije kartice (traka posječeno/otpremljeno), detaljna tabela po sortimentima s grupama četinari|lišćari, skrivanjem praznih kolona i fiksnom prvom kolonom; inline stilovi prebačeni u klase.
 
