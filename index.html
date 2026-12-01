@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.3" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.3" as="style">
+    <link rel="preload" href="css/main.css?v=2.4" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.4" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.3">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.3">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.3">
+    <link rel="stylesheet" href="css/main.css?v=2.4">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.4">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.4">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,30 +49,30 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.3" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.3" defer></script>
-    <script src="js/print-utils.js?v=2.3" defer></script>
-    <script src="js/kubikator.js?v=2.3" defer></script>
-    <script src="js/sihtarica.js?v=2.3" defer></script>
+    <script src="js/config-sumarija.js?v=2.4" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.4" defer></script>
+    <script src="js/print-utils.js?v=2.4" defer></script>
+    <script src="js/kubikator.js?v=2.4" defer></script>
+    <script src="js/sihtarica.js?v=2.4" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.3" defer></script>
-    <script src="data-sync.js?v=2.3" defer></script>
+    <script src="idb-helper.js?v=2.4" defer></script>
+    <script src="data-sync.js?v=2.4" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.3" defer></script>
-    <script src="js/app.js?v=2.3" defer></script>
-    <script src="js/auth.js?v=2.3" defer></script>
-    <script src="js/ui.js?v=2.3" defer></script>
-    <script src="js/drag-scroll.js?v=2.3" defer></script>
-    <script src="js/charts.js?v=2.3" defer></script>
-    <script src="js/godisnji-plan.js?v=2.3" defer></script>
-    <script src="js/karta-odjela.js?v=2.3" defer></script>
-    <script src="js/mapa-radnika.js?v=2.3" defer></script>
-    <script src="js/notifications.js?v=2.3" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.3" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.3" defer></script>
-    <script src="js/profili.js?v=2.3" defer></script>
+    <script src="js/utils.js?v=2.4" defer></script>
+    <script src="js/app.js?v=2.4" defer></script>
+    <script src="js/auth.js?v=2.4" defer></script>
+    <script src="js/ui.js?v=2.4" defer></script>
+    <script src="js/drag-scroll.js?v=2.4" defer></script>
+    <script src="js/charts.js?v=2.4" defer></script>
+    <script src="js/godisnji-plan.js?v=2.4" defer></script>
+    <script src="js/karta-odjela.js?v=2.4" defer></script>
+    <script src="js/mapa-radnika.js?v=2.4" defer></script>
+    <script src="js/notifications.js?v=2.4" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.4" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.4" defer></script>
+    <script src="js/profili.js?v=2.4" defer></script>
 
     <style>
         @media print {
@@ -384,20 +384,21 @@
                 </div>
                 <div class="enterprise-card-body">
                     <div class="odjeli-table-wrapper dash-scroll">
-                        <table class="monthly-table" id="aktivni-odjeli-table" style="width: 100%;">
+                        <table class="ot-table od-table" id="aktivni-odjeli-table">
                         <thead>
                             <tr>
-                                <th>Odjel</th>
-                                <th class="right">Sječa (m³)</th>
-                                <th class="right">Otprema (m³)</th>
-                                <th class="right">Zaliha</th>
-                                <th>Radilište</th>
-                                <th>Izvođač Radova</th>
-                                <th>Zadnja Sječa</th>
-                                <th class="right">Realizacija %</th>
+                                <th class="ot-first">Odjel</th>
+                                <th class="num">Sječa (m³)</th>
+                                <th class="num">Otprema (m³)</th>
+                                <th class="num">Zaliha</th>
+                                <th class="od-hide-sm">Radilište</th>
+                                <th class="od-hide-sm">Izvođač radova</th>
+                                <th class="od-hide-sm">Zadnja sječa</th>
+                                <th>Realizacija</th>
                             </tr>
                         </thead>
                         <tbody id="aktivni-odjeli-body"></tbody>
+                        <tfoot id="aktivni-odjeli-foot"></tfoot>
                     </table>
                     </div>
                 </div>
@@ -491,20 +492,21 @@
                         <span class="sz-count" id="odjeli-count"></span>
                     </div>
                     <div class="odjeli-table-wrapper dash-scroll">
-                        <table class="monthly-table" id="odjeli-table" style="width: 100%;">
+                        <table class="ot-table od-table od-sortable" id="odjeli-table">
                         <thead>
                             <tr>
-                                <th onclick="sortTable(0, 'odjeli-table')">Odjel ⇅</th>
-                                <th class="right" onclick="sortTable(1, 'odjeli-table')">Sječa (m³) ⇅</th>
-                                <th class="right" onclick="sortTable(2, 'odjeli-table')">Otprema (m³) ⇅</th>
-                                <th class="right" onclick="sortTable(3, 'odjeli-table')">Zaliha ⇅</th>
-                                <th onclick="sortTable(4, 'odjeli-table')">Radilište ⇅</th>
-                                <th onclick="sortTable(5, 'odjeli-table')">Izvođač Radova ⇅</th>
-                                <th onclick="sortTable(6, 'odjeli-table')">Zadnja Sječa ⇅</th>
-                                <th class="right" onclick="sortTable(7, 'odjeli-table')">Realizacija % ⇅</th>
+                                <th class="ot-first" onclick="sortTable(0, 'odjeli-table')">Odjel</th>
+                                <th class="num" onclick="sortTable(1, 'odjeli-table')">Sječa (m³)</th>
+                                <th class="num" onclick="sortTable(2, 'odjeli-table')">Otprema (m³)</th>
+                                <th class="num" onclick="sortTable(3, 'odjeli-table')">Zaliha</th>
+                                <th class="od-hide-sm" onclick="sortTable(4, 'odjeli-table')">Radilište</th>
+                                <th class="od-hide-sm" onclick="sortTable(5, 'odjeli-table')">Izvođač radova</th>
+                                <th class="od-hide-sm" onclick="sortTable(6, 'odjeli-table')">Zadnja sječa</th>
+                                <th onclick="sortTable(7, 'odjeli-table')">Realizacija</th>
                             </tr>
                         </thead>
                         <tbody id="odjeli-table-body"></tbody>
+                        <tfoot id="odjeli-table-foot"></tfoot>
                     </table>
                     </div>
                 </div>
