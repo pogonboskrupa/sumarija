@@ -4631,3 +4631,30 @@ table.od-table thead th, table.od-table thead th.ot-first { background: #1e3a5f 
     table.od-table td.num, table.od-table th.num { padding-left: 4px; padding-right: 6px; }
     .od-real { min-width: 84px; } .od-real-n { width: 42px; font-size: 12px; }
 }
+
+/* ===== Sječa tab — grupe sortimenata, sklapanje dana, udio, rang ===== */
+.ot-sortimenti .ot-nula { display: none; }
+.ot-sortimenti.ot-all .ot-nula { display: table-cell; }
+.ot-table th.grp-end, .ot-table td.grp-end, .iz-table th.grp-end, .iz-table td.grp-end { border-right: 3px solid #f59e0b; }
+.ot-dt-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+/* sklapanje dana (Sječa po danima) */
+.ot-table tr.ot-hid { display: none; }
+.ot-table tr.ot-day td { cursor: pointer; top: var(--ot-head-h, 36px); z-index: 3; }
+.ot-table tr.ot-day td::before { content: '▾ '; opacity: .85; }
+.ot-table tr.ot-day.ot-closed td::before { content: '▸ '; }
+/* udio i najbolji */
+.ot-share { height: 5px; border-radius: 999px; background: rgba(148,163,184,.3); margin-top: 4px; min-width: 70px; overflow: hidden; }
+.ot-share > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #059669); }
+.ot-table td.ot-peak { font-weight: 800 !important; box-shadow: inset 0 0 0 2px #1d4ed8; }
+.ot-table td.ot-best { background: #fef3c7 !important; color: #92400e !important; }
+/* sklopive kartice radilišta (Sortimenti po primačima) */
+details.ot-rad-det > summary.ot-rad-title { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.ot-rad-det > summary::-webkit-details-marker { display: none; }
+details.ot-rad-det > summary b { margin-left: auto; font-variant-numeric: tabular-nums; }
+details.ot-rad-det[open] > summary .sz-arrow { transform: rotate(90deg); }
+details.ot-rad-det > .ot-dt-tools { margin-top: 8px; }
+@media (max-width: 640px) {
+    #primaci-content .ot-table th, #primaci-content .ot-table td { padding: 7px 6px; font-size: 12px; }
+    #primaci-content .ot-table .ot-first { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+    #primaci-content .ot-toolbar .izv-btn { padding: 8px 10px; }
+}

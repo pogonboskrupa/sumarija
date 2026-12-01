@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.4';
+        const APP_VERSION = '2.5';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -4721,29 +4721,92 @@ try {
         }
 
         // Separate render function for primaci
+// Tabele sa sortimentima: debela granica iza Σ ČETINARI (četinari | lišćari) i skrivanje kolona koje su nula
+        // u cijeloj tabeli (dugme "Prikaži sve sortimente"). Radi nad već iscrtanom tabelom.
+        function otSortimentiTabela(table) {
+            if (!table) return;
+            table.classList.add('ot-sortimenti');
+            table.querySelectorAll('.ot-nula, .grp-end').forEach(e => e.classList.remove('ot-nula', 'grp-end'));
+            const colOf = cell => { let c = 0, p = cell.previousElementSibling; while (p) { c += p.colSpan || 1; p = p.previousElementSibling; } return c; };
+            const ths = Array.from(table.querySelectorAll('thead th'));
+            const sortCols = new Set(), totalCols = new Set();
+            let grpEnd = -1;
+            ths.forEach(th => {
+                const c = colOf(th);
+                if (/col-(cetinari|liscari|sveukupno)/.test(th.className)) {
+                    sortCols.add(c);
+                    if (/is-(total|subtotal)|col-sveukupno/.test(th.className)) totalCols.add(c);
+                }
+                if (/^Σ\s*Č/.test(th.textContent.trim())) grpEnd = c;
+            });
+            const rows = Array.from(table.querySelectorAll('tbody tr, tfoot tr')).filter(r => !r.classList.contains('ot-day'));
+            const jeNula = t => { t = t.trim(); return t === '' || t === '-' || t === '–' || /^-?0+([.,]0+)?$/.test(t); };
+            const nenula = new Set();
+            rows.forEach(r => Array.from(r.cells).forEach(td => { const c = colOf(td); if (sortCols.has(c) && !jeNula(td.textContent)) nenula.add(c); }));
+            let skriveno = 0;
+            const sakrij = new Set();
+            sortCols.forEach(c => { if (!totalCols.has(c) && !nenula.has(c)) { sakrij.add(c); skriveno++; } });
+            [...ths, ...rows.flatMap(r => Array.from(r.cells))].forEach(cell => {
+                const c = colOf(cell);
+                if (sakrij.has(c)) cell.classList.add('ot-nula');
+                if (c === grpEnd) cell.classList.add('grp-end');
+            });
+            // Dugme (jednom po tabeli)
+            let tools = table.__otTools;
+            if (!tools) {
+                tools = document.createElement('div');
+                tools.className = 'ot-dt-tools';
+                tools.innerHTML = '<button type="button" class="sz-allcols"></button>';
+                const wrap = table.closest('.ot-scroll, .iz-scroll') || table;
+                wrap.parentNode.insertBefore(tools, wrap);
+                tools.firstChild.onclick = () => { table.classList.toggle('ot-all'); otSortimentiTabela(table); };
+                table.__otTools = tools;
+            }
+            const btn = tools.firstChild;
+            tools.style.display = skriveno ? '' : 'none';
+            btn.textContent = table.classList.contains('ot-all') ? 'Samo sortimenti s količinom' : `Prikaži sve sortimente (+${skriveno})`;
+        }
+
         // Zajednička matrica "red × 12 mjeseci + ukupno" (Sječa i Otprema podtabovi)
         function renderMjesecnaMatrica(headId, bodyId, o) {
             const curMonth = new Date().getMonth();
             const cur = i => i === curMonth ? ' cur' : '';
             const fmt = o.fmt || (v => v.toFixed(2));
-            const cell = (v, i) => {
+            const nums = r => r.cells.map(c => Number(c) || 0);
+            const maxCell = Math.max(0, ...o.rows.flatMap(nums));
+            const grand = o.rows.reduce((a, r) => a + (r.totalNum || 0), 0);
+            // Rang (🥇🥈🥉) i "najbolji" red računaju se po ukupnom (totalNum)
+            const poUkupnom = o.rows.map((r, i) => ({ i, t: r.totalNum || 0 })).filter(x => x.t > 0).sort((a, b) => b.t - a.t);
+            const medalja = {};
+            if (o.medals) poUkupnom.slice(0, 3).forEach((x, k) => { medalja[x.i] = ['🥇', '🥈', '🥉'][k]; });
+            const bestIdx = o.best && poUkupnom.length ? poUkupnom[0].i : -1;
+
+            const cell = (v, i, rowMax) => {
                 const n = Number(v) || 0;
-                return n > 0 ? `<td class="num${cur(i)}">${fmt(n)}</td>` : `<td class="num zero${cur(i)}">-</td>`;
+                if (n <= 0) return `<td class="num zero${cur(i)}">-</td>`;
+                const heat = o.heat !== false && maxCell > 0 ? ` style="--h:${(n / maxCell).toFixed(2)}"` : '';
+                const peak = o.peak && n === rowMax ? ' ot-peak' : '';
+                return `<td class="num${cur(i)}${peak}"${heat}>${fmt(n)}</td>`;
             };
             document.getElementById(headId).innerHTML = `<tr>
                 <th class="ot-first">${o.first}</th>
                 ${o.mjeseci.map((m, i) => `<th class="num${cur(i)}">${escapeHtml(String(m))}</th>`).join('')}
                 <th class="num ot-total">${o.totalHead}</th>
             </tr>`;
-            const rows = o.rows.map(r => `<tr>
-                <td class="ot-first">${escapeHtml(r.naziv || '-')}</td>
-                ${r.cells.map(cell).join('')}
-                <td class="num ot-total">${r.total}</td>
-            </tr>`).join('');
+            const rows = o.rows.map((r, ri) => {
+                const rowMax = Math.max(0, ...nums(r));
+                const udio = o.share && grand > 0 && (r.totalNum || 0) > 0 ? (r.totalNum / grand * 100) : 0;
+                const bar = udio > 0 ? `<div class="ot-share" title="${udio.toFixed(1)}% ukupnog"><span style="width:${Math.max(3, udio).toFixed(1)}%"></span></div>` : '';
+                return `<tr>
+                    <td class="ot-first">${medalja[ri] ? medalja[ri] + ' ' : ''}${escapeHtml(r.naziv || '-')}</td>
+                    ${r.cells.map((c, i) => cell(c, i, rowMax)).join('')}
+                    <td class="num ot-total${ri === bestIdx ? ' ot-best' : ''}">${r.total}${bar}</td>
+                </tr>`;
+            }).join('');
             const t = o.totalRow;
             const totalHtml = t ? `<tr class="sum-row">
                 <td class="ot-first">${t.label}</td>
-                ${t.cells.map(cell).join('')}
+                ${t.cells.map((c, i) => { const n = Number(c) || 0; return n > 0 ? `<td class="num${cur(i)}">${fmt(n)}</td>` : `<td class="num zero${cur(i)}">-</td>`; }).join('')}
                 <td class="num ot-total">${t.total}</td>
             </tr>` : '';
             document.getElementById(bodyId).innerHTML = rows + totalHtml;
@@ -4776,7 +4839,8 @@ try {
             });
             renderMjesecnaMatrica('primaci-header', 'primaci-body', {
                 first: '👷 Primač', mjeseci: data.mjeseci, totalHead: 'Ukupno',
-                rows: data.primaci.map(p => ({ naziv: p.primac, cells: mj(p), total: num(p.ukupno).toFixed(2) + ' m³' })),
+                heat: true, share: true, medals: true,
+                rows: data.primaci.map(p => ({ naziv: p.primac, cells: mj(p), total: num(p.ukupno).toFixed(2) + ' m³', totalNum: num(p.ukupno) })),
                 totalRow: { label: 'UKUPNO', cells: monthTotals, total: grandTotal.toFixed(2) + ' m³' }
             });
 
@@ -4791,11 +4855,11 @@ try {
                     tk += v; td += d;
                     return d > 0 ? v / d : 0;
                 });
-                return { naziv: p.primac, cells, total: (td > 0 ? tk / td : 0).toFixed(2) + ' m³/dan' };
+                return { naziv: p.primac, cells, total: (td > 0 ? tk / td : 0).toFixed(2) + ' m³/dan', totalNum: td > 0 ? tk / td : 0 };
             });
             const allK = sumK.reduce((a, b) => a + b, 0), allD = sumD.reduce((a, b) => a + b, 0);
             renderMjesecnaMatrica('primaci-prosjek-header', 'primaci-prosjek-body', {
-                first: '👷 Primač', mjeseci: data.mjeseci, totalHead: 'Prosjek', rows: prosjekRows,
+                first: '👷 Primač', mjeseci: data.mjeseci, totalHead: 'Prosjek', rows: prosjekRows, best: true,
                 totalRow: { label: 'PROSJEK', cells: sumK.map((k, i) => sumD[i] > 0 ? k / sumD[i] : 0), total: (allD > 0 ? allK / allD : 0).toFixed(2) + ' m³/dan' }
             });
 
@@ -5039,14 +5103,14 @@ try {
                     const totals = {};
                     sortimenti.forEach(s => totals[s] = 0);
 
-                    html += `<tr class="ot-day"><td colspan="${colSpan}">📅 ${escapeHtml(datum)} <span>${dayName(datum)}</span></td></tr>`;
+                    html += `<tr class="ot-day" data-d="${escapeHtml(datum)}" title="Klik: sklopi/otvori dan"><td colspan="${colSpan}">📅 ${escapeHtml(datum)} <span>${dayName(datum)}</span></td></tr>`;
                     rows.forEach(row => {
                         sortimenti.forEach(s => {
                             const v = row.sortimenti[s] || 0;
                             totals[s] += v;
                             grand[s] += v;
                         });
-                        html += `<tr class="ot-row">
+                        html += `<tr class="ot-row" data-d="${escapeHtml(datum)}">
                             <td class="ot-first">${escapeHtml(row.odjel || '-')}</td>
                             <td>${escapeHtml(row.primac || '-')}</td>
                             ${sortimenti.map(s => cell(row.sortimenti[s] || 0, sortimentColClass(s))).join('')}
@@ -5063,12 +5127,58 @@ try {
                     ${sortimenti.map(s => cell(grand[s], sortimentColClass(s))).join('')}
                 </tr>`;
                 body.innerHTML = html;
+                _primaciDaniInit(body);
+                otSortimentiTabela(document.getElementById('primaci-daily-table'));
                 if (typeof filterPrimaciDailyTable === 'function') filterPrimaciDailyTable();
             } catch (error) {
                 console.error('Error in loadPrimaciDaily:', error);
                 head.innerHTML = '';
                 body.innerHTML = emptyRow('Greška pri učitavanju: ' + escapeHtml(error.message), true);
             }
+        }
+
+        // Sječa po danima: sklapanje dana, mjesec ◀ ▶, visina zaglavlja za fiksna zaglavlja dana
+        function _primaciDaniInit(body) {
+            const table = body.closest('table');
+            const th = table.querySelector('thead');
+            if (th) table.style.setProperty('--ot-head-h', th.offsetHeight + 'px');
+            body.onclick = e => {
+                const tr = e.target.closest('tr.ot-day');
+                if (!tr) return;
+                _primaciDanSklopi(body, tr, tr.classList.toggle('ot-closed'));
+                _primaciSklopiLabel();
+            };
+            // Sačuvano stanje "sve sklopljeno" važi i nakon promjene mjeseca
+            if (window._primaciSveSklopljeno) body.querySelectorAll('tr.ot-day').forEach(tr => { tr.classList.add('ot-closed'); _primaciDanSklopi(body, tr, true); });
+            _primaciSklopiLabel();
+        }
+        function _primaciDanSklopi(body, dayRow, sklopljen) {
+            const d = dayRow.dataset.d;
+            body.querySelectorAll('tr.ot-row').forEach(r => { if (r.dataset.d === d) r.classList.toggle('ot-hid', sklopljen); });
+        }
+        function _primaciSklopiLabel() {
+            const b = document.getElementById('primaci-dani-sklopi');
+            const body = document.getElementById('primaci-daily-body');
+            if (!b || !body) return;
+            const dani = body.querySelectorAll('tr.ot-day');
+            const sviSklopljeni = dani.length > 0 && body.querySelectorAll('tr.ot-day.ot-closed').length === dani.length;
+            b.textContent = sviSklopljeni ? '▾ Otvori sve dane' : '▸ Sklopi sve dane';
+        }
+        function primaciDaniSklopiSve() {
+            const body = document.getElementById('primaci-daily-body');
+            if (!body) return;
+            const dani = Array.from(body.querySelectorAll('tr.ot-day'));
+            const sklopi = !(dani.length > 0 && dani.every(tr => tr.classList.contains('ot-closed')));
+            window._primaciSveSklopljeno = sklopi;
+            dani.forEach(tr => { tr.classList.toggle('ot-closed', sklopi); _primaciDanSklopi(body, tr, sklopi); });
+            _primaciSklopiLabel();
+        }
+        function primaciMjesecStep(d) {
+            const sel = document.getElementById('primaci-month-select');
+            if (!sel) return;
+            const v = d === 0 ? new Date().getMonth() : Math.min(11, Math.max(0, (parseInt(sel.value, 10) || 0) + d));
+            sel.value = v;
+            loadPrimaciDaily(v);
         }
 
         // Load otpremaci daily data (for selected month)
@@ -5202,7 +5312,8 @@ try {
                 });
                 renderMjesecnaMatrica('primaci-radilista-header', 'primaci-radilista-body', {
                     first: '🏗️ Radilište', mjeseci, totalHead: 'Ukupno',
-                    rows: data.radilista.map(r => ({ naziv: r.naziv, cells: r.mjeseci, total: (r.ukupno || 0).toFixed(2) })),
+                    share: true, peak: true,
+                    rows: data.radilista.map(r => ({ naziv: r.naziv, cells: r.mjeseci, total: (r.ukupno || 0).toFixed(2), totalNum: r.ukupno || 0 })),
                     totalRow: { label: 'UKUPNO', cells: monthSum, total: allSum.toFixed(2) }
                 });
 
@@ -5227,6 +5338,7 @@ try {
                 recap += `<tr class="sum-row"><td class="ot-first">UKUPNO</td>
                     ${sort.map(s => cell(sortSum[s], sortimentColClass(s))).join('')}</tr>`;
                 document.getElementById('primaci-radilista-recap-body').innerHTML = recap;
+                otSortimentiTabela(document.getElementById('primaci-radilista-recap'));
             } catch (error) {
                 console.error('Error in loadPrimaciByRadiliste:', error);
                 head.innerHTML = '';
@@ -5346,6 +5458,7 @@ try {
                     return `<td class="right">${f2(v)}</td>`;
                 }).join('')}</tr>`;
                 document.getElementById('primaci-izvodjaci-recap-body').innerHTML = recapBodyHTML;
+                otSortimentiTabela(document.getElementById('primaci-izvodjaci-recap'));
 
             } catch (error) {
                 console.error('Error in loadPrimaciByIzvodjac:', error);
@@ -5918,7 +6031,7 @@ try {
                 ? `<td class="num ${sortimentColClass(s)}">${v.toFixed(2)}</td>`
                 : `<td class="num zero ${sortimentColClass(s)}">-</td>`;
 
-            container.innerHTML = data.radilista.map(radiliste => {
+            container.innerHTML = data.radilista.map((radiliste, ri) => {
                 const ukupno = Array(sortNazivi.length).fill(0);
                 const rows = radiliste.primaci.map(primac => `<tr>
                     <td class="ot-first">${escapeHtml(primac.naziv)}</td>
@@ -5927,8 +6040,9 @@ try {
                         return cell(val, sortNazivi[j]);
                     }).join('')}
                 </tr>`).join('');
-                return `<section class="ot-rad">
-                    <h3 class="ot-rad-title">🏗️ ${escapeHtml(radiliste.naziv)}</h3>
+                // Sklopiva kartica po radilištu: prva otvorena, a naslov uvijek pokazuje ukupno radilišta
+                return `<details class="ot-rad ot-rad-det"${ri === 0 ? ' open' : ''}>
+                    <summary class="ot-rad-title"><span class="sz-arrow">▶</span> 🏗️ ${escapeHtml(radiliste.naziv)}<b>${(ukupno[ukupno.length - 1] || 0).toFixed(2)} m³</b></summary>
                     <div class="ot-scroll">
                         <table class="ot-table">
                             <thead><tr>
@@ -5941,8 +6055,9 @@ try {
                             </tbody>
                         </table>
                     </div>
-                </section>`;
+                </details>`;
             }).join('');
+            container.querySelectorAll('table.ot-table').forEach(otSortimentiTabela);
         }
 
         // Load otpremaci sortimenti by otpremac (grupisano po radilištu, za odabrani mjesec)
