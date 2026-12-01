@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.2
+- Šumarija Krupa (prvi tab): uklonjen gornji red s naslovom, godinom i "Stanje na…" (zauzimao prostor).
+
 ## 2.1
 - Poslovođa SJEČA i OTPREMA: izbor perioda — zadnjih 5 dana, zadnji mjesec, zadnja 3 mjeseca (pamti se izbor).
 
