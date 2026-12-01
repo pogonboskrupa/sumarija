@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.5';
+        const APP_VERSION = '2.6';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -2197,36 +2197,26 @@ try {
                     const ostaloSjeca = dinamika - sjeca;
                     const ostaloOtprema = dinamika - otprema;
 
-                    // Format prikaza: npr. "-1345 m³" ako je ostalo, "+123 m³" ako je prekoračeno
+                    // Format prikaza: "−1345 m³" ako je ostalo do dinamike, "+123 m³" ako je prekoračeno
                     const formatOstalo = (ostalo) => {
-                        if (ostalo > 0) {
-                            return `<span style="color: #dc2626;">−${ostalo.toFixed(0)} m³</span>`;
-                        } else if (ostalo < 0) {
-                            return `<span style="color: #059669;">+${Math.abs(ostalo).toFixed(0)} m³</span>`;
-                        }
-                        return `<span style="color: #059669;">✓ 0 m³</span>`;
+                        if (ostalo > 0) return `<span class="dm-def">−${ostalo.toFixed(0)} m³</span>`;
+                        if (ostalo < 0) return `<span class="dm-sur">+${Math.abs(ostalo).toFixed(0)} m³</span>`;
+                        return `<span class="dm-sur">✓ 0 m³</span>`;
                     };
+                    const dinCell = (progress, ostalo, cls) => `<td data-sort="${(m.dinamika != null && !isNaN(m.dinamika)) ? m.dinamika : 0}">
+                        <div class="dm-din"><b>${(m.dinamika != null && !isNaN(m.dinamika)) ? m.dinamika.toFixed(2) : '0.00'}</b>
+                        <small>${formatOstalo(ostalo)} · ${progress}%</small>
+                        <div class="od-real-bar"><span class="${cls}" style="width:${Math.min(progress, 100)}%"></span></div></div></td>`;
+                    const nz = v => (v != null && !isNaN(v)) ? v.toFixed(2) : '0.00';
 
                     return `
-                        <tr${isCurrentMonth ? ' class="current-month-row"' : ''}>
-                            <td>${m.mjesec || '-'}</td>
-                            <td class="number green" style="min-width: 120px; font-size: 15px;">${(m.sjeca != null && !isNaN(m.sjeca)) ? m.sjeca.toFixed(2) : '0.00'}</td>
-                            <td class="number blue" style="min-width: 120px; font-size: 15px;">${(m.otprema != null && !isNaN(m.otprema)) ? m.otprema.toFixed(2) : '0.00'}</td>
-                            <td class="number">${(m.stanje != null && !isNaN(m.stanje)) ? m.stanje.toFixed(2) : '0.00'}</td>
-                            <td class="number">
-                                ${(m.dinamika != null && !isNaN(m.dinamika)) ? m.dinamika.toFixed(2) : '0.00'}
-                                <div class="table-progress-bar">
-                                    <div class="table-progress-fill" style="width: ${Math.min(progressSjeca, 100)}%; background: #059669;"></div>
-                                </div>
-                                <small style="color: #4b5563;">${formatOstalo(ostaloSjeca)} ; ${progressSjeca}%</small>
-                            </td>
-                            <td class="number">
-                                ${(m.dinamika != null && !isNaN(m.dinamika)) ? m.dinamika.toFixed(2) : '0.00'}
-                                <div class="table-progress-bar">
-                                    <div class="table-progress-fill" style="width: ${Math.min(progressOtprema, 100)}%; background: #2563eb;"></div>
-                                </div>
-                                <small style="color: #4b5563;">${formatOstalo(ostaloOtprema)} ; ${progressOtprema}%</small>
-                            </td>
+                        <tr${isCurrentMonth ? ' class="current-month-row dm-cur"' : ''}>
+                            <td class="ot-first">${isCurrentMonth ? '▶ ' : ''}${m.mjesec || '-'}</td>
+                            <td class="num dm-sj">${nz(m.sjeca)}</td>
+                            <td class="num dm-ot">${nz(m.otprema)}</td>
+                            <td class="num${m.stanje < 0 ? ' neg' : ''}">${nz(m.stanje)}</td>
+                            ${dinCell(progressSjeca, ostaloSjeca, 'dm-b-sj')}
+                            ${dinCell(progressOtprema, ostaloOtprema, 'dm-b-ot')}
                         </tr>
                     `;
                 }).join('');
@@ -2242,35 +2232,23 @@ try {
 
                 // Format prikaza za UKUPNO
                 const formatOstaloUkupno = (ostalo) => {
-                    if (ostalo > 0) {
-                        return `<span style="color: #dc2626;">−${ostalo.toFixed(0)} m³</span>`;
-                    } else if (ostalo < 0) {
-                        return `<span style="color: #059669;">+${Math.abs(ostalo).toFixed(0)} m³</span>`;
-                    }
-                    return `<span style="color: #059669;">✓ 0 m³</span>`;
+                    if (ostalo > 0) return `<span class="dm-def">−${ostalo.toFixed(0)} m³</span>`;
+                    if (ostalo < 0) return `<span class="dm-sur">+${Math.abs(ostalo).toFixed(0)} m³</span>`;
+                    return `<span class="dm-sur">✓ 0 m³</span>`;
                 };
 
-                // Render UKUPNO row in tfoot
+                // UKUPNO red (tfoot): dinamika do tekućeg mjeseca
+                const ukDin = (din, progress, ostalo) => `<td><div class="dm-din"><b>${din.toFixed(2)}</b>
+                        <small>${formatOstaloUkupno(ostalo)} · ${progress}%</small>
+                        <div class="od-real-bar"><span style="width:${Math.min(progress, 100)}%"></span></div></div></td>`;
                 const tfootHTML = `
-                    <tr class="ukupno-row">
-                        <td style="font-weight: 800; text-transform: uppercase; text-align: center;">UKUPNO</td>
-                        <td class="number" style="min-width: 120px; font-size: 15px;">${totalSjeca.toFixed(2)}</td>
-                        <td class="number" style="min-width: 120px; font-size: 15px;">${totalOtprema.toFixed(2)}</td>
-                        <td class="number" style="font-size: 15px;">${totalZaliha.toFixed(2)}</td>
-                        <td class="number">
-                            ${ytdDinamikaSjeca.toFixed(2)}
-                            <div class="table-progress-bar">
-                                <div class="table-progress-fill" style="width: ${Math.min(ukupnoProgressSjeca, 100)}%;"></div>
-                            </div>
-                            <small>${formatOstaloUkupno(ukupnoOstaloSjeca)} ; ${ukupnoProgressSjeca}%</small>
-                        </td>
-                        <td class="number">
-                            ${ytdDinamikaOtprema.toFixed(2)}
-                            <div class="table-progress-bar">
-                                <div class="table-progress-fill" style="width: ${Math.min(ukupnoProgressOtprema, 100)}%;"></div>
-                            </div>
-                            <small>${formatOstaloUkupno(ukupnoOstaloOtprema)} ; ${ukupnoProgressOtprema}%</small>
-                        </td>
+                    <tr class="sum-row">
+                        <td class="ot-first">UKUPNO</td>
+                        <td class="num">${totalSjeca.toFixed(2)}</td>
+                        <td class="num">${totalOtprema.toFixed(2)}</td>
+                        <td class="num">${totalZaliha.toFixed(2)}</td>
+                        ${ukDin(ytdDinamikaSjeca, ukupnoProgressSjeca, ukupnoOstaloSjeca)}
+                        ${ukDin(ytdDinamikaOtprema, ukupnoProgressOtprema, ukupnoOstaloOtprema)}
                     </tr>
                 `;
                 document.getElementById('dashboard-monthly-tfoot').innerHTML = tfootHTML;
@@ -2394,6 +2372,34 @@ try {
         // ========================================
         // SJEČA I OTPREMA TEKUĆEG MJESECA - Dashboard tabela
         // ========================================
+// Tabela "Sječa / Otprema / Razlika" po grupama sortimenata (Šumarija Krupa: tekući mjesec i zadnjih 5 dana)
+        function dmSortimentiTabela(headerElem, bodyElem, sortimentiPrikaz, sjecaS, otpremaS, sjecaU, otpremaU) {
+            const kolClass = (sp, i) => {
+                const lisc = i >= 4;
+                const tot = sp.display.startsWith('Σ');
+                return (lisc ? 'col-liscari' : 'col-cetinari') + (tot ? ' is-total' : '') + (i === 3 ? ' grp-end' : '');
+            };
+            headerElem.innerHTML = '<tr><th class="ot-first">Vrsta</th>' +
+                sortimentiPrikaz.map((sp, i) => `<th class="num ${kolClass(sp, i)}">${sp.display}</th>`).join('') +
+                '<th class="num col-sveukupno">UKUPNO</th></tr>';
+            const f = v => v.toFixed(2);
+            const red = (cls, label, vals, uk, razlika) => {
+                const cell = (v, extra) => {
+                    if (!v) return `<td class="num zero ${extra}">-</td>`;
+                    const txt = razlika ? (v > 0 ? '+' : '') + f(v) : f(v);
+                    return `<td class="num${razlika && v < 0 ? ' neg' : ''} ${extra}">${txt}</td>`;
+                };
+                return `<tr class="${cls}"><td class="ot-first">${label}</td>` +
+                    sortimentiPrikaz.map((sp, i) => cell(vals[sp.display] || 0, kolClass(sp, i).replace('col-cetinari', '').replace('col-liscari', '').trim())).join('') +
+                    `${cell(uk, 'ot-total')}</tr>`;
+            };
+            const razlika = {};
+            sortimentiPrikaz.forEach(sp => { razlika[sp.display] = (sjecaS[sp.display] || 0) - (otpremaS[sp.display] || 0); });
+            bodyElem.innerHTML = red('dm-r-sj', '🌲 Sječa', sjecaS, sjecaU, false) +
+                red('dm-r-ot', '🚚 Otprema', otpremaS, otpremaU, false) +
+                red('dm-r-ra', '📊 Razlika (sječa − otprema)', razlika, sjecaU - otpremaU, true);
+        }
+
         async function loadTekuciMjesecTable() {
             const headerElem = document.getElementById('tekuci-mjesec-header');
             const bodyElem = document.getElementById('tekuci-mjesec-body');
@@ -2428,7 +2434,7 @@ try {
                 };
 
                 if (periodElem) {
-                    periodElem.textContent = `(Period: ${formatDate(firstDay)}–${formatDate(today)})`;
+                    periodElem.textContent = `Period ${formatDate(firstDay)} – ${formatDate(today)} · po grupama sortimenata`;
                 }
 
                 const isInCurrentMonth = (datumStr) => {
@@ -2496,57 +2502,7 @@ try {
                 });
                 const razlikaUkupno = sjecaUkupno - otpremaUkupno;
 
-                // Renderuj header
-                let headerHtml = '<tr style="background: linear-gradient(135deg, #047857 0%, #065f46 100%);">';
-                headerHtml += '<th style="color: white; font-weight: 600; text-align: left; padding: 8px 10px; font-size: 13px;">Vrsta</th>';
-                sortimentiPrikaz.forEach(sort => {
-                    headerHtml += `<th style="color: white; font-weight: 600; text-align: right; padding: 8px 6px; font-size: 12px;">${sort.display}</th>`;
-                });
-                headerHtml += '<th style="color: white; font-weight: 700; text-align: right; padding: 8px 10px; font-size: 13px; background: #064e3b;">UKUPNO</th>';
-                headerHtml += '</tr>';
-                headerElem.innerHTML = headerHtml;
-
-                // Renderuj body
-                let bodyHtml = '';
-
-                bodyHtml += '<tr style="background: #f0fdf4;">';
-                bodyHtml += '<td style="font-weight: 600; color: #047857; padding: 8px 10px; font-size: 13px;">🌲 Sječa</td>';
-                sortimentiPrikaz.forEach(sort => {
-                    const val = sjecaSortimenti[sort.display] || 0;
-                    const display = val > 0 ? val.toFixed(2) : '-';
-                    const color = val > 0 ? '#059669' : '#9ca3af';
-                    bodyHtml += `<td style="text-align: right; padding: 8px 6px; font-family: 'Roboto Mono', monospace; font-size: 12px; color: ${color};">${display}</td>`;
-                });
-                const sjecaDisp = sjecaUkupno > 0 ? sjecaUkupno.toFixed(2) : '-';
-                bodyHtml += `<td style="text-align: right; padding: 8px 10px; font-family: 'Roboto Mono', monospace; font-size: 13px; font-weight: 700; color: #047857; background: #d1fae5;">${sjecaDisp}</td>`;
-                bodyHtml += '</tr>';
-
-                bodyHtml += '<tr style="background: #fef2f2;">';
-                bodyHtml += '<td style="font-weight: 600; color: #dc2626; padding: 8px 10px; font-size: 13px;">🚚 Otprema</td>';
-                sortimentiPrikaz.forEach(sort => {
-                    const val = otpremaSortimenti[sort.display] || 0;
-                    const display = val > 0 ? val.toFixed(2) : '-';
-                    const color = val > 0 ? '#dc2626' : '#9ca3af';
-                    bodyHtml += `<td style="text-align: right; padding: 8px 6px; font-family: 'Roboto Mono', monospace; font-size: 12px; color: ${color};">${display}</td>`;
-                });
-                const otpremaDisp = otpremaUkupno > 0 ? otpremaUkupno.toFixed(2) : '-';
-                bodyHtml += `<td style="text-align: right; padding: 8px 10px; font-family: 'Roboto Mono', monospace; font-size: 13px; font-weight: 700; color: #dc2626; background: #fecaca;">${otpremaDisp}</td>`;
-                bodyHtml += '</tr>';
-
-                bodyHtml += '<tr style="background: #f3f4f6;">';
-                bodyHtml += '<td style="font-weight: 600; color: #4b5563; padding: 8px 10px; font-size: 13px;">📊 Razlika (SJE−OTP)</td>';
-                sortimentiPrikaz.forEach(sort => {
-                    const val = razlikaSortimenti[sort.display] || 0;
-                    let display = '-';
-                    if (val !== 0) display = (val > 0 ? '+' : '') + val.toFixed(2);
-                    bodyHtml += `<td style="text-align: right; padding: 8px 6px; font-family: 'Roboto Mono', monospace; font-size: 12px; color: #4b5563;">${display}</td>`;
-                });
-                let razlikaDisp = '-';
-                if (razlikaUkupno !== 0) razlikaDisp = (razlikaUkupno > 0 ? '+' : '') + razlikaUkupno.toFixed(2);
-                bodyHtml += `<td style="text-align: right; padding: 8px 10px; font-family: 'Roboto Mono', monospace; font-size: 13px; font-weight: 700; color: #4b5563; background: #e5e7eb;">${razlikaDisp}</td>`;
-                bodyHtml += '</tr>';
-
-                bodyElem.innerHTML = bodyHtml;
+                dmSortimentiTabela(headerElem, bodyElem, sortimentiPrikaz, sjecaSortimenti, otpremaSortimenti, sjecaUkupno, otpremaUkupno);
 
             } catch (error) {
                 console.error('Error loading tekući mjesec table:', error);
@@ -2638,7 +2594,7 @@ try {
 
             // Prikaži period u naslovu
             if (periodElem) {
-                periodElem.textContent = `(${fmtShort(startDate)}–${fmtDate(endDate)})`;
+                periodElem.textContent = `Period ${fmtShort(startDate)} – ${fmtDate(endDate)} · po grupama sortimenata`;
             }
 
             const sortimentiPrikaz = [
@@ -2677,39 +2633,7 @@ try {
             sortimentiPrikaz.forEach(sp => { razlikaSortimenti[sp.display] = sjecaSortimenti[sp.display] - otpremaSortimenti[sp.display]; });
             const razlikaUkupno = sjecaUkupno - otpremaUkupno;
 
-            // Header
-            let headerHtml = '<tr style="background: linear-gradient(135deg, #047857 0%, #065f46 100%);">';
-            headerHtml += '<th style="color: white; font-weight: 600; text-align: left; padding: 8px 10px; font-size: 13px;">Vrsta</th>';
-            sortimentiPrikaz.forEach(sort => { headerHtml += `<th style="color: white; font-weight: 600; text-align: right; padding: 8px 6px; font-size: 12px;">${sort.display}</th>`; });
-            headerHtml += '<th style="color: white; font-weight: 700; text-align: right; padding: 8px 10px; font-size: 13px; background: #064e3b;">UKUPNO</th></tr>';
-            headerElem.innerHTML = headerHtml;
-
-            // Body
-            let bodyHtml = '';
-            // Sječa
-            bodyHtml += '<tr style="background: #f0fdf4;"><td style="font-weight: 600; color: #047857; padding: 8px 10px; font-size: 13px;">🌲 Sječa</td>';
-            sortimentiPrikaz.forEach(sort => {
-                const val = sjecaSortimenti[sort.display];
-                bodyHtml += `<td style="text-align: right; padding: 8px 6px; font-family: 'Roboto Mono', monospace; font-size: 12px; color: ${val > 0 ? '#059669' : '#9ca3af'};">${val > 0 ? val.toFixed(2) : '-'}</td>`;
-            });
-            bodyHtml += `<td style="text-align: right; padding: 8px 10px; font-family: 'Roboto Mono', monospace; font-size: 13px; font-weight: 700; color: #047857; background: #d1fae5;">${sjecaUkupno > 0 ? sjecaUkupno.toFixed(2) : '-'}</td></tr>`;
-            // Otprema
-            bodyHtml += '<tr style="background: #fef2f2;"><td style="font-weight: 600; color: #dc2626; padding: 8px 10px; font-size: 13px;">🚚 Otprema</td>';
-            sortimentiPrikaz.forEach(sort => {
-                const val = otpremaSortimenti[sort.display];
-                bodyHtml += `<td style="text-align: right; padding: 8px 6px; font-family: 'Roboto Mono', monospace; font-size: 12px; color: ${val > 0 ? '#dc2626' : '#9ca3af'};">${val > 0 ? val.toFixed(2) : '-'}</td>`;
-            });
-            bodyHtml += `<td style="text-align: right; padding: 8px 10px; font-family: 'Roboto Mono', monospace; font-size: 13px; font-weight: 700; color: #dc2626; background: #fecaca;">${otpremaUkupno > 0 ? otpremaUkupno.toFixed(2) : '-'}</td></tr>`;
-            // Razlika
-            bodyHtml += '<tr style="background: #f3f4f6;"><td style="font-weight: 600; color: #4b5563; padding: 8px 10px; font-size: 13px;">📊 Razlika (SJE−OTP)</td>';
-            sortimentiPrikaz.forEach(sort => {
-                const val = razlikaSortimenti[sort.display];
-                bodyHtml += `<td style="text-align: right; padding: 8px 6px; font-family: 'Roboto Mono', monospace; font-size: 12px; color: #4b5563;">${val !== 0 ? (val > 0 ? '+' : '') + val.toFixed(2) : '-'}</td>`;
-            });
-            const rDisp = razlikaUkupno !== 0 ? (razlikaUkupno > 0 ? '+' : '') + razlikaUkupno.toFixed(2) : '-';
-            bodyHtml += `<td style="text-align: right; padding: 8px 10px; font-family: 'Roboto Mono', monospace; font-size: 13px; font-weight: 700; color: #4b5563; background: #e5e7eb;">${rDisp}</td></tr>`;
-
-            bodyElem.innerHTML = bodyHtml;
+            dmSortimentiTabela(headerElem, bodyElem, sortimentiPrikaz, sjecaSortimenti, otpremaSortimenti, sjecaUkupno, otpremaUkupno);
         }
 
         // Primijeni custom period iz date inputa

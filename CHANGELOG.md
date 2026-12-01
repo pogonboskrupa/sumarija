@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.6
+- Šumarija Krupa (početna strana): Sječa i otprema tekućeg mjeseca / zadnjih 5 dana u istom stilu kao ostali tabovi (grupe četinari|lišćari, razlika u boji), Mjesečni pregled s trakama dinamike, istaknut tekući mjesec i UKUPNO, grafikoni u karticama. Vraćanje na prethodni izgled: `git revert` ovog commita.
+
 ## 2.5
 - Sječa (svi podtabovi): granica četinari|lišćari i skrivanje praznih sortimenata ("Prikaži sve sortimente"); Sječa po danima — ◀ mjesec ▶, "Tekući mjesec", sklapanje dana (i sklopi sve), fiksna zaglavlja dana; Mjesečni prikaz — heatmap, udio u ukupnom, 🥇🥈🥉 rang, najbolji prosjek; Radilišta — udio i najjači mjesec; Sortimenti po primačima — sklopive kartice radilišta s ukupnim; prilagođen prikaz za telefon.
 

@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.5" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.5" as="style">
+    <link rel="preload" href="css/main.css?v=2.6" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.6" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.5">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.5">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.5">
+    <link rel="stylesheet" href="css/main.css?v=2.6">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.6">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.6">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,30 +49,30 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.5" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.5" defer></script>
-    <script src="js/print-utils.js?v=2.5" defer></script>
-    <script src="js/kubikator.js?v=2.5" defer></script>
-    <script src="js/sihtarica.js?v=2.5" defer></script>
+    <script src="js/config-sumarija.js?v=2.6" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.6" defer></script>
+    <script src="js/print-utils.js?v=2.6" defer></script>
+    <script src="js/kubikator.js?v=2.6" defer></script>
+    <script src="js/sihtarica.js?v=2.6" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.5" defer></script>
-    <script src="data-sync.js?v=2.5" defer></script>
+    <script src="idb-helper.js?v=2.6" defer></script>
+    <script src="data-sync.js?v=2.6" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.5" defer></script>
-    <script src="js/app.js?v=2.5" defer></script>
-    <script src="js/auth.js?v=2.5" defer></script>
-    <script src="js/ui.js?v=2.5" defer></script>
-    <script src="js/drag-scroll.js?v=2.5" defer></script>
-    <script src="js/charts.js?v=2.5" defer></script>
-    <script src="js/godisnji-plan.js?v=2.5" defer></script>
-    <script src="js/karta-odjela.js?v=2.5" defer></script>
-    <script src="js/mapa-radnika.js?v=2.5" defer></script>
-    <script src="js/notifications.js?v=2.5" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.5" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.5" defer></script>
-    <script src="js/profili.js?v=2.5" defer></script>
+    <script src="js/utils.js?v=2.6" defer></script>
+    <script src="js/app.js?v=2.6" defer></script>
+    <script src="js/auth.js?v=2.6" defer></script>
+    <script src="js/ui.js?v=2.6" defer></script>
+    <script src="js/drag-scroll.js?v=2.6" defer></script>
+    <script src="js/charts.js?v=2.6" defer></script>
+    <script src="js/godisnji-plan.js?v=2.6" defer></script>
+    <script src="js/karta-odjela.js?v=2.6" defer></script>
+    <script src="js/mapa-radnika.js?v=2.6" defer></script>
+    <script src="js/notifications.js?v=2.6" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.6" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.6" defer></script>
+    <script src="js/profili.js?v=2.6" defer></script>
 
     <style>
         @media print {
@@ -343,34 +343,46 @@
             <div class="dash-kpi-grid" id="summary-cards" aria-live="polite"></div>
 
             <!-- Sječa i Otprema tekućeg mjeseca -->
-            <div class="section">
-                <h2>📅 Sječa i otprema tekućeg mjeseca <span id="tekuci-mjesec-period" style="font-weight: 400; font-size: 14px; color: #4b5563;"></span></h2>
-                <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
-                    <table class="monthly-table" id="tekuci-mjesec-table" style="width: 100%; border-collapse: collapse;">
-                        <thead id="tekuci-mjesec-header"></thead>
-                        <tbody id="tekuci-mjesec-body"></tbody>
-                    </table>
+            <div class="enterprise-card">
+                <div class="enterprise-card-header">
+                    <div>
+                        <h2>📅 Sječa i otprema tekućeg mjeseca</h2>
+                        <span class="card-subtitle" id="tekuci-mjesec-period">Po grupama sortimenata</span>
+                    </div>
+                </div>
+                <div class="enterprise-card-body">
+                    <div class="ot-scroll">
+                        <table class="ot-table dm-table" id="tekuci-mjesec-table">
+                            <thead id="tekuci-mjesec-header"></thead>
+                            <tbody id="tekuci-mjesec-body"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <!-- Sječa i Otprema zadnjih 5 radnih dana -->
-            <div class="section">
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
-                    <h2 style="margin: 0;">📅 Sječa i otprema zadnjih 5 radnih dana <span id="zadnjih5-period" style="font-weight: 400; font-size: 14px; color: #4b5563;"></span></h2>
-                    <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #4b5563; flex-wrap: wrap;">
-                        <span>Izaberi period:</span>
-                        <input type="date" id="zadnjih-od" style="padding: 4px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; color: #374151;">
-                        <span>—</span>
-                        <input type="date" id="zadnjih-do" style="padding: 4px 8px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; color: #374151;">
-                        <button onclick="applyZadnjihPeriod()" style="padding: 4px 12px; background: #047857; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">Primijeni</button>
-                        <button onclick="renderZadnjihPeriodTable(null,null)" title="Reset na zadnjih 5 dana" style="padding: 4px 8px; background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; cursor: pointer;">↺ Reset</button>
+            <div class="enterprise-card">
+                <div class="enterprise-card-header">
+                    <div>
+                        <h2>📅 Sječa i otprema zadnjih 5 radnih dana</h2>
+                        <span class="card-subtitle" id="zadnjih5-period">Po grupama sortimenata</span>
                     </div>
                 </div>
-                <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
-                    <table class="monthly-table" id="zadnjih5-dana-table" style="width: 100%; border-collapse: collapse;">
-                        <thead id="zadnjih5-dana-header"></thead>
-                        <tbody id="zadnjih5-dana-body"></tbody>
-                    </table>
+                <div class="enterprise-card-body">
+                    <div class="ot-toolbar dm-period">
+                        <span class="dm-period-l">Drugi period</span>
+                        <input type="date" id="zadnjih-od" class="search-input" aria-label="Od datuma">
+                        <span>—</span>
+                        <input type="date" id="zadnjih-do" class="search-input" aria-label="Do datuma">
+                        <button type="button" class="izv-btn izv-btn-navy" onclick="applyZadnjihPeriod()">Primijeni</button>
+                        <button type="button" class="izv-btn izv-btn-ghost" onclick="renderZadnjihPeriodTable(null,null)" title="Reset na zadnjih 5 radnih dana">↺ Reset</button>
+                    </div>
+                    <div class="ot-scroll">
+                        <table class="ot-table dm-table" id="zadnjih5-dana-table">
+                            <thead id="zadnjih5-dana-header"></thead>
+                            <tbody id="zadnjih5-dana-body"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -417,16 +429,16 @@
                     <div class="controls-bar">
                         <input type="text" class="search-input" id="dashboard-search" placeholder="🔍 Pretraži po mjesecu..." onkeyup="filterDashboardTable()">
                     </div>
-                    <div class="dashboard-monthly-wrapper">
-                        <table class="professional-monthly-table" id="dashboard-table" style="width: 100%;">
+                    <div class="ot-scroll dm-wrap">
+                        <table class="ot-table dm-table dm-mjesec od-sortable" id="dashboard-table">
                             <thead>
                                 <tr>
-                                    <th onclick="sortTable(0, 'dashboard-table')" style="text-align: left;">Mjesec ⇅</th>
-                                    <th class="right" onclick="sortTable(1, 'dashboard-table')" style="min-width: 120px;">Sječa (m³) ⇅</th>
-                                    <th class="right" onclick="sortTable(2, 'dashboard-table')" style="min-width: 120px;">Otprema (m³) ⇅</th>
-                                    <th class="right" onclick="sortTable(3, 'dashboard-table')">Zaliha ⇅</th>
-                                    <th class="right" onclick="sortTable(4, 'dashboard-table')">DINAMIKA SJEČE ⇅</th>
-                                    <th class="right" onclick="sortTable(5, 'dashboard-table')">DINAMIKA OTPREME ⇅</th>
+                                    <th class="ot-first" onclick="sortTable(0, 'dashboard-table')">Mjesec</th>
+                                    <th class="num" onclick="sortTable(1, 'dashboard-table')">Sječa (m³)</th>
+                                    <th class="num" onclick="sortTable(2, 'dashboard-table')">Otprema (m³)</th>
+                                    <th class="num" onclick="sortTable(3, 'dashboard-table')">Zaliha</th>
+                                    <th onclick="sortTable(4, 'dashboard-table')">Dinamika sječe</th>
+                                    <th onclick="sortTable(5, 'dashboard-table')">Dinamika otpreme</th>
                                 </tr>
                             </thead>
                             <tbody id="dashboard-monthly-table"></tbody>
@@ -439,17 +451,27 @@
             <!-- Grafikoni u jednom redu: trend godine + dnevni pregled -->
             <div class="dash-grid-2">
             <!-- Godišnji Chart -->
-            <div class="section dash-card">
-                <h2>📈 Trendovi sječe i otpreme</h2>
-                <div class="chart-container">
-                    <canvas id="trendsChart"></canvas>
+            <div class="enterprise-card dash-card">
+                <div class="enterprise-card-header">
+                    <div>
+                        <h2>📈 Trendovi sječe i otpreme</h2>
+                        <span class="card-subtitle">Po mjesecima, tekuća godina</span>
+                    </div>
+                </div>
+                <div class="enterprise-card-body">
+                    <div class="chart-container">
+                        <canvas id="trendsChart"></canvas>
+                    </div>
                 </div>
             </div>
             <!-- Dnevni Chart za tekući mjesec -->
-            <div class="section dash-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
-                    <h2 style="margin: 0;">📅 Dnevna sječa i otprema - Tekući mjesec</h2>
-                    <select id="dashboard-daily-month-select" onchange="loadDashboardDailyChart()" style="padding: 10px 16px; font-size: 14px; border-radius: 8px; border: 2px solid #059669; min-width: 150px; font-family: 'Inter', sans-serif;">
+            <div class="enterprise-card dash-card">
+                <div class="enterprise-card-header">
+                    <div>
+                        <h2>📅 Dnevna sječa i otprema</h2>
+                        <span class="card-subtitle">Po danima za izabrani mjesec</span>
+                    </div>
+                    <select id="dashboard-daily-month-select" class="month-select" onchange="loadDashboardDailyChart()" aria-label="Mjesec">
                         <option value="0">Januar</option>
                         <option value="1">Februar</option>
                         <option value="2">Mart</option>
@@ -464,8 +486,10 @@
                         <option value="11">Decembar</option>
                     </select>
                 </div>
-                <div class="chart-container" style="min-height: 300px; position: relative;">
+                <div class="enterprise-card-body">
+                    <div class="chart-container" style="min-height: 300px; position: relative;">
                     <canvas id="dashboardDailyChart"></canvas>
+                    </div>
                 </div>
             </div>
 
