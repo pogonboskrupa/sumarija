@@ -4503,3 +4503,83 @@ body.mapa-fokus .kt-wrap { padding-top: 6px; }
 .pf-dodaj summary { cursor: pointer; font-weight: 700; color: #047857; padding: 8px 2px; }
 .pf-dodaj input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px; border: 2px solid #e5e7eb; border-radius: 10px; margin: 6px 0; }
 .pf-err { color: #b91c1c; font-size: 13px; margin: 2px 0 6px; }
+
+/* ===== STANJE ZALIHA — kompaktne kartice, tabela odjela, detaljna tabela po grupama ===== */
+.stanje-zaliha-card { margin-bottom: 16px; background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(15,23,42,.09); overflow: hidden; border: 1px solid #e5e7eb; }
+.stanje-zaliha-card .stanje-zaliha-card-header { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%); color: #fff; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.stanje-zaliha-card.warning .stanje-zaliha-card-header { background: linear-gradient(135deg, #92400e 0%, #b45309 100%); }
+.stanje-zaliha-card.success .stanje-zaliha-card-header { background: linear-gradient(135deg, #065f46 0%, #059669 100%); }
+.stanje-zaliha-card.danger .stanje-zaliha-card-header { background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%); }
+.sz-ch-l h3 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
+.sz-ch-l p { margin: 3px 0 0; font-size: 12.5px; color: rgba(255,255,255,.9); }
+.sz-ch-r { text-align: right; }
+.sz-big { font-size: 22px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sz-big-s { font-size: 12px; opacity: .95; }
+.sz-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #e5e7eb; }
+.sz-stats > div { padding: 8px 12px; text-align: center; border-right: 1px solid #eef0f3; }
+.sz-stats > div:last-child { border-right: 0; }
+.sz-stat-l { font-size: 11.5px; color: #4b5563; margin-bottom: 2px; }
+.sz-stat-v { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sz-stat-v.c-proj { color: #2563eb; } .sz-stat-v.c-sjeca { color: #059669; } .sz-stat-v.c-otp { color: #d97706; } .sz-stat-v.c-zal { color: #7c3aed; } .sz-stat-v.neg { color: #dc2626; }
+.sz-bars { display: flex; gap: 18px; padding: 10px 18px 12px; background: #fff; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; }
+.sz-bar { flex: 1 1 200px; min-width: 0; }
+.stanje-zaliha-card .sz-progress-label { display: flex; justify-content: space-between; font-size: 12px; color: #4b5563; margin-bottom: 4px; }
+.sz-progress { height: 8px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+.sz-progress > span { display: block; height: 100%; border-radius: 999px; }
+.sz-p-sjeca > span { background: linear-gradient(90deg, #34d399, #059669); }
+.sz-p-otp > span { background: linear-gradient(90deg, #fbbf24, #d97706); }
+.stanje-zaliha-card .sz-activity { padding: 6px 18px; }
+.stanje-zaliha-card details > summary { padding: 10px 18px; cursor: pointer; font-weight: 700; color: #374151; background: #f9fafb; display: flex; align-items: center; gap: 8px; list-style: none; }
+.stanje-zaliha-card details > summary::-webkit-details-marker { display: none; }
+.sz-arrow { display: inline-block; transition: transform .2s; font-size: 11px; }
+.stanje-zaliha-card details[open] .sz-arrow { transform: rotate(90deg); }
+.sz-dt-wrap { padding: 10px 14px 14px; }
+.sz-dt-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.sz-allcols { font: inherit; font-size: 12px; font-weight: 700; color: #1e3a5f; background: #eef2f7; border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+.sz-dt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e5e7eb; border-radius: 10px; }
+.sz-dt { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.sz-dt th { background: #1e3a5f; color: #fff; padding: 8px 8px; font-weight: 700; white-space: nowrap; text-align: right; border-bottom: 2px solid #14283f; }
+.sz-dt th.col-cetinari { background: #166534; } .sz-dt th.col-liscari { background: #92400e; }
+.sz-dt th.col-cetinari.is-subtotal, .sz-dt th.col-cetinari.is-total { background: #14532d; }
+.sz-dt th.col-liscari.is-subtotal, .sz-dt th.col-liscari.is-total { background: #78350f; }
+.sz-dt th.col-sveukupno { background: #1e3a8a; }
+.sz-dt th.sz-vrsta, .sz-dt td.sz-vrsta { position: sticky; left: 0; z-index: 2; text-align: left; font-weight: 800; white-space: nowrap; border-right: 2px solid #cbd5e1; }
+.sz-dt th.sz-vrsta { background: #1e3a5f; z-index: 3; }
+.sz-dt td { padding: 8px 8px; border-bottom: 1px solid #eef0f3; background: #fff; }
+.sz-dt td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.sz-dt td.zero { color: #cbd5e1; }
+.sz-dt td.is-tot { font-weight: 800; }
+.sz-dt th.sz-grp-end, .sz-dt td.sz-grp-end { border-right: 3px solid #f59e0b; }
+.sz-dt tr.sz-r-proj td.sz-vrsta { color: #1e40af; background: #eff6ff; } .sz-dt tr.sz-r-sjeca td.sz-vrsta { color: #065f46; background: #ecfdf5; }
+.sz-dt tr.sz-r-otp td.sz-vrsta { color: #b45309; background: #fffbeb; }
+.sz-dt tr.sz-r-zal td { background: #faf5ff; font-weight: 700; } .sz-dt tr.sz-r-zal td.sz-vrsta { color: #6d28d9; background: #f3e8ff; }
+.sz-dt td.neg { color: #dc2626; } .sz-dt td.sz-razlika { background: #fef9c3 !important; color: #92400e; font-style: italic; }
+.sz-dt .sz-nula { display: none; } .sz-dt.sz-all .sz-nula { display: table-cell; }
+.stanje-zaliha-card.sz-flash { animation: szflash 1.8s ease; }
+@keyframes szflash { 0%, 60% { box-shadow: 0 0 0 4px rgba(245,158,11,.7); } 100% { box-shadow: 0 2px 10px rgba(15,23,42,.09); } }
+
+/* tabela svih odjela */
+.sz-tbl-scroll { overflow: auto; max-height: 74vh; -webkit-overflow-scrolling: touch; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+.sz-otbl { width: 100%; margin: 0; }
+.sz-otbl thead th { cursor: pointer; user-select: none; }
+.sz-otbl thead th.sorted { background: #0f2540; }
+.sz-otbl tbody tr.sz-tr { cursor: pointer; }
+.sz-otbl td.num { white-space: nowrap; }
+.sz-otbl td .zero { color: #cbd5e1; }
+.sz-mini { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.sz-mini-n { width: 36px; text-align: right; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sz-mini .sz-progress { flex: 1; }
+.sz-z-danger { color: #dc2626 !important; } .sz-z-warning { color: #b45309 !important; } .sz-z-success { color: #047857 !important; }
+.sz-badge { font-size: 12px; }
+#stanje-zaliha-odjeli-tabela.sz-collapsed .sz-row-ostalo { display: none; }
+
+@media (max-width: 640px) {
+    .sz-stats { grid-template-columns: repeat(2, 1fr); }
+    .sz-stats > div:nth-child(2) { border-right: 0; }
+    .sz-stats > div:nth-child(-n+2) { border-bottom: 1px solid #eef0f3; }
+    .sz-big { font-size: 19px; }
+    .sz-ch-r { text-align: left; }
+    .sz-tbl-scroll { max-height: 66vh; }
+}
+.stanje-zaliha-card .sz-progress.sz-p-sjeca > span { background: linear-gradient(90deg, #34d399, #059669); }
+.stanje-zaliha-card .sz-progress.sz-p-otp > span { background: linear-gradient(90deg, #fbbf24, #d97706); }

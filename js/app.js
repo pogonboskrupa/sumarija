@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.2';
+        const APP_VERSION = '2.3';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -10204,6 +10204,8 @@ try {
 
             renderStanjeZalihaTabela(filtered, opts);
             renderStanjeZalihaCards(filtered, opts);
+            renderStanjeZalihaOdjeliTabela(filtered, opts);
+            _szPrimijeniView();
 
             const countEl = document.getElementById('stanje-zaliha-count');
             if (countEl && filtered.length) {
@@ -10233,119 +10235,95 @@ try {
             const sorted = data;
             countEl.textContent = `Prikazano: ${sorted.length} od ${stanjeZalihaData.length} odjela`;
 
-            // Sortimenti names for display (shortened for table headers)
+            // Skraćeni nazivi za zaglavlja detaljne tabele (redoslijed = stanjeZalihaSortimenti)
             const sortimentiShort = [
                 "F/L Č", "I Č", "II Č", "III Č", "RD", "TRUPCI Č",
                 "CEL.D", "CEL.C", "ŠKART", "Σ Č",
                 "F/L L", "I L", "II L", "III L", "TRUPCI L",
                 "OGR.D", "OGR.C", "GULE", "LIŠĆ", "UKUPNO"
             ];
-            // Puni nazivi ključeva iz zaliha objekta (moraju se podudarati s backend sortimentiHeader)
-            const sortimentiFull = [
-                "F/L Č", "I Č", "II Č", "III Č", "RD", "TRUPCI Č",
-                "CEL.DUGA", "CEL.CIJEPANA", "ŠKART", "Σ ČETINARI",
-                "F/L L", "I L", "II L", "III L", "TRUPCI L",
-                "OGR.DUGI", "OGR.CIJEPANI", "GULE", "LIŠĆARI", "UKUPNO Č+L"
+            const TOTAL_IDX = new Set([9, 18, 19]);
+            const GRP_END = 9; // Σ ČETINARI — zbirna kolona se nikad ne skriva, pa je desna granica uvijek vidljiva
+            const fmt = v => (v || 0).toFixed(2);
+            const pct = (a, b) => b > 0 ? Math.min(100, Math.max(0, a / b * 100)) : 0;
+            const VRSTE = [
+                ['projekat', '📋 PROJEKAT', 'proj'], ['sjeca', '🪓 SJEČA', 'sjeca'],
+                ['otprema', '🚛 OTPREMA', 'otp'], ['zaliha', '📦 ZALIHA', 'zal']
             ];
+            const dmy = ts => { const d = new Date(ts); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
 
             let html = '';
 
-            sorted.forEach((odjel, index) => {
+            sorted.forEach(odjel => {
                 const info = _szInfo(odjel);
                 const akt = opts.info ? opts.info(odjel) : null;
                 const aktKlasa = akt ? ' sz-card-' + akt.klasa + (akt.klasa === 'ostalo' ? ' sz-ostalo' : '') : '';
-                const statusClass = info.status;
-                const statusIcon = info.ikona;
-                const pozitivnaZaliha = info.zaliha;
-                // Udio otpremljenog u posječenom — vidi se koliko je još na lageru
-                const otpremaPct = (odjel.ukupnoSjeca || 0) > 0
-                    ? Math.min(100, Math.max(0, (odjel.ukupnoOtprema || 0) / odjel.ukupnoSjeca * 100)) : 0;
+                const zaliha = info.zaliha;
+                const proj = odjel.ukupnoProjekat || 0, sjeca = odjel.ukupnoSjeca || 0, otp = odjel.ukupnoOtprema || 0;
+                const sjecaPct = pct(sjeca, proj), otpPct = pct(otp, sjeca);
+
+                // Redovi detaljne tabele (zaliha je korigirana preklasiranjem i razlikama mjerenja — logika neizmijenjena)
+                const redovi = VRSTE.map(([vrsta]) => vrsta === 'zaliha'
+                    ? buildCorrectedZaliha(applyPreklasiranja(odjel.zaliha, odjel.odjel), getRazlikeExclusions(odjel.odjel))
+                    : (odjel[vrsta] || {}));
+                const razlExcl = getRazlikeExclusions(odjel.odjel);
+                // Kolona koja je nula u sva 4 reda (a nije zbirna) se skriva dok se ne klikne "Prikaži sve sortimente"
+                const nula = stanjeZalihaSortimenti.map((s, i) => !TOTAL_IDX.has(i) && redovi.every(r => !(r[s] || 0)));
+                const colCls = i => (sortimentColClass(stanjeZalihaSortimenti[i]) || '') + (i === GRP_END ? ' sz-grp-end' : '') + (nula[i] ? ' sz-nula' : '');
 
                 html += `
-                <div class="stanje-zaliha-card ${statusClass}${aktKlasa}" style="margin-bottom: 24px; background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); overflow: hidden;">
-                    <!-- Card Header -->
-                    <div class="stanje-zaliha-card-header" style="background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%); color: white; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: white;">${escapeHtml(odjel.odjel)}</h3>
-                            <p style="margin: 4px 0 0 0; font-size: 13px; opacity: 0.85; color: white;">📍 ${escapeHtml(odjel.radiliste || 'N/A')}${odjel.zadnjaOtprema ? ' &nbsp;|&nbsp; 🚛 ' + escapeHtml(odjel.zadnjaOtprema) : ''}</p>
+                <div class="stanje-zaliha-card ${info.status}${aktKlasa}" data-odjel="${escapeHtml(odjel.odjel)}">
+                    <div class="stanje-zaliha-card-header">
+                        <div class="sz-ch-l">
+                            <h3>${escapeHtml(odjel.odjel)}</h3>
+                            <p>📍 ${escapeHtml(odjel.radiliste || 'N/A')}${odjel.zadnjaOtprema ? ' &nbsp;|&nbsp; 🚛 ' + escapeHtml(odjel.zadnjaOtprema) : ''}</p>
                         </div>
-                        <div style="text-align: right;">
-                            <div style="font-size: 24px; font-weight: 700;">${pozitivnaZaliha.toFixed(2)} m³</div>
-                            <div style="font-size: 12px; opacity: 0.95;">${statusIcon} Zaliha · ${info.naziv}</div>
-                        </div>
-                    </div>
-
-                    <!-- Summary Stats -->
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: #e5e7eb; border-bottom: 1px solid #e5e7eb;">
-                        <div style="background: white; padding: 12px 16px; text-align: center;">
-                            <div style="font-size: 12px; color: #4b5563; margin-bottom: 4px;">📋 Projekat</div>
-                            <div style="font-size: 16px; font-weight: 700; color: #3b82f6;">${(odjel.ukupnoProjekat || 0).toFixed(2)}</div>
-                        </div>
-                        <div style="background: white; padding: 12px 16px; text-align: center;">
-                            <div style="font-size: 12px; color: #4b5563; margin-bottom: 4px;">🪓 Sječa</div>
-                            <div style="font-size: 16px; font-weight: 700; color: #10b981;">${(odjel.ukupnoSjeca || 0).toFixed(2)}</div>
-                        </div>
-                        <div style="background: white; padding: 12px 16px; text-align: center;">
-                            <div style="font-size: 12px; color: #4b5563; margin-bottom: 4px;">🚛 Otprema</div>
-                            <div style="font-size: 16px; font-weight: 700; color: #f59e0b;">${(odjel.ukupnoOtprema || 0).toFixed(2)}</div>
-                        </div>
-                        <div style="background: white; padding: 12px 16px; text-align: center;">
-                            <div style="font-size: 12px; color: #4b5563; margin-bottom: 4px;">📦 Zaliha</div>
-                            <div style="font-size: 16px; font-weight: 700; color: #059669;">${pozitivnaZaliha.toFixed(2)}</div>
+                        <div class="sz-ch-r">
+                            <div class="sz-big">${fmt(zaliha)} m³</div>
+                            <div class="sz-big-s">${info.ikona} Zaliha · ${info.naziv}</div>
                         </div>
                     </div>
 
-                    ${akt && akt.klasa !== 'nepoznato' ? `<div class="sz-activity sz-activity-${akt.klasa}">${akt.klasa === 'aktivno' ? '🪓 Aktivna sječa · ' : '🕓 '}${escapeHtml(_szAktivnostTekst(akt))}${akt.ts ? ' (' + (d => String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear())(new Date(akt.ts)) + ')' : ''}</div>` : ''}
-
-                    <!-- Otpremljeno / posječeno -->
-                    <div class="sz-progress-row">
-                        <div class="sz-progress-label"><span>Otpremljeno od posječenog</span><span>${otpremaPct.toFixed(0)}%</span></div>
-                        <div class="sz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${otpremaPct.toFixed(0)}"><span style="width:${otpremaPct.toFixed(1)}%"></span></div>
+                    <div class="sz-stats">
+                        <div><div class="sz-stat-l">📋 Projekat</div><div class="sz-stat-v c-proj">${fmt(proj)}</div></div>
+                        <div><div class="sz-stat-l">🪓 Sječa</div><div class="sz-stat-v c-sjeca">${fmt(sjeca)}</div></div>
+                        <div><div class="sz-stat-l">🚛 Otprema</div><div class="sz-stat-v c-otp">${fmt(otp)}</div></div>
+                        <div><div class="sz-stat-l">📦 Zaliha</div><div class="sz-stat-v c-zal${zaliha < 0 ? ' neg' : ''}">${fmt(zaliha)}</div></div>
                     </div>
 
-                    <!-- Expandable Detail Table -->
-                    <details ${akt && akt.klasa === 'aktivno' ? 'open' : ''} style="border-top: 1px solid #e5e7eb;">
-                        <summary style="padding: 12px 20px; cursor: pointer; font-weight: 600; color: #374151; background: #f9fafb; display: flex; align-items: center; gap: 8px;">
-                            <span style="transition: transform 0.2s;">▶</span> Detaljni prikaz po sortimentima
-                        </summary>
-                        <div style="overflow-x: auto; padding: 16px;">
-                            <table class="stanje-zaliha-table" style="width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid #d1d5db;">
-                                <thead>
-                                    <tr style="background: #1e3a5f;">
-                                        <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: white; border: 1px solid #374151; white-space: nowrap;">VRSTA</th>
-                                        ${sortimentiShort.map((s, i) => {
-                                            const isTotal = i === 9 || i === 18 || i === 19;
-                                            const bgColor = isTotal ? '#2d5a87' : '#1e3a5f';
-                                            return `<th style="padding: 10px 6px; text-align: center; font-weight: 600; color: white; border: 1px solid #374151; white-space: nowrap; background: ${bgColor};">${s}</th>`;
-                                        }).join('')}
-                                    </tr>
-                                </thead>
+                    ${akt && akt.klasa !== 'nepoznato' ? `<div class="sz-activity sz-activity-${akt.klasa}">${akt.klasa === 'aktivno' ? '🪓 Aktivna sječa · ' : '🕓 '}${escapeHtml(_szAktivnostTekst(akt))}${akt.ts ? ' (' + dmy(akt.ts) + ')' : ''}</div>` : ''}
+
+                    <div class="sz-bars">
+                        ${proj > 0 ? `<div class="sz-bar"><div class="sz-progress-label"><span>Posječeno od projekta</span><b>${sjecaPct.toFixed(0)}%</b></div>
+                            <div class="sz-progress sz-p-sjeca" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${sjecaPct.toFixed(0)}"><span style="width:${sjecaPct.toFixed(1)}%"></span></div></div>` : ''}
+                        <div class="sz-bar"><div class="sz-progress-label"><span>Otpremljeno od posječenog</span><b>${otpPct.toFixed(0)}%</b></div>
+                            <div class="sz-progress sz-p-otp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${otpPct.toFixed(0)}"><span style="width:${otpPct.toFixed(1)}%"></span></div></div>
+                    </div>
+
+                    <details ${akt && akt.klasa === 'aktivno' ? 'open' : ''}>
+                        <summary><span class="sz-arrow">▶</span> Detaljni prikaz po sortimentima</summary>
+                        <div class="sz-dt-wrap">
+                            <div class="sz-dt-tools"><button type="button" class="sz-allcols" onclick="szToggleSortimenti(this)">Prikaži sve sortimente</button></div>
+                            <div class="sz-dt-scroll">
+                            <table class="stanje-zaliha-table sz-dt">
+                                <thead><tr>
+                                    <th class="sz-vrsta">VRSTA</th>
+                                    ${sortimentiShort.map((sh, i) => `<th class="${colCls(i)}${TOTAL_IDX.has(i) ? ' is-tot' : ''}">${sh}</th>`).join('')}
+                                </tr></thead>
                                 <tbody>
-                                    ${['projekat', 'sjeca', 'otprema', 'zaliha'].map(vrsta => {
-                                        const labels = { projekat: '📋 PROJEKAT', sjeca: '🪓 SJEČA', otprema: '🚛 OTPREMA', zaliha: '📦 ZALIHA' };
-                                        const rowColors = { projekat: '#eff6ff', sjeca: '#ecfdf5', otprema: '#fffbeb', zaliha: '#faf5ff' };
-                                        const textColors = { projekat: '#1e40af', sjeca: '#065f46', otprema: '#b45309', zaliha: '#7c3aed' };
-                                        const sortimenti = vrsta === 'zaliha'
-                                            ? buildCorrectedZaliha(applyPreklasiranja(odjel.zaliha, odjel.odjel), getRazlikeExclusions(odjel.odjel))
-                                            : (odjel[vrsta] || {});
-
-                                        const razlExcl = vrsta === 'zaliha' ? getRazlikeExclusions(odjel.odjel) : {};
-                                        return `
-                                        <tr style="background: ${rowColors[vrsta]};">
-                                            <td style="padding: 10px 12px; font-weight: 700; color: ${textColors[vrsta]}; white-space: nowrap; border: 1px solid #d1d5db;">${labels[vrsta]}</td>
-                                            ${stanjeZalihaSortimenti.map((s, i) => {
-                                                const value = sortimenti[s] || 0;
-                                                const isTotal = i === 9 || i === 18 || i === 19;
-                                                const isRazlika = vrsta === 'zaliha' && !isTotal && !!razlExcl[s];
-                                                const displayValue = value === 0 ? '-' : value.toFixed(2);
-                                                const cellColor = isRazlika ? '#92400e' : (vrsta === 'zaliha' && value < 0 ? '#dc2626' : '#374151');
-                                                const cellBg = isTotal ? (vrsta === 'zaliha' ? '#e9d5ff' : '#f3e8ff') : (isRazlika ? '#fef9c3' : '');
-                                                return `<td title="${isRazlika ? 'Razlika mjerenja — isključeno iz ukupnog' : ''}" style="padding: 10px 6px; text-align: right; color: ${cellColor}; border: 1px solid #d1d5db; font-weight: ${isTotal ? '700' : '400'}; font-style: ${isRazlika ? 'italic' : 'normal'}; ${cellBg ? 'background:' + cellBg + ';' : ''}">${displayValue}</td>`;
-                                            }).join('')}
-                                        </tr>`;
-                                    }).join('')}
+                                    ${VRSTE.map(([vrsta, label, cls], r) => `
+                                    <tr class="sz-r-${cls}">
+                                        <td class="sz-vrsta">${label}</td>
+                                        ${stanjeZalihaSortimenti.map((s, i) => {
+                                            const value = redovi[r][s] || 0;
+                                            const isRazlika = vrsta === 'zaliha' && !TOTAL_IDX.has(i) && !!razlExcl[s];
+                                            const klase = [colCls(i), 'num', TOTAL_IDX.has(i) ? 'is-tot' : '', isRazlika ? 'sz-razlika' : '', vrsta === 'zaliha' && value < 0 ? 'neg' : '', value === 0 ? 'zero' : ''].filter(Boolean).join(' ');
+                                            return `<td class="${klase}"${isRazlika ? ' title="Razlika mjerenja — isključeno iz ukupnog"' : ''}>${value === 0 ? '-' : value.toFixed(2)}</td>`;
+                                        }).join('')}
+                                    </tr>`).join('')}
                                 </tbody>
                             </table>
+                            </div>
                         </div>
                     </details>
                 </div>`;
@@ -10356,27 +10334,101 @@ try {
             }
 
             container.innerHTML = html;
+        }
 
-            // Add style for details summary arrow rotation
-            const style = document.createElement('style');
-            style.textContent = `
-                .stanje-zaliha-card details[open] summary span:first-child {
-                    transform: rotate(90deg);
-                }
-                .stanje-zaliha-card.warning .stanje-zaliha-card-header {
-                    background: linear-gradient(135deg, #92400e 0%, #b45309 100%) !important;
-                }
-                .stanje-zaliha-card.success .stanje-zaliha-card-header {
-                    background: linear-gradient(135deg, #065f46 0%, #059669 100%) !important;
-                }
-                .stanje-zaliha-card.danger .stanje-zaliha-card-header {
-                    background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%) !important;
-                }
-            `;
-            if (!document.getElementById('stanje-zaliha-style')) {
-                style.id = 'stanje-zaliha-style';
-                document.head.appendChild(style);
+        // "Prikaži sve sortimente" / "Samo sortimenti s količinom" u detaljnoj tabeli odjela
+        function szToggleSortimenti(btn) {
+            const tbl = btn.closest('.sz-dt-wrap').querySelector('.sz-dt');
+            const sve = tbl.classList.toggle('sz-all');
+            btn.textContent = sve ? 'Samo sortimenti s količinom' : 'Prikaži sve sortimente';
+        }
+
+        // ---- Prikaz "Kartice | Tabela" ----
+        let _szView = (function () { try { return localStorage.getItem('sz_view') === 'table' ? 'table' : 'cards'; } catch (_) { return 'cards'; } })();
+        let _szTblSort = { key: null, dir: -1 };
+
+        function setStanjeZalihaView(v) {
+            _szView = v === 'table' ? 'table' : 'cards';
+            try { localStorage.setItem('sz_view', _szView); } catch (_) {}
+            _szPrimijeniView();
+        }
+
+        function _szPrimijeniView() {
+            const cards = document.getElementById('stanje-zaliha-container');
+            const tbl = document.getElementById('stanje-zaliha-odjeli-tabela');
+            if (cards) cards.style.display = _szView === 'cards' ? '' : 'none';
+            if (tbl) tbl.style.display = _szView === 'table' ? '' : 'none';
+            // Stara "Detaljni prikaz po odjelima" (zbirni sortimenti) duplira novu tabelu — u prikazu Tabela se skriva
+            const stariDetalji = document.getElementById('stanje-zaliha-detalji-section');
+            if (stariDetalji) stariDetalji.style.display = _szView === 'table' ? 'none' : '';
+            const det = document.getElementById('stanje-zaliha-show-details');
+            if (det) det.style.display = _szView === 'cards' ? '' : 'none';
+            document.querySelectorAll('#stanje-zaliha-view .sz-chip').forEach(b => {
+                const on = b.dataset.view === _szView;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+        }
+
+        function szSortirajTabelu(key) {
+            _szTblSort = { key, dir: _szTblSort.key === key ? -_szTblSort.dir : (key === 'odjel' || key === 'radiliste' ? 1 : -1) };
+            filterStanjeZaliha();
+        }
+
+        // Klik na red u tabeli otvara karticu odjela s detaljima
+        function szOtvoriKarticu(naziv) {
+            setStanjeZalihaView('cards');
+            const card = Array.from(document.querySelectorAll('#stanje-zaliha-container .stanje-zaliha-card')).find(c => c.dataset.odjel === naziv);
+            if (!card) return;
+            const det = card.querySelector('details'); if (det) det.open = true;
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            card.classList.add('sz-flash');
+            setTimeout(() => card.classList.remove('sz-flash'), 1800);
+        }
+
+        // Kompaktna tabela svih odjela (brzi pregled); isti skup i redoslijed odjela kao kartice
+        function renderStanjeZalihaOdjeliTabela(data, opts) {
+            opts = opts || {};
+            const box = document.getElementById('stanje-zaliha-odjeli-tabela');
+            if (!box) return;
+            box.classList.toggle('sz-collapsed', !!opts.collapsed);
+            if (!data.length) { box.innerHTML = '<div class="sz-empty">Nema odjela za odabrane filtere.</div>'; return; }
+
+            const rows = data.map(o => {
+                const info = _szInfo(o), akt = opts.info ? opts.info(o) : null;
+                const proj = o.ukupnoProjekat || 0, sjeca = o.ukupnoSjeca || 0, otp = o.ukupnoOtprema || 0;
+                return { o, info, akt, odjel: o.odjel || '', radiliste: o.radiliste || '', proj, sjeca, otp, zaliha: info.zaliha,
+                    pSjeca: proj > 0 ? sjeca / proj * 100 : 0, pOtp: sjeca > 0 ? otp / sjeca * 100 : 0,
+                    zSjeca: akt && akt.ts ? akt.ts : (_szZadnjaSjeca(o) || 0), zOtp: _szParseDatum(o.zadnjaOtprema) };
+            });
+            if (_szTblSort.key) {
+                const k = _szTblSort.key, d = _szTblSort.dir;
+                rows.sort((a, b) => (typeof a[k] === 'string'
+                    ? String(a[k]).localeCompare(String(b[k]), 'bs', { numeric: true })
+                    : (a[k] - b[k])) * d);
             }
+            const vidljivi = rows.filter(r => !(opts.collapsed && r.akt && r.akt.klasa === 'ostalo'));
+            const sum = f => vidljivi.reduce((a, r) => a + (r[f] || 0), 0);
+            const f2 = v => (v || 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const dmy = ts => { if (!ts) return '-'; const d = new Date(ts); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
+            const bar = (v, cls) => `<div class="sz-mini"><span class="sz-mini-n">${v.toFixed(0)}%</span><div class="sz-progress sz-p-${cls}"><span style="width:${Math.min(100, Math.max(0, v)).toFixed(1)}%"></span></div></div>`;
+            const cols = [['odjel', 'Odjel', ''], ['radiliste', 'Radilište', ''], ['proj', 'Projekat', 'num'], ['sjeca', 'Sječa', 'num'],
+                ['otp', 'Otprema', 'num'], ['zaliha', 'Zaliha', 'num'], ['pSjeca', 'Posječeno od proj.', ''], ['pOtp', 'Otpremljeno', ''],
+                ['zSjeca', 'Zadnja sječa', 'num'], ['zOtp', 'Zadnja otprema', 'num']];
+            const th = cols.map(([k, l, c]) => `<th class="${c}${_szTblSort.key === k ? ' sorted' : ''}" onclick="szSortirajTabelu('${k}')" title="Sortiraj">${l}${_szTblSort.key === k ? (_szTblSort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('');
+
+            box.innerHTML = `<div class="sz-tbl-scroll"><table class="ot-table sz-otbl"><thead><tr>${th}</tr></thead><tbody>` +
+                rows.map(r => `<tr class="sz-tr ${r.akt && r.akt.klasa === 'aktivno' ? 'sz-row-aktivno' : ''}${r.akt && r.akt.klasa === 'ostalo' ? ' sz-row-ostalo' : ''}" onclick="szOtvoriKarticu('${jsAttr(r.o.odjel)}')">
+                    <td class="ot-first sz-sticky-col">${escapeHtml(r.odjel)}${r.akt && r.akt.klasa === 'aktivno' ? ' <span class="sz-badge">🪓</span>' : ''}</td>
+                    <td>${escapeHtml(r.radiliste)}</td>
+                    <td class="num">${f2(r.proj)}</td><td class="num">${f2(r.sjeca)}</td><td class="num">${f2(r.otp)}</td>
+                    <td class="num sz-z-${r.info.status}"><b>${f2(r.zaliha)}</b></td>
+                    <td>${r.proj > 0 ? bar(r.pSjeca, 'sjeca') : '<span class="zero">-</span>'}</td>
+                    <td>${r.sjeca > 0 ? bar(r.pOtp, 'otp') : '<span class="zero">-</span>'}</td>
+                    <td class="num">${dmy(r.zSjeca)}</td><td class="num">${r.o.zadnjaOtprema ? escapeHtml(r.o.zadnjaOtprema) : '-'}</td>
+                </tr>`).join('') +
+                `<tr class="sum-row"><td class="ot-first">UKUPNO (${vidljivi.length})</td><td></td><td class="num">${f2(sum('proj'))}</td><td class="num">${f2(sum('sjeca'))}</td><td class="num">${f2(sum('otp'))}</td><td class="num">${f2(sum('zaliha'))}</td><td></td><td></td><td></td><td></td></tr>` +
+                `</tbody></table></div>`;
         }
 
         // Osvježi podatke za Stanje Zaliha (briše cache i ponovo učitava)

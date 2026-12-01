@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.2" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.2" as="style">
+    <link rel="preload" href="css/main.css?v=2.3" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.3" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.2">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.2">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.2">
+    <link rel="stylesheet" href="css/main.css?v=2.3">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.3">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.3">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,30 +49,30 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.2" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.2" defer></script>
-    <script src="js/print-utils.js?v=2.2" defer></script>
-    <script src="js/kubikator.js?v=2.2" defer></script>
-    <script src="js/sihtarica.js?v=2.2" defer></script>
+    <script src="js/config-sumarija.js?v=2.3" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.3" defer></script>
+    <script src="js/print-utils.js?v=2.3" defer></script>
+    <script src="js/kubikator.js?v=2.3" defer></script>
+    <script src="js/sihtarica.js?v=2.3" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.2" defer></script>
-    <script src="data-sync.js?v=2.2" defer></script>
+    <script src="idb-helper.js?v=2.3" defer></script>
+    <script src="data-sync.js?v=2.3" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.2" defer></script>
-    <script src="js/app.js?v=2.2" defer></script>
-    <script src="js/auth.js?v=2.2" defer></script>
-    <script src="js/ui.js?v=2.2" defer></script>
-    <script src="js/drag-scroll.js?v=2.2" defer></script>
-    <script src="js/charts.js?v=2.2" defer></script>
-    <script src="js/godisnji-plan.js?v=2.2" defer></script>
-    <script src="js/karta-odjela.js?v=2.2" defer></script>
-    <script src="js/mapa-radnika.js?v=2.2" defer></script>
-    <script src="js/notifications.js?v=2.2" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.2" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.2" defer></script>
-    <script src="js/profili.js?v=2.2" defer></script>
+    <script src="js/utils.js?v=2.3" defer></script>
+    <script src="js/app.js?v=2.3" defer></script>
+    <script src="js/auth.js?v=2.3" defer></script>
+    <script src="js/ui.js?v=2.3" defer></script>
+    <script src="js/drag-scroll.js?v=2.3" defer></script>
+    <script src="js/charts.js?v=2.3" defer></script>
+    <script src="js/godisnji-plan.js?v=2.3" defer></script>
+    <script src="js/karta-odjela.js?v=2.3" defer></script>
+    <script src="js/mapa-radnika.js?v=2.3" defer></script>
+    <script src="js/notifications.js?v=2.3" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.3" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.3" defer></script>
+    <script src="js/profili.js?v=2.3" defer></script>
 
     <style>
         @media print {
@@ -3289,9 +3289,13 @@
                             <button type="button" class="sz-chip" data-status="success" onclick="setStanjeZalihaStatus('success')">✅ Normalna</button>
                             <button type="button" class="sz-chip" data-status="neutral" onclick="setStanjeZalihaStatus('neutral')">▫️ Prazna</button>
                         </div>
+                        <div class="sz-chips" id="stanje-zaliha-view" role="group" aria-label="Prikaz">
+                            <button type="button" class="sz-chip" data-view="cards" onclick="setStanjeZalihaView('cards')">🗂 Kartice</button>
+                            <button type="button" class="sz-chip" data-view="table" onclick="setStanjeZalihaView('table')">📊 Tabela</button>
+                        </div>
                         <span id="stanje-zaliha-count" class="sz-count"></span>
                         <button type="button" class="btn btn-secondary sz-toggle-all" id="stanje-zaliha-show-all" onclick="toggleStanjeZalihaShowAll()" style="display:none;"></button>
-                        <button type="button" class="btn btn-secondary sz-toggle-all" onclick="toggleAllStanjeZalihaDetails()">⇕ Otvori/zatvori detalje</button>
+                        <button type="button" class="btn btn-secondary sz-toggle-all" id="stanje-zaliha-show-details" onclick="toggleAllStanjeZalihaDetails()">⇕ Otvori/zatvori detalje</button>
                     </div>
                 </div>
 
@@ -3323,6 +3327,7 @@
                 <div id="stanje-zaliha-container">
                     <!-- Cards will be rendered here -->
                 </div>
+                <div id="stanje-zaliha-odjeli-tabela" style="display:none;"></div>
             </div>
         </div>
 
