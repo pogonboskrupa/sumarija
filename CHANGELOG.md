@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.5
+- Sječa (svi podtabovi): granica četinari|lišćari i skrivanje praznih sortimenata ("Prikaži sve sortimente"); Sječa po danima — ◀ mjesec ▶, "Tekući mjesec", sklapanje dana (i sklopi sve), fiksna zaglavlja dana; Mjesečni prikaz — heatmap, udio u ukupnom, 🥇🥈🥉 rang, najbolji prosjek; Radilišta — udio i najjači mjesec; Sortimenti po primačima — sklopive kartice radilišta s ukupnim; prilagođen prikaz za telefon.
+
 ## 2.4
 - Šumarija Krupa: Pregled po odjelima i Aktivni odjeli — mirniji red (radilište kao oznaka), realizacija kao traka, zadnja sječa relativno sa tačkom svježine, UKUPNO red (prati filter i pretragu), ▲▼ sortiranje i prilagođen prikaz za telefon.
 
