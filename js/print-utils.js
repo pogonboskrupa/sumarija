@@ -225,19 +225,19 @@ function printStanjeZalihaPoOdjelima() {
         const headerEl = card.querySelector('.stanje-zaliha-card-header');
         const nameEl   = headerEl ? headerEl.querySelector('h3') : null;
         const metaEl   = headerEl ? headerEl.querySelector('p') : null;
-        const ukupnoEl = headerEl ? headerEl.querySelector('div[style*="font-size: 24px"]') : null;
+        const ukupnoEl = headerEl ? headerEl.querySelector('.sz-big') : null;
         const odjelName = nameEl ? nameEl.textContent.trim() : '—';
         const meta      = metaEl ? metaEl.textContent.trim() : '';
         const ukupno    = ukupnoEl ? ukupnoEl.textContent.trim() : '';
 
         // Statistika (4 summary čelije: Projekat, Sječa, Otprema, Zaliha)
-        const statCells = card.querySelectorAll('[style*="grid-template-columns"] > div');
+        const statCells = card.querySelectorAll('.sz-stats > div');
         let statsHtml = '';
         if (statCells.length) {
             statsHtml = '<div style="display:flex;gap:0;border:1px solid #e5e7eb;border-radius:4px;overflow:hidden;margin-bottom:8px;">';
             statCells.forEach(cell => {
-                const label = cell.querySelector('div:first-child');
-                const value = cell.querySelector('div:last-child');
+                const label = cell.querySelector('.sz-stat-l');
+                const value = cell.querySelector('.sz-stat-v');
                 statsHtml += `<div style="flex:1;text-align:center;padding:8px;border-right:1px solid #e5e7eb;background:#f9fafb;">
                     <div style="font-size:10px;color:#4b5563;">${label ? label.textContent.replace(/[📋🪓🚛📦]/g,'').trim() : ''}</div>
                     <div style="font-size:13px;font-weight:700;color:#1e3a5f;">${value ? value.textContent.trim() : '—'}</div>

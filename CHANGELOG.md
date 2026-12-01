@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.3
+- Stanje zaliha: prekidač prikaza Kartice | Tabela (kompaktna tabela svih odjela sa sortiranjem i klikom na odjel), kompaktnije kartice (traka posječeno/otpremljeno), detaljna tabela po sortimentima s grupama četinari|lišćari, skrivanjem praznih kolona i fiksnom prvom kolonom; inline stilovi prebačeni u klase.
+
 ## 2.2
 - Šumarija Krupa (prvi tab): uklonjen gornji red s naslovom, godinom i "Stanje na…" (zauzimao prostor).
 
