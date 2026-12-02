@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.10
+- Poslovođa PREGLED: kartica po odjelu sa sječom i otpremom (grupe sortimenata, skrivanje praznih kolona, tekući mjesec istaknut, širok raspored); Dodani unosi: pretraga i filter Sječa/Otprema s brojačima.
+
 ## 2.9
 - Poslovođa Stanje zaliha: isti izgled kao admin (kartice | tabela, trake, grupe sortimenata, skrivanje praznih kolona) za poslovođina radilišta.
 
