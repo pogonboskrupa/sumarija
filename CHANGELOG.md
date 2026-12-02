@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.7
+- Izvještaj po odjelima: širok prikaz prema ekranu (cijela širina, kartice odjela u 2 kolone na širokim ekranima, sortimenti lijevo / radnici i kupci desno), kolona Razlika, štampa neizmijenjena.
+
 ## 2.6
 - Šumarija Krupa (početna strana): Sječa i otprema tekućeg mjeseca / zadnjih 5 dana u istom stilu kao ostali tabovi (grupe četinari|lišćari, razlika u boji), Mjesečni pregled s trakama dinamike, istaknut tekući mjesec i UKUPNO, grafikoni u karticama. Vraćanje na prethodni izgled: `git revert` ovog commita.
 

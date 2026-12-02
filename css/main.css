@@ -4706,3 +4706,32 @@ table.dm-table thead th, table.dm-table thead th.ot-first { background-color: #1
 table.dm-table thead th.col-cetinari { background-color: #166534 !important; } table.dm-table thead th.col-cetinari.is-total { background-color: #14532d !important; }
 table.dm-table thead th.col-liscari { background-color: #92400e !important; } table.dm-table thead th.col-liscari.is-total { background-color: #78350f !important; }
 table.dm-table thead th.col-sveukupno { background-color: #14283f !important; }
+
+/* ===== Izvještaj po odjelima — širok prikaz prema ekranu ===== */
+#izvjestaji-content:has(#izvjestaji-po-odjelima:not(.hidden)),
+#poslovodja-izvjestaj-odjeli-content { max-width: none; }
+.izo-banner { background: linear-gradient(135deg, #1e3a5f, #2563eb); color: #fff; padding: 12px 18px; border-radius: 12px; margin: 22px 0 14px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.izo-banner-s { font-size: 13px; font-weight: 600; opacity: .92; }
+.izo-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 820px), 1fr)); gap: 16px; align-items: start; }
+.izo-list > .enterprise-card { margin: 0; min-width: 0; container-type: inline-size; }
+.izo-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.izo-badge { font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 8px; }
+.izo-b-sj { color: #166534; } .izo-b-ot { color: #1e40af; }
+.izo-body { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.izo-ljudi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; align-content: start; }
+.izo-sort h3, .izo-blok h3 { font-size: 14px; font-weight: 800; margin: 0 0 8px; color: #374151; }
+.izo-h-sj { color: #166534 !important; } .izo-h-ot { color: #1e40af !important; } .izo-h-ku { color: #0e7490 !important; }
+@container (min-width: 760px) {
+    .izo-body { grid-template-columns: minmax(340px, 1.15fr) minmax(0, 1.6fr); }
+}
+.izo-t { width: 100%; font-size: 13px; }
+.izo-t tbody tr[style*="background"] td { background: transparent; }
+.izo-t td.neg { color: #dc2626; font-weight: 700; }
+.izo-t tr.totals-row td { background: #1e3a5f !important; color: #fff !important; text-shadow: none; font-weight: 800; }
+.izo-prazno { text-align: center; color: #6b7280; padding: 10px; }
+.izo-scroll { max-height: 60vh; }
+.izo-blok .ot-table { min-width: 0; }
+@media (max-width: 640px) { .izo-banner { font-size: 14px; padding: 10px 14px; } }
+.izo-t td, .izo-t th { font-size: 13px !important; }
+.izo-t td { font-weight: 600 !important; }
+.izo-t tr.totals-row td { font-size: 13.5px !important; }

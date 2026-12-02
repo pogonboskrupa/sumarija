@@ -1146,83 +1146,71 @@ function renderIzvjestajiPoOdjelima(odjeli, sortimentiNazivi, monthName, prefix 
     html += `<div class="summary-card"><div class="summary-card-title">Najveći odjel</div><div class="summary-card-value" style="font-size:20px;">${_izvEsc(najveci.odjel)}</div><div class="summary-card-subtitle">${(najveci.sjecaUkupno + najveci.otpremaUkupno).toFixed(2)} m³ ukupno</div></div>`;
     html += '</div>';
 
-    // Po radilištu, pa po odjelu unutar radilišta
+    // Po radilištu, pa po odjelu unutar radilišta (kartice se na širokom ekranu slažu u više kolona)
     const grupe = groupOdjeliByRadiliste(odjeli);
+    const radnikTabela = (naslov, cls, kolona, lista) => `<div class="izo-blok"><h3 class="${cls}">${naslov}</h3>
+        <table class="ot-table izo-t"><thead><tr><th class="ot-first">${kolona}</th><th class="num">m³</th></tr></thead><tbody>` +
+        (lista.length ? lista.map(p => `<tr><td class="ot-first">${_izvEsc(p.ime)}</td><td class="num">${p.ukupno.toFixed(2)}</td></tr>`).join('')
+                      : `<tr><td colspan="2" class="izo-prazno">—</td></tr>`) +
+        `</tbody></table></div>`;
+
     Object.keys(grupe).forEach(radiliste => {
         const grupaOdjeli = grupe[radiliste];
         const grupaUkupno = grupaOdjeli.reduce((s, o) => s + o.sjecaUkupno + o.otpremaUkupno, 0);
         const radUpper = String(radiliste).toUpperCase();
 
         html += `<div class="izvjestaj-radiliste-grupa" data-radiliste="${_izvEsc(radUpper)}">`;
-        html += `<div style="background: linear-gradient(135deg, #1e3a5f, #2563eb); color: white; padding: 14px 20px; border-radius: 10px; margin: 30px 0 16px 0; font-size: 16px; font-weight: 700; letter-spacing: 0.5px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <span>📍 ${_izvEsc(radiliste)}</span>
-            <span style="font-size:13px;font-weight:600;opacity:0.9;">${grupaOdjeli.length} odjela · ${grupaUkupno.toFixed(2)} m³</span>
-        </div>`;
+        html += `<div class="izo-banner"><span>📍 ${_izvEsc(radiliste)}</span><span class="izo-banner-s">${grupaOdjeli.length} odjela · ${grupaUkupno.toFixed(2)} m³</span></div>`;
+        html += `<div class="izo-list">`;
 
         grupaOdjeli.forEach(o => {
-        const sortRows = sortimentiNazivi.filter(s =>
-            IZV_GRUPNE_KOLONE.indexOf(s) === -1 && ((o.sjecaSort[s] || 0) > 0 || (o.otpremaSort[s] || 0) > 0));
-        const primaci = _izvSortList(o.primaci);
-        const otpremaci = _izvSortList(o.otpremaci);
-        const kupci = _izvSortList(o.kupci);
+            const sortRows = sortimentiNazivi.filter(s =>
+                IZV_GRUPNE_KOLONE.indexOf(s) === -1 && ((o.sjecaSort[s] || 0) > 0 || (o.otpremaSort[s] || 0) > 0));
+            const primaci = _izvSortList(o.primaci);
+            const otpremaci = _izvSortList(o.otpremaci);
+            const kupci = _izvSortList(o.kupci);
+            const razl = v => v ? (v > 0 ? '+' : '') + v.toFixed(2) : '-';
 
-        html += `<div class="enterprise-card izvjestaj-odjel-card" data-odjel="${_izvEsc(String(o.odjel).toUpperCase())}" data-radiliste="${_izvEsc(radUpper)}" style="margin-top:16px;">
-            <div class="enterprise-card-header">
-                <div>
-                    <h2>🏭 Odjel ${_izvEsc(o.odjel)}</h2>
-                    <span class="card-subtitle">Radilište: ${_izvEsc(keys(o.radiliste))} · Izvođač: ${_izvEsc(keys(o.izvodjac))}</span>
+            html += `<div class="enterprise-card izvjestaj-odjel-card" data-odjel="${_izvEsc(String(o.odjel).toUpperCase())}" data-radiliste="${_izvEsc(radUpper)}">
+                <div class="enterprise-card-header">
+                    <div>
+                        <h2>🏭 Odjel ${_izvEsc(o.odjel)}</h2>
+                        <span class="card-subtitle">Radilište: ${_izvEsc(keys(o.radiliste))} · Izvođač: ${_izvEsc(keys(o.izvodjac))}</span>
+                    </div>
+                    <div class="izo-badges">
+                        <span class="izo-badge izo-b-sj" style="background:#dcfce7;">🌲 Sječa: ${o.sjecaUkupno.toFixed(2)} m³</span>
+                        <span class="izo-badge izo-b-ot" style="background:#dbeafe;">🚛 Otprema: ${o.otpremaUkupno.toFixed(2)} m³</span>
+                    </div>
                 </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <span style="background:#dcfce7;color:#166534;font-weight:700;font-size:13px;padding:6px 12px;border-radius:8px;">🌲 Sječa: ${o.sjecaUkupno.toFixed(2)} m³</span>
-                    <span style="background:#dbeafe;color:#1e40af;font-weight:700;font-size:13px;padding:6px 12px;border-radius:8px;">🚛 Otprema: ${o.otpremaUkupno.toFixed(2)} m³</span>
-                </div>
-            </div>
-            <div class="enterprise-card-body">`;
+                <div class="enterprise-card-body"><div class="izo-body">
+                    <div class="izo-sort">
+                        <h3>📦 Po sortimentima</h3>
+                        <div class="ot-scroll izo-scroll"><table class="ot-table izo-t">
+                        <thead><tr><th class="ot-first">Sortiment</th><th class="num">Sječa m³</th><th class="num">Otprema m³</th><th class="num">Razlika</th></tr></thead>
+                        <tbody>`;
+            if (sortRows.length) {
+                sortRows.forEach(s => {
+                    const sj = o.sjecaSort[s] || 0, ot = o.otpremaSort[s] || 0;
+                    const boja = _izvSortimentBoja(s);
+                    const trStyle = boja ? ` style="background:${boja};"` : '';
+                    html += `<tr${trStyle}><td class="ot-first">${_izvEsc(s)}</td><td class="num${sj ? '' : ' zero'}">${fmt(sj)}</td><td class="num${ot ? '' : ' zero'}">${fmt(ot)}</td><td class="num${sj - ot < 0 ? ' neg' : ''}">${razl(sj - ot)}</td></tr>`;
+                });
+            } else {
+                html += `<tr><td colspan="4" class="izo-prazno">Nema sortimenata</td></tr>`;
+            }
+            html += `<tr class="totals-row sum-row"><td class="ot-first">UKUPNO</td><td class="num">${o.sjecaUkupno.toFixed(2)}</td><td class="num">${o.otpremaUkupno.toFixed(2)}</td><td class="num">${razl(o.sjecaUkupno - o.otpremaUkupno)}</td></tr>`;
+            html += `</tbody></table></div></div>`;
 
-        // Sortimenti tabela (sječa vs otprema)
-        html += `<h3 style="font-size:14px;font-weight:700;color:#374151;margin:0 0 8px;">📦 Po sortimentima</h3>
-            <div style="overflow-x:auto;">
-            <table class="kupci-table" style="width:100%;font-size:13px;">
-            <thead><tr><th style="text-align:left;">Sortiment</th><th class="right">Sječa m³</th><th class="right">Otprema m³</th></tr></thead>
-            <tbody>`;
-        if (sortRows.length) {
-            sortRows.forEach(s => {
-                const boja = _izvSortimentBoja(s);
-                const trStyle = boja ? ` style="background:${boja};"` : '';
-                html += `<tr${trStyle}><td style="font-weight:600;">${_izvEsc(s)}</td><td class="right">${fmt(o.sjecaSort[s] || 0)}</td><td class="right">${fmt(o.otpremaSort[s] || 0)}</td></tr>`;
-            });
-        } else {
-            html += `<tr><td colspan="3" style="text-align:center;color:#6b7280;">Nema sortimenata</td></tr>`;
-        }
-        html += `<tr class="totals-row"><td>UKUPNO</td><td class="right">${o.sjecaUkupno.toFixed(2)}</td><td class="right">${o.otpremaUkupno.toFixed(2)}</td></tr>`;
-        html += `</tbody></table></div>`;
+            html += `<div class="izo-ljudi">` +
+                radnikTabela('👷 Sječa po radniku', 'izo-h-sj', 'Primač', primaci) +
+                radnikTabela('🚛 Otprema po radniku', 'izo-h-ot', 'Otpremač', otpremaci) +
+                (kupci.length ? radnikTabela('🏢 Otprema po kupcu', 'izo-h-ku', 'Kupac', kupci) : '') +
+                `</div>`;
 
-        // Radnici (primaci / otpremaci) + kupci
-        html += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:14px;">`;
-
-        html += `<div><h3 style="font-size:14px;font-weight:700;color:#166534;margin:0 0 8px;">👷 Sječa po radniku</h3>
-            <table class="kupci-table" style="width:100%;font-size:13px;"><thead><tr><th style="text-align:left;">Primač</th><th class="right">m³</th></tr></thead><tbody>`;
-        if (primaci.length) primaci.forEach(p => { html += `<tr><td>${_izvEsc(p.ime)}</td><td class="right">${p.ukupno.toFixed(2)}</td></tr>`; });
-        else html += `<tr><td colspan="2" style="text-align:center;color:#6b7280;">—</td></tr>`;
-        html += `</tbody></table></div>`;
-
-        html += `<div><h3 style="font-size:14px;font-weight:700;color:#1e40af;margin:0 0 8px;">🚛 Otprema po radniku</h3>
-            <table class="kupci-table" style="width:100%;font-size:13px;"><thead><tr><th style="text-align:left;">Otpremač</th><th class="right">m³</th></tr></thead><tbody>`;
-        if (otpremaci.length) otpremaci.forEach(p => { html += `<tr><td>${_izvEsc(p.ime)}</td><td class="right">${p.ukupno.toFixed(2)}</td></tr>`; });
-        else html += `<tr><td colspan="2" style="text-align:center;color:#6b7280;">—</td></tr>`;
-        html += `</tbody></table></div>`;
-
-        if (kupci.length) {
-            html += `<div><h3 style="font-size:14px;font-weight:700;color:#0e7490;margin:0 0 8px;">🏢 Otprema po kupcu</h3>
-                <table class="kupci-table" style="width:100%;font-size:13px;"><thead><tr><th style="text-align:left;">Kupac</th><th class="right">m³</th></tr></thead><tbody>`;
-            kupci.forEach(p => { html += `<tr><td>${_izvEsc(p.ime)}</td><td class="right">${p.ukupno.toFixed(2)}</td></tr>`; });
-            html += `</tbody></table></div>`;
-        }
-
-        html += `</div></div></div>`;
+            html += `</div></div></div>`;
         });
 
-        html += `</div>`; // .izvjestaj-radiliste-grupa
+        html += `</div></div>`; // .izo-list, .izvjestaj-radiliste-grupa
     });
 
     content.innerHTML = html;
@@ -1331,6 +1319,9 @@ function printIzvjestajPoOdjelima(prefix = 'izvjestaji-po-odjelima') {
   .enterprise-card-header h2 { font-size:14px; }
   .enterprise-card-header .card-subtitle { font-size:10px; color:#cbd5e1; }
   .enterprise-card-header span[style*="background"] { color:#111 !important; }
+  .izo-banner { background:#1e3a5f; color:#fff; padding:8px 12px; border-radius:6px; margin:14px 0 8px; font-weight:700; display:flex; justify-content:space-between; }
+  .izo-badges { display:flex; gap:6px; } .izo-badge { font-weight:700; padding:2px 8px; border-radius:6px; color:#111; font-size:11px; }
+  .izo-ljudi { margin-top:8px; }
   .enterprise-card-body { padding:10px 12px; }
   h3 { font-size:12px; margin:10px 0 6px; color:#1e3a5f; }
   h3:first-child { margin-top:0; }
