@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.8" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.8" as="style">
+    <link rel="preload" href="css/main.css?v=2.9" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.9" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.8">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.8">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.8">
+    <link rel="stylesheet" href="css/main.css?v=2.9">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.9">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.9">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,31 +49,31 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.8" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.8" defer></script>
-    <script src="js/print-utils.js?v=2.8" defer></script>
-    <script src="js/kubikator.js?v=2.8" defer></script>
-    <script src="js/sihtarica.js?v=2.8" defer></script>
+    <script src="js/config-sumarija.js?v=2.9" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.9" defer></script>
+    <script src="js/print-utils.js?v=2.9" defer></script>
+    <script src="js/kubikator.js?v=2.9" defer></script>
+    <script src="js/sihtarica.js?v=2.9" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.8" defer></script>
-    <script src="data-sync.js?v=2.8" defer></script>
+    <script src="idb-helper.js?v=2.9" defer></script>
+    <script src="data-sync.js?v=2.9" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.8" defer></script>
-    <script src="js/app.js?v=2.8" defer></script>
-    <script src="js/auth.js?v=2.8" defer></script>
-    <script src="js/ui.js?v=2.8" defer></script>
-    <script src="js/drag-scroll.js?v=2.8" defer></script>
-    <script src="js/charts.js?v=2.8" defer></script>
-    <script src="js/godisnji-plan.js?v=2.8" defer></script>
-    <script src="js/karta-odjela.js?v=2.8" defer></script>
-    <script src="js/mapa-radnika.js?v=2.8" defer></script>
-    <script src="js/notifications.js?v=2.8" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.8" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.8" defer></script>
-    <script src="js/profili.js?v=2.8" defer></script>
-    <script src="js/poslovodja-ui.js?v=2.8" defer></script>
+    <script src="js/utils.js?v=2.9" defer></script>
+    <script src="js/app.js?v=2.9" defer></script>
+    <script src="js/auth.js?v=2.9" defer></script>
+    <script src="js/ui.js?v=2.9" defer></script>
+    <script src="js/drag-scroll.js?v=2.9" defer></script>
+    <script src="js/charts.js?v=2.9" defer></script>
+    <script src="js/godisnji-plan.js?v=2.9" defer></script>
+    <script src="js/karta-odjela.js?v=2.9" defer></script>
+    <script src="js/mapa-radnika.js?v=2.9" defer></script>
+    <script src="js/notifications.js?v=2.9" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.9" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.9" defer></script>
+    <script src="js/profili.js?v=2.9" defer></script>
+    <script src="js/poslovodja-ui.js?v=2.9" defer></script>
 
     <style>
         @media print {
@@ -2248,19 +2248,22 @@
                 <!-- DETALJNI PRIKAZ PO ODJELIMA - Poslovođa Collapsible -->
                 <div id="poslovodja-stanje-zaliha-detalji-section" style="margin-bottom: 24px;"></div>
 
-                <!-- Info Bar -->
-                <div id="poslovodja-radilista-info" style="background: #eff6ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-                    <p style="margin: 0; color: #1e40af; font-weight: 600;">👤 Poslovođa: <span id="poslovodja-radilista-list"></span></p>
-                </div>
+                <div id="poslovodja-radilista-info" class="posl-rad"><span class="posl-rad-l">👤 Poslovođa</span><span id="poslovodja-radilista-list" class="posl-rad-v"></span></div>
 
-                <!-- Filter Bar -->
-                <div class="controls-bar" style="margin-bottom: 24px;">
-                    <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
-                        <label style="font-weight: 600; color: #374151;">Radilište:</label>
-                        <select id="poslovodja-radiliste-select" class="filter-select" onchange="filterPoslovodjaStanje()" style="min-width: 200px; padding: 10px 16px; border: 2px solid #d1d5db; border-radius: 8px; font-size: 14px;">
-                            <option value="">Sva radilišta</option>
-                        </select>
-                        <span id="poslovodja-stanje-count" style="color: #4b5563; font-size: 14px;"></span>
+                <!-- Alatna traka: radilište + prikaz -->
+                <div class="sz-toolbar">
+                    <div class="sz-toolbar-row">
+                        <label class="sz-field">
+                            <span>Radilište</span>
+                            <select id="poslovodja-radiliste-select" class="filter-select" onchange="filterPoslovodjaStanje()">
+                                <option value="">Sva radilišta</option>
+                            </select>
+                        </label>
+                        <div class="sz-chips" id="poslovodja-stanje-view" role="group" aria-label="Prikaz">
+                            <button type="button" class="sz-chip" data-view="cards" onclick="setPoslovodjaStanjeView('cards')">🗂 Kartice</button>
+                            <button type="button" class="sz-chip" data-view="table" onclick="setPoslovodjaStanjeView('table')">📊 Tabela</button>
+                        </div>
+                        <span id="poslovodja-stanje-count" class="sz-count"></span>
                     </div>
                 </div>
 
@@ -2268,6 +2271,7 @@
                 <div id="poslovodja-stanje-container">
                     <!-- Cards will be rendered here -->
                 </div>
+                <div id="poslovodja-stanje-odjeli-tabela" style="display:none;"></div>
             </div>
         </div>
 
