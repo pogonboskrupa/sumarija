@@ -4735,3 +4735,15 @@ table.dm-table thead th.col-sveukupno { background-color: #14283f !important; }
 .izo-t td, .izo-t th { font-size: 13px !important; }
 .izo-t td { font-weight: 600 !important; }
 .izo-t tr.totals-row td { font-size: 13.5px !important; }
+
+/* ===== Poslovođa — zajednički elementi i raspored ===== */
+.posl-rad { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; background: #fff; border-radius: 12px; padding: 8px 14px; margin: 0 0 14px; box-shadow: 0 1px 6px rgba(15,23,42,.1); }
+.posl-rad-l { font-size: 12px; font-weight: 800; color: #1e3a5f; text-transform: uppercase; letter-spacing: .04em; }
+.posl-rad-v { display: flex; flex-wrap: wrap; gap: 6px; }
+.posl-chip { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 700; }
+#poslovodja-sjeca-content, #poslovodja-otprema-content, #poslovodja-stanje-content, #poslovodja-pregled-content,
+#poslovodja-unosi-content, #poslovodja-aktivni-content, #poslovodja-izvjestaj-odjeli-content { max-width: none; }
+@media (max-width: 640px) { .posl-rad { padding: 8px 10px; } .posl-chip { font-size: 12px; } }
+.ot-table tr.ot-day td .ot-day-sum { float: right; font-weight: 800; opacity: 1; margin-left: 12px; }
+.posl-sklopi { margin-left: auto; }
+.posl-period-chips { align-items: center; }
