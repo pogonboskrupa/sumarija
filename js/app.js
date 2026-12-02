@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.7';
+        const APP_VERSION = '2.8';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -4018,90 +4018,75 @@ try {
             }
         }
 
-        // Render SJEČA table sa sortiment kolonama
-        function renderPoslovodjaSjecaTable(data) {
-            const headerElem = document.getElementById('poslovodja-sjeca-header');
-            const bodyElem = document.getElementById('poslovodja-sjeca-body');
-
-            if (data.length === 0) {
-                headerElem.innerHTML = '';
-                bodyElem.innerHTML = '<tr><td colspan="100%" style="text-align: center; padding: 40px; color: #4b5563;">Nema podataka za izabrani period: ' + POSL_PERIODI[_poslPeriod].label.toLowerCase() + '</td></tr>';
+        // ---- Poslovođa SJEČA / OTPREMA: zajednička tabela "po danima" (ot-table, grupe sortimenata, sklapanje dana) ----
+        function poslDaniTabela(o) {
+            // o: { headId, bodyId, tableId, btnId, radnik: 'Primač'|'Otpremač', radnikKey, kupac: bool, data, praznoTekst, ukupnoLabel }
+            const head = document.getElementById(o.headId), body = document.getElementById(o.bodyId);
+            if (!head || !body) return;
+            const table = document.getElementById(o.tableId);
+            if (!o.data.length) {
+                head.innerHTML = '';
+                body.innerHTML = `<tr><td class="ot-empty">Nema podataka za izabrani period: ${POSL_PERIODI[_poslPeriod].label.toLowerCase()}</td></tr>`;
+                const tl = table && table.__otTools; if (tl) tl.style.display = 'none';
                 return;
             }
+            const imeKolone = n => n === 'ČETINARI' ? 'Σ ČETINARI' : n;
+            const nFixed = o.kupac ? 3 : 2;
+            const colSpan = nFixed + SORT_KOLONE.length + 1;
+            head.innerHTML = `<tr><th class="ot-first">Odjel</th><th>${o.radnik}</th>${o.kupac ? '<th>Kupac</th>' : ''}` +
+                SORT_KOLONE.map((s, i) => `<th class="num ${sortimentColClass(s)}">${imeKolone(SORT_KOLONE_HEADER[i])}</th>`).join('') +
+                '<th class="num col-sveukupno">UKUPNO Č+L</th></tr>';
 
-            // Zaglavlje
-            let headerHtml = '<tr><th style="min-width:80px;">Datum</th><th style="min-width:80px;">Odjel</th><th style="min-width:100px;">Primač</th>';
-            SORT_KOLONE_HEADER.forEach(s => {
-                headerHtml += `<th style="min-width:55px; font-size:10px; text-align:right; white-space:nowrap;">${s}</th>`;
-            });
-            headerHtml += '<th style="min-width:70px; text-align:right; font-size:10px; white-space:nowrap;">UKUPNO Č+L</th></tr>';
-            headerElem.innerHTML = headerHtml;
-
-            // Subtotali po datumu
-            const totalsByDate = {};
-            const grandTotals = {};
-            SORT_KOLONE.forEach(s => grandTotals[s] = 0);
-            grandTotals['ukupno'] = 0;
-
-            data.forEach(item => {
-                if (!totalsByDate[item.datum]) {
-                    totalsByDate[item.datum] = {};
-                    SORT_KOLONE.forEach(s => totalsByDate[item.datum][s] = 0);
-                    totalsByDate[item.datum]['ukupno'] = 0;
-                }
-                SORT_KOLONE.forEach(s => {
-                    totalsByDate[item.datum][s] += item.sort[s];
-                    grandTotals[s] += item.sort[s];
+            const DAYS = ['Nedjelja', 'Ponedjeljak', 'Utorak', 'Srijeda', 'Četvrtak', 'Petak', 'Subota'];
+            const dayName = d => { const dt = parseDatumDDMMYYYY(d); return dt ? DAYS[dt.getDay()] : ''; };
+            const cell = (v, cls) => v > 0 ? `<td class="num ${cls}">${v.toFixed(2)}</td>` : `<td class="num zero ${cls}">-</td>`;
+            const grupe = [], mapa = {};
+            o.data.forEach(r => { if (!mapa[r.datum]) { mapa[r.datum] = { datum: r.datum, rows: [] }; grupe.push(mapa[r.datum]); } mapa[r.datum].rows.push(r); });
+            const grand = {}; SORT_KOLONE.forEach(s => grand[s] = 0); let grandU = 0;
+            let html = '';
+            grupe.forEach(g => {
+                const tot = {}; SORT_KOLONE.forEach(s => tot[s] = 0); let totU = 0;
+                g.rows.forEach(r => { SORT_KOLONE.forEach(s => { tot[s] += r.sort[s] || 0; grand[s] += r.sort[s] || 0; }); totU += r.ukupno || 0; grandU += r.ukupno || 0; });
+                html += `<tr class="ot-day" data-d="${escapeHtml(g.datum)}" title="Klik: sklopi/otvori dan"><td colspan="${colSpan}">📅 ${escapeHtml(g.datum)} <span>${dayName(g.datum)}</span><span class="ot-day-sum">${totU.toFixed(2)} m³</span></td></tr>`;
+                g.rows.forEach(r => {
+                    html += `<tr class="ot-row" data-d="${escapeHtml(g.datum)}"><td class="ot-first">${escapeHtml(r.odjel || '-')}</td><td>${escapeHtml(r[o.radnikKey] || '-')}</td>${o.kupac ? `<td>${escapeHtml(r.kupac || '-')}</td>` : ''}` +
+                        SORT_KOLONE.map(s => cell(r.sort[s] || 0, sortimentColClass(s))).join('') + cell(r.ukupno || 0, 'ot-total') + '</tr>';
                 });
-                totalsByDate[item.datum]['ukupno'] += item.ukupno;
-                grandTotals['ukupno'] += item.ukupno;
+                html += `<tr class="ot-daytotal sum-row" data-d="${escapeHtml(g.datum)}"><td class="ot-first" colspan="${nFixed}">UKUPNO ${escapeHtml(g.datum)}</td>` +
+                    SORT_KOLONE.map(s => cell(tot[s], sortimentColClass(s))).join('') + cell(totU, 'ot-total') + '</tr>';
             });
+            html += `<tr class="ot-monthtotal sum-row"><td class="ot-first" colspan="${nFixed}">${o.ukupnoLabel}</td>` +
+                SORT_KOLONE.map(s => cell(grand[s], sortimentColClass(s))).join('') + cell(grandU, 'ot-total') + '</tr>';
+            body.innerHTML = html;
 
-            // Tijelo tabele sa grupisanjem po datumu
-            let bodyHtml = '';
-            let currentDate = null;
-            let rowIndex = 0;
-            const numCols = 3 + SORT_KOLONE.length + 1;
-
-            data.forEach(item => {
-                if (item.datum !== currentDate) {
-                    if (currentDate !== null) {
-                        bodyHtml += buildSubtotalRow(currentDate, totalsByDate[currentDate], numCols, '#dbeafe', '#1e40af');
-                    }
-                    currentDate = item.datum;
-                }
-
-                const rowBg = rowIndex % 2 === 0 ? '#f9fafb' : 'white';
-                rowIndex++;
-
-                bodyHtml += `<tr style="background:${rowBg};">`;
-                bodyHtml += `<td style="font-weight:500;">${item.datum}</td>`;
-                bodyHtml += `<td style="font-weight:600; color:#059669;">${item.odjel}</td>`;
-                bodyHtml += `<td>${item.primac}</td>`;
-                SORT_KOLONE.forEach(s => {
-                    const val = item.sort[s];
-                    bodyHtml += `<td style="text-align:right; font-family:'Courier New',monospace; font-size:11px; color:${val > 0 ? '#1f2937' : '#d1d5db'};">${val > 0 ? val.toFixed(2) : '-'}</td>`;
-                });
-                bodyHtml += `<td style="text-align:right; font-family:'Courier New',monospace; font-weight:700; color:#059669;">${item.ukupno > 0 ? item.ukupno.toFixed(2) : '-'}</td>`;
-                bodyHtml += '</tr>';
-            });
-
-            // Zadnji datum subtotal
-            if (currentDate !== null) {
-                bodyHtml += buildSubtotalRow(currentDate, totalsByDate[currentDate], numCols, '#dbeafe', '#1e40af');
+            // sklapanje dana
+            const sklopi = (tr, zatvori) => body.querySelectorAll('tr.ot-row').forEach(r => { if (r.dataset.d === tr.dataset.d) r.classList.toggle('ot-hid', zatvori); });
+            const label = () => {
+                const b = document.getElementById(o.btnId); if (!b) return;
+                const dani = body.querySelectorAll('tr.ot-day');
+                const svi = dani.length > 0 && body.querySelectorAll('tr.ot-day.ot-closed').length === dani.length;
+                b.textContent = svi ? '▾ Otvori sve dane' : '▸ Sklopi sve dane';
+            };
+            body.onclick = e => { const tr = e.target.closest('tr.ot-day'); if (!tr) return; sklopi(tr, tr.classList.toggle('ot-closed')); label(); };
+            const btn = document.getElementById(o.btnId);
+            if (btn) btn.onclick = () => {
+                const dani = Array.from(body.querySelectorAll('tr.ot-day'));
+                const zatvori = !dani.every(tr => tr.classList.contains('ot-closed'));
+                dani.forEach(tr => { tr.classList.toggle('ot-closed', zatvori); sklopi(tr, zatvori); });
+                label();
+            };
+            label();
+            if (table) {
+                const th = table.querySelector('thead');
+                if (th) table.style.setProperty('--ot-head-h', th.offsetHeight + 'px');
+                otSortimentiTabela(table);
             }
+        }
 
-            // Grand total
-            bodyHtml += `<tr style="background:#059669; color:white; border-top:3px solid #047857;">`;
-            bodyHtml += `<td colspan="3" style="font-weight:700; text-align:right;">UKUPNO SJEČA:</td>`;
-            SORT_KOLONE.forEach(s => {
-                const val = grandTotals[s];
-                bodyHtml += `<td style="text-align:right; font-family:'Courier New',monospace; font-size:11px; font-weight:700;">${val > 0 ? val.toFixed(2) : '-'}</td>`;
-            });
-            bodyHtml += `<td style="text-align:right; font-family:'Courier New',monospace; font-weight:700;">${grandTotals['ukupno'].toFixed(2)}</td>`;
-            bodyHtml += '</tr>';
-
-            bodyElem.innerHTML = bodyHtml;
+                // Render SJEČA table sa sortiment kolonama
+        function renderPoslovodjaSjecaTable(data) {
+            poslDaniTabela({ headId: 'poslovodja-sjeca-header', bodyId: 'poslovodja-sjeca-body', tableId: 'poslovodja-sjeca-table', btnId: 'posl-sjeca-sklopi',
+                radnik: 'Primač', radnikKey: 'primac', kupac: false, data, ukupnoLabel: 'UKUPNO SJEČA' });
         }
 
         // Helper: subtotal red po datumu
@@ -4223,89 +4208,8 @@ try {
 
         // Render OTPREMA TAB table sa sortiment kolonama
         function renderPoslovodjaOtpremaTabTable(data) {
-            const headerElem = document.getElementById('poslovodja-otprema-header');
-            const bodyElem = document.getElementById('poslovodja-otprema-body');
-
-            if (data.length === 0) {
-                headerElem.innerHTML = '';
-                bodyElem.innerHTML = '<tr><td colspan="100%" style="text-align: center; padding: 40px; color: #4b5563;">Nema podataka za izabrani period: ' + POSL_PERIODI[_poslPeriod].label.toLowerCase() + '</td></tr>';
-                return;
-            }
-
-            // Zaglavlje
-            let headerHtml = '<tr><th style="min-width:80px;">Datum</th><th style="min-width:80px;">Odjel</th><th style="min-width:100px;">Otpremač</th><th style="min-width:100px;">Kupac</th>';
-            SORT_KOLONE_HEADER.forEach(s => {
-                headerHtml += `<th style="min-width:55px; font-size:10px; text-align:right; white-space:nowrap;">${s}</th>`;
-            });
-            headerHtml += '<th style="min-width:70px; text-align:right; font-size:10px; white-space:nowrap;">UKUPNO Č+L</th></tr>';
-            headerElem.innerHTML = headerHtml;
-
-            // Subtotali po datumu
-            const totalsByDate = {};
-            const grandTotals = {};
-            SORT_KOLONE.forEach(s => grandTotals[s] = 0);
-            grandTotals['ukupno'] = 0;
-
-            data.forEach(item => {
-                if (!totalsByDate[item.datum]) {
-                    totalsByDate[item.datum] = {};
-                    SORT_KOLONE.forEach(s => totalsByDate[item.datum][s] = 0);
-                    totalsByDate[item.datum]['ukupno'] = 0;
-                }
-                SORT_KOLONE.forEach(s => {
-                    totalsByDate[item.datum][s] += item.sort[s];
-                    grandTotals[s] += item.sort[s];
-                });
-                totalsByDate[item.datum]['ukupno'] += item.ukupno;
-                grandTotals['ukupno'] += item.ukupno;
-            });
-
-            // Tijelo tabele sa grupisanjem po datumu
-            let bodyHtml = '';
-            let currentDate = null;
-            let rowIndex = 0;
-            const colspanInfo = 4; // datum + odjel + otpremac + kupac
-
-            data.forEach(item => {
-                if (item.datum !== currentDate) {
-                    if (currentDate !== null) {
-                        bodyHtml += buildOtpremaSubtotalRow(currentDate, totalsByDate[currentDate], colspanInfo);
-                    }
-                    currentDate = item.datum;
-                }
-
-                const rowBg = rowIndex % 2 === 0 ? '#f9fafb' : 'white';
-                rowIndex++;
-
-                bodyHtml += `<tr style="background:${rowBg};">`;
-                bodyHtml += `<td style="font-weight:500;">${item.datum}</td>`;
-                bodyHtml += `<td style="font-weight:600; color:#dc2626;">${item.odjel}</td>`;
-                bodyHtml += `<td>${item.otpremac}</td>`;
-                bodyHtml += `<td style="color:#7c3aed; font-weight:500;">${item.kupac}</td>`;
-                SORT_KOLONE.forEach(s => {
-                    const val = item.sort[s];
-                    bodyHtml += `<td style="text-align:right; font-family:'Courier New',monospace; font-size:11px; color:${val > 0 ? '#1f2937' : '#d1d5db'};">${val > 0 ? val.toFixed(2) : '-'}</td>`;
-                });
-                bodyHtml += `<td style="text-align:right; font-family:'Courier New',monospace; font-weight:700; color:#dc2626;">${item.ukupno > 0 ? item.ukupno.toFixed(2) : '-'}</td>`;
-                bodyHtml += '</tr>';
-            });
-
-            // Zadnji datum subtotal
-            if (currentDate !== null) {
-                bodyHtml += buildOtpremaSubtotalRow(currentDate, totalsByDate[currentDate], colspanInfo);
-            }
-
-            // Grand total
-            bodyHtml += `<tr style="background:#dc2626; color:white; border-top:3px solid #b91c1c;">`;
-            bodyHtml += `<td colspan="${colspanInfo}" style="font-weight:700; text-align:right;">UKUPNO OTPREMA:</td>`;
-            SORT_KOLONE.forEach(s => {
-                const val = grandTotals[s];
-                bodyHtml += `<td style="text-align:right; font-family:'Courier New',monospace; font-size:11px; font-weight:700;">${val > 0 ? val.toFixed(2) : '-'}</td>`;
-            });
-            bodyHtml += `<td style="text-align:right; font-family:'Courier New',monospace; font-weight:700;">${grandTotals['ukupno'].toFixed(2)}</td>`;
-            bodyHtml += '</tr>';
-
-            bodyElem.innerHTML = bodyHtml;
+            poslDaniTabela({ headId: 'poslovodja-otprema-header', bodyId: 'poslovodja-otprema-body', tableId: 'poslovodja-otprema-table', btnId: 'posl-otprema-sklopi',
+                radnik: 'Otpremač', radnikKey: 'otpremac', kupac: true, data, ukupnoLabel: 'UKUPNO OTPREMA' });
         }
 
         // Helper: OTPREMA subtotal red

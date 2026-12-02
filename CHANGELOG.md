@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.8
+- Poslovođa: traka "Vaša radilišta" kao oznake u jednom redu; SJEČA i OTPREMA u novom stilu (grupe četinari|lišćari, skrivanje praznih sortimenata, sklapanje dana s dnevnim ukupnim, fiksna zaglavlja), širi raspored.
+
 ## 2.7
 - Izvještaj po odjelima: širok prikaz prema ekranu (cijela širina, kartice odjela u 2 kolone na širokim ekranima, sortimenti lijevo / radnici i kupci desno), kolona Razlika, štampa neizmijenjena.
 
