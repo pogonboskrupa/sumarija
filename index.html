@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.10" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.10" as="style">
+    <link rel="preload" href="css/main.css?v=2.11" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.11" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.10">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.10">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.10">
+    <link rel="stylesheet" href="css/main.css?v=2.11">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.11">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.11">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,31 +49,31 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.10" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.10" defer></script>
-    <script src="js/print-utils.js?v=2.10" defer></script>
-    <script src="js/kubikator.js?v=2.10" defer></script>
-    <script src="js/sihtarica.js?v=2.10" defer></script>
+    <script src="js/config-sumarija.js?v=2.11" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.11" defer></script>
+    <script src="js/print-utils.js?v=2.11" defer></script>
+    <script src="js/kubikator.js?v=2.11" defer></script>
+    <script src="js/sihtarica.js?v=2.11" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.10" defer></script>
-    <script src="data-sync.js?v=2.10" defer></script>
+    <script src="idb-helper.js?v=2.11" defer></script>
+    <script src="data-sync.js?v=2.11" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.10" defer></script>
-    <script src="js/app.js?v=2.10" defer></script>
-    <script src="js/auth.js?v=2.10" defer></script>
-    <script src="js/ui.js?v=2.10" defer></script>
-    <script src="js/drag-scroll.js?v=2.10" defer></script>
-    <script src="js/charts.js?v=2.10" defer></script>
-    <script src="js/godisnji-plan.js?v=2.10" defer></script>
-    <script src="js/karta-odjela.js?v=2.10" defer></script>
-    <script src="js/mapa-radnika.js?v=2.10" defer></script>
-    <script src="js/notifications.js?v=2.10" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.10" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.10" defer></script>
-    <script src="js/profili.js?v=2.10" defer></script>
-    <script src="js/poslovodja-ui.js?v=2.10" defer></script>
+    <script src="js/utils.js?v=2.11" defer></script>
+    <script src="js/app.js?v=2.11" defer></script>
+    <script src="js/auth.js?v=2.11" defer></script>
+    <script src="js/ui.js?v=2.11" defer></script>
+    <script src="js/drag-scroll.js?v=2.11" defer></script>
+    <script src="js/charts.js?v=2.11" defer></script>
+    <script src="js/godisnji-plan.js?v=2.11" defer></script>
+    <script src="js/karta-odjela.js?v=2.11" defer></script>
+    <script src="js/mapa-radnika.js?v=2.11" defer></script>
+    <script src="js/notifications.js?v=2.11" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.11" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.11" defer></script>
+    <script src="js/profili.js?v=2.11" defer></script>
+    <script src="js/poslovodja-ui.js?v=2.11" defer></script>
 
     <style>
         @media print {
@@ -1405,46 +1405,48 @@
         <!-- PRIMAC GODISNJI VIEW -->
         <div id="primac-godisnji-content" class="container hidden">
             <div class="section">
-                <!-- Professional Header -->
-                <div class="worker-header primac">
-                    <div class="worker-header-icon">📅</div>
-                    <div style="flex: 1;">
-                        <h1 class="worker-header-title">Godišnji prikaz</h1>
-                        <p class="worker-header-subtitle">Mjesečna rekapitulacija sječe</p>
-                    </div>
+                <div class="dash-head">
                     <div>
-                        <select id="primac-godisnji-year-select" class="year-select" onchange="loadPrimacGodisnji()" style="padding: 10px 16px; font-size: 16px; border-radius: 8px; border: 2px solid #047857; min-width: 120px;">
-                            <option value="2026" selected>2026</option>
-                            <option value="2025">2025</option>
-                        </select>
+                        <h1 class="dash-title">📅 Godišnji prikaz</h1>
+                        <p class="dash-sub">Mjesečna rekapitulacija sječe</p>
+                    </div>
+                    <select id="primac-godisnji-year-select" class="month-select" onchange="loadPrimacGodisnji()" aria-label="Godina">
+                        <option value="2026" selected>2026</option>
+                        <option value="2025">2025</option>
+                    </select>
+                </div>
+
+                <div class="enterprise-card ot-card-gap">
+                    <div class="enterprise-card-header">
+                        <div>
+                            <h2>📊 Mjesečna sječa</h2>
+                            <span class="card-subtitle">Mjesečne rekapitulacije za cijelu godinu</span>
+                        </div>
+                    </div>
+                    <div class="enterprise-card-body">
+                        <canvas id="primac-yearly-chart" class="worker-chart-canvas"></canvas>
                     </div>
                 </div>
 
-                <!-- Mjesečni dijagram sječe -->
-                <div class="worker-chart-card primac">
-                    <h3 class="worker-chart-title">📊 Mjesečna sječa - Grafički prikaz</h3>
-                    <p style="margin: 0 0 15px 0; color: #4b5563; font-size: 14px;">Mjesečne rekapitulacije za cijelu godinu</p>
-                    <canvas id="primac-yearly-chart" class="worker-chart-canvas"></canvas>
-                </div>
-
-                <!-- Godišnja tabela -->
-                <div class="worker-table-card">
-                    <div class="worker-table-card-header">
-                        <h3 class="worker-table-card-title">
-                            📅 Godišnja rekapitulacija po mjesecima
-                        </h3>
-                        <span class="worker-table-card-badge" id="primac-godisnji-year-badge">2026</span>
+                <div class="enterprise-card">
+                    <div class="enterprise-card-header">
+                        <div>
+                            <h2>📅 Godišnja rekapitulacija po mjesecima</h2>
+                            <span class="card-subtitle">Heatmap po koloni, tekući mjesec istaknut, udio mjeseca u godišnjem ukupnom</span>
+                        </div>
+                        <span class="card-badge" id="primac-godisnji-year-badge">2026</span>
                     </div>
-                    <div style="overflow-x: auto;">
-                        <table class="worker-table" id="primac-godisnji-main-table">
-                            <thead id="primac-godisnji-main-header"></thead>
-                            <tbody id="primac-godisnji-main-body"></tbody>
-                        </table>
+                    <div class="enterprise-card-body">
+                        <div class="ot-scroll">
+                            <table class="ot-table gd-table" id="primac-godisnji-main-table">
+                                <thead id="primac-godisnji-main-header"></thead>
+                                <tbody id="primac-godisnji-main-body"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-
         <!-- OTPREMAC PERSONAL VIEW -->
         <div id="otpremac-personal-content" class="container hidden">
             <div class="section">
@@ -1508,46 +1510,48 @@
         <!-- OTPREMAC GODISNJI VIEW -->
         <div id="otpremac-godisnji-content" class="container hidden">
             <div class="section">
-                <!-- Professional Header -->
-                <div class="worker-header otpremac">
-                    <div class="worker-header-icon">📅</div>
-                    <div style="flex: 1;">
-                        <h1 class="worker-header-title">Godišnji prikaz</h1>
-                        <p class="worker-header-subtitle">Mjesečna rekapitulacija otpreme</p>
-                    </div>
+                <div class="dash-head">
                     <div>
-                        <select id="otpremac-godisnji-year-select" class="year-select" onchange="loadOtpremacGodisnji()" style="padding: 10px 16px; font-size: 16px; border-radius: 8px; border: 2px solid #2563eb; min-width: 120px;">
-                            <option value="2026" selected>2026</option>
-                            <option value="2025">2025</option>
-                        </select>
+                        <h1 class="dash-title">📅 Godišnji prikaz</h1>
+                        <p class="dash-sub">Mjesečna rekapitulacija otpreme</p>
+                    </div>
+                    <select id="otpremac-godisnji-year-select" class="month-select" onchange="loadOtpremacGodisnji()" aria-label="Godina">
+                        <option value="2026" selected>2026</option>
+                        <option value="2025">2025</option>
+                    </select>
+                </div>
+
+                <div class="enterprise-card ot-card-gap">
+                    <div class="enterprise-card-header">
+                        <div>
+                            <h2>📊 Mjesečna otprema</h2>
+                            <span class="card-subtitle">Mjesečne rekapitulacije za cijelu godinu</span>
+                        </div>
+                    </div>
+                    <div class="enterprise-card-body">
+                        <canvas id="otpremac-yearly-chart" class="worker-chart-canvas"></canvas>
                     </div>
                 </div>
 
-                <!-- Mjesečni dijagram otpreme -->
-                <div class="worker-chart-card otpremac">
-                    <h3 class="worker-chart-title">📊 Mjesečna otprema - Grafički prikaz</h3>
-                    <p style="margin: 0 0 15px 0; color: #4b5563; font-size: 14px;">Mjesečne rekapitulacije za cijelu godinu</p>
-                    <canvas id="otpremac-yearly-chart" class="worker-chart-canvas"></canvas>
-                </div>
-
-                <!-- Godišnja tabela -->
-                <div class="worker-table-card">
-                    <div class="worker-table-card-header">
-                        <h3 class="worker-table-card-title">
-                            📅 Godišnja rekapitulacija po mjesecima
-                        </h3>
-                        <span class="worker-table-card-badge otpremac" id="otpremac-godisnji-year-badge">2026</span>
+                <div class="enterprise-card">
+                    <div class="enterprise-card-header">
+                        <div>
+                            <h2>📅 Godišnja rekapitulacija po mjesecima</h2>
+                            <span class="card-subtitle">Heatmap po koloni, tekući mjesec istaknut, udio mjeseca u godišnjem ukupnom</span>
+                        </div>
+                        <span class="card-badge" id="otpremac-godisnji-year-badge">2026</span>
                     </div>
-                    <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
-                        <table class="worker-table otpremac otpremac-godisnji-table" id="otpremac-godisnji-main-table">
-                            <thead id="otpremac-godisnji-main-header"></thead>
-                            <tbody id="otpremac-godisnji-main-body"></tbody>
-                        </table>
+                    <div class="enterprise-card-body">
+                        <div class="ot-scroll">
+                            <table class="ot-table gd-table" id="otpremac-godisnji-main-table">
+                                <thead id="otpremac-godisnji-main-header"></thead>
+                                <tbody id="otpremac-godisnji-main-body"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-
         <!-- PRIMAC ODJELI VIEW (By Department) -->
         <div id="primac-odjeli-content" class="container hidden">
             <div class="section">
@@ -3051,7 +3055,8 @@
                         <div class="ot-toolbar">
                         <select id="primac-sedmicni-year" class="month-select" onchange="loadPrimacSedmicni()">
                             <option value="2026" selected>2026</option></select>
-                        <select id="primac-sedmicni-month" class="month-select" onchange="loadPrimacSedmicni()">
+                        <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('primac-sedmicni', -1, loadPrimacSedmicni)" aria-label="Prethodni mjesec">◀</button>
+                            <select id="primac-sedmicni-month" class="month-select" onchange="loadPrimacSedmicni()">
                             <option value="0">Januar</option>
                             <option value="1">Februar</option>
                             <option value="2">Mart</option>
@@ -3064,7 +3069,9 @@
                             <option value="9">Oktobar</option>
                             <option value="10">Novembar</option>
                             <option value="11">Decembar</option>
-                        </select></div>
+                        </select>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('primac-sedmicni', 1, loadPrimacSedmicni)" aria-label="Sljedeći mjesec">▶</button>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('primac-sedmicni', 0, loadPrimacSedmicni)">Tekući mjesec</button></div>
                         <div class="ot-scroll">
                         <table class="izvjestaj-week-table" id="primac-sedmicni-table">
                             <thead id="primac-sedmicni-header"></thead>
@@ -3090,7 +3097,8 @@
                         <div class="ot-toolbar">
                         <select id="primac-mjesecni-year" class="month-select" onchange="loadPrimacMjesecni()">
                             <option value="2026" selected>2026</option></select>
-                        <select id="primac-mjesecni-month" class="month-select" onchange="loadPrimacMjesecni()">
+                        <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('primac-mjesecni', -1, loadPrimacMjesecni)" aria-label="Prethodni mjesec">◀</button>
+                            <select id="primac-mjesecni-month" class="month-select" onchange="loadPrimacMjesecni()">
                             <option value="0">Januar</option>
                             <option value="1">Februar</option>
                             <option value="2">Mart</option>
@@ -3103,7 +3111,9 @@
                             <option value="9">Oktobar</option>
                             <option value="10">Novembar</option>
                             <option value="11">Decembar</option>
-                        </select></div>
+                        </select>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('primac-mjesecni', 1, loadPrimacMjesecni)" aria-label="Sljedeći mjesec">▶</button>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('primac-mjesecni', 0, loadPrimacMjesecni)">Tekući mjesec</button></div>
                         <div class="ot-scroll">
                         <table class="izvjestaj-week-table" id="primac-mjesecni-table">
                             <thead id="primac-mjesecni-header"></thead>
@@ -3147,7 +3157,8 @@
                         <div class="ot-toolbar">
                         <select id="otpremac-sedmicni-year" class="month-select" onchange="loadOtpremacSedmicni()">
                             <option value="2026" selected>2026</option></select>
-                        <select id="otpremac-sedmicni-month" class="month-select" onchange="loadOtpremacSedmicni()">
+                        <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('otpremac-sedmicni', -1, loadOtpremacSedmicni)" aria-label="Prethodni mjesec">◀</button>
+                            <select id="otpremac-sedmicni-month" class="month-select" onchange="loadOtpremacSedmicni()">
                             <option value="0">Januar</option>
                             <option value="1">Februar</option>
                             <option value="2">Mart</option>
@@ -3160,7 +3171,9 @@
                             <option value="9">Oktobar</option>
                             <option value="10">Novembar</option>
                             <option value="11">Decembar</option>
-                        </select></div>
+                        </select>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('otpremac-sedmicni', 1, loadOtpremacSedmicni)" aria-label="Sljedeći mjesec">▶</button>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('otpremac-sedmicni', 0, loadOtpremacSedmicni)">Tekući mjesec</button></div>
                         <div class="ot-scroll">
                         <table class="izvjestaj-week-table" id="otpremac-sedmicni-table">
                             <thead id="otpremac-sedmicni-header"></thead>
@@ -3185,7 +3198,8 @@
                         <div class="ot-toolbar">
                         <select id="otpremac-mjesecni-year" class="month-select" onchange="loadOtpremacMjesecni()">
                             <option value="2026" selected>2026</option></select>
-                        <select id="otpremac-mjesecni-month" class="month-select" onchange="loadOtpremacMjesecni()">
+                        <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('otpremac-mjesecni', -1, loadOtpremacMjesecni)" aria-label="Prethodni mjesec">◀</button>
+                            <select id="otpremac-mjesecni-month" class="month-select" onchange="loadOtpremacMjesecni()">
                             <option value="0">Januar</option>
                             <option value="1">Februar</option>
                             <option value="2">Mart</option>
@@ -3198,7 +3212,9 @@
                             <option value="9">Oktobar</option>
                             <option value="10">Novembar</option>
                             <option value="11">Decembar</option>
-                        </select></div>
+                        </select>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('otpremac-mjesecni', 1, loadOtpremacMjesecni)" aria-label="Sljedeći mjesec">▶</button>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="radnikIzvMjesec('otpremac-mjesecni', 0, loadOtpremacMjesecni)">Tekući mjesec</button></div>
                         <div class="ot-scroll">
                         <table class="izvjestaj-week-table" id="otpremac-mjesecni-table">
                             <thead id="otpremac-mjesecni-header"></thead>

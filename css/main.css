@@ -4761,3 +4761,17 @@ table.dm-table thead th.col-sveukupno { background-color: #14283f !important; }
 .posl-unosi-bar { margin: 0 0 12px; background: #fff; padding: 10px 14px; border-radius: 12px; box-shadow: 0 1px 6px rgba(15,23,42,.1); }
 .posl-unosi-bar .search-input { flex: 1 1 240px; max-width: 360px; margin: 0; }
 @media (max-width: 640px) { .posl-unosi-bar .search-input { max-width: none; flex-basis: 100%; } }
+
+/* ===== Radnik (primač/otpremač): izvještaji, godišnji prikaz, odjeli ===== */
+table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3px solid #f59e0b; }
+#izvjestaji-primac-content .izvjestaj-week-table tbody td:first-child, #izvjestaji-otpremac-content .izvjestaj-week-table tbody td:first-child { position: sticky; left: 0; z-index: 2; }
+#izvjestaji-primac-content .ot-toolbar, #izvjestaji-otpremac-content .ot-toolbar { flex-wrap: wrap; }
+
+/* ===== Radnik (primač/otpremač): izvještaji, godišnji prikaz, odjeli ===== */
+table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3px solid #f59e0b; }
+#izvjestaji-primac-content .izvjestaj-week-table tbody td:first-child, #izvjestaji-otpremac-content .izvjestaj-week-table tbody td:first-child { position: sticky; left: 0; z-index: 2; }
+/* Karta radnika — veći dodir i čitljivost (raspored i ponašanje nepromijenjeni) */
+#radnik-mapa-info-panel { border-radius: 16px; font-size: 14px; line-height: 1.45; }
+#radnik-mapa-info-panel .rm-info-panel-close { width: 40px; height: 40px; font-size: 18px; }
+#radnik-mapa-content .rm-sat-btn { min-height: 40px; padding: 8px 14px; font-size: 13.5px; font-weight: 700; border-radius: 12px; }
+.gd-table td.ot-first { font-weight: 800; }
