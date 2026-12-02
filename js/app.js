@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.10';
+        const APP_VERSION = '2.11';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -4377,7 +4377,7 @@ try {
                     sortCols.add(c);
                     if (/is-(total|subtotal)|col-sveukupno/.test(th.className)) totalCols.add(c);
                 }
-                if (/^Σ\s*Č/.test(th.textContent.trim())) grpEnd = c;
+                if (/^(Σ\s*Č|ČETINARI)/.test(th.textContent.trim())) grpEnd = c;
             });
             const rows = Array.from(table.querySelectorAll('tbody tr, tfoot tr')).filter(r => !r.classList.contains('ot-day'));
             const jeNula = t => { t = t.trim(); return t === '' || t === '-' || t === '–' || /^-?0+([.,]0+)?$/.test(t); };
@@ -4397,7 +4397,7 @@ try {
                 tools = document.createElement('div');
                 tools.className = 'ot-dt-tools';
                 tools.innerHTML = '<button type="button" class="sz-allcols"></button>';
-                const wrap = table.closest('.ot-scroll, .iz-scroll') || table;
+                const wrap = table.closest('.ot-scroll, .iz-scroll, .oc-scroll') || table;
                 wrap.parentNode.insertBefore(tools, wrap);
                 tools.firstChild.onclick = () => { table.classList.toggle('ot-all'); otSortimentiTabela(table); };
                 table.__otTools = tools;
@@ -12380,6 +12380,14 @@ try {
         // ============================================
         // 📅 RADNICI MJESEČNI IZVJEŠTAJ - Uniformne boje
         // ============================================
+        // ◀ ▶ / "Tekući mjesec" za izvještaje radnika (primač/otpremač): pomjera izbornik mjeseca i učitava prikaz
+        function radnikIzvMjesec(prefix, d, loader) {
+            const sel = document.getElementById(prefix + '-month');
+            if (!sel) return;
+            sel.value = d === 0 ? new Date().getMonth() : Math.min(11, Math.max(0, (parseInt(sel.value, 10) || 0) + d));
+            loader();
+        }
+
         function renderMjesecniByOdjeli(odjeliData, sortimentiNazivi, tablePrefix, year, month) {
             const header = document.getElementById(`${tablePrefix}-header`);
             const body = document.getElementById(`${tablePrefix}-body`);
@@ -12449,6 +12457,8 @@ try {
 
             footerHtml += '</tr>';
             footer.innerHTML = footerHtml;
+            // Granica četinari|lišćari i skrivanje praznih sortimenata (dugme "Prikaži sve sortimente")
+            otSortimentiTabela(body.closest('table'));
         }
 
         // ========== PWA INSTALL PROMPT ==========

@@ -122,6 +122,8 @@
         var sort = st.data.sortimentiNazivi || [];
         body.innerHTML = st.opts.kind === 'primaci' ? tijeloPrimaci(odjel, sort) : tijeloSimple(odjel, sort);
         body.dataset.lazy = '0';
+        // Granica četinari|lišćari + skrivanje praznih sortimenata (dugme "Prikaži sve sortimente")
+        if (typeof otSortimentiTabela === 'function') body.querySelectorAll('table').forEach(function (t) { otSortimentiTabela(t); });
         if (typeof window.initDragScroll === 'function') window.initDragScroll();
     }
 

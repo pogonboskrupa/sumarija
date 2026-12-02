@@ -662,6 +662,47 @@
         }
 
         // Load Primac Godišnji Prikaz
+        // Godišnji prikaz (primač/otpremač): tabela u ot-table stilu — grupe sortimenata, heatmap po koloni,
+        // tekući mjesec istaknut, udio mjeseca u ukupnom; prazni sortimenti se skrivaju.
+        function decorateGodisnji(kind) {
+            const table = document.getElementById(kind + '-godisnji-main-table');
+            if (!table) return;
+            table.className = 'ot-table gd-table';
+            const ths = Array.from(table.querySelectorAll('thead th'));
+            ths.forEach((th, i) => {
+                const name = th.textContent.trim();
+                th.className = i === 0 ? 'ot-first' : 'num ' + sortimentColClass(name);
+            });
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+            const totalRow = rows.find(r => r.classList.contains('totals-row'));
+            const monthRows = rows.filter(r => r !== totalRow);
+            const num = t => { const v = parseFloat(String(t).replace(/[^\d.-]/g, '')); return isNaN(v) ? 0 : v; };
+            const ncols = ths.length;
+            const colMax = new Array(ncols).fill(0);
+            monthRows.forEach(r => Array.from(r.cells).forEach((td, i) => { if (i > 0) colMax[i] = Math.max(colMax[i], num(td.textContent)); }));
+            const ukIdx = ths.findIndex(th => /^UKUPNO/i.test(th.textContent.trim()));
+            const ukTotal = totalRow && ukIdx > -1 ? num(totalRow.cells[ukIdx].textContent) : 0;
+            const tekMj = new Date().getMonth() + 1;
+            monthRows.forEach(r => {
+                const m = parseInt((r.className.match(/mjesec-(\d+)/) || [])[1], 10);
+                r.className = m === tekMj ? 'ot-cur-row' : '';
+                Array.from(r.cells).forEach((td, i) => {
+                    if (i === 0) { td.className = 'ot-first'; return; }
+                    const v = num(td.textContent);
+                    td.className = 'num ' + sortimentColClass(ths[i].textContent.trim()) + (v > 0 ? '' : ' zero');
+                    if (v > 0 && colMax[i] > 0 && !/is-(total|subtotal)|col-sveukupno/.test(ths[i].className)) td.style.setProperty('--h', (v / colMax[i]).toFixed(2));
+                    if (i === ukIdx && ukTotal > 0 && v > 0) {
+                        td.insertAdjacentHTML('beforeend', '<div class="ot-share" title="' + (v / ukTotal * 100).toFixed(1) + '% godišnjeg ukupnog"><span style="width:' + Math.max(3, v / ukTotal * 100).toFixed(1) + '%"></span></div>');
+                    }
+                });
+            });
+            if (totalRow) {
+                totalRow.className = 'sum-row';
+                Array.from(totalRow.cells).forEach((td, i) => { td.removeAttribute('style'); td.className = i === 0 ? 'ot-first' : 'num'; });
+            }
+            if (typeof otSortimentiTabela === 'function') otSortimentiTabela(table);
+        }
+
         async function loadPrimacGodisnji() {
             if (window.currentTab && window.currentTab !== 'primac-godisnji') return;
             try {
@@ -757,6 +798,7 @@
                 `;
 
                 document.getElementById('primac-godisnji-main-body').innerHTML = bodyWithTotals;
+                decorateGodisnji('primac');
                 document.getElementById('primac-godisnji-year-badge').textContent = year;
 
                 // Create yearly chart
@@ -845,6 +887,7 @@
                 bodyHTML += '<tr class="totals-row"><td style="text-align: left;">GODIŠNJE UKUPNO</td>' + totalsCells + '</tr>';
 
                 document.getElementById('otpremac-godisnji-main-body').innerHTML = bodyHTML;
+                decorateGodisnji('otpremac');
 
                 // Create yearly chart
                 await createWorkerYearlyChart('otpremac-yearly-chart', data.unosi, '#1e40af', '#3b82f6');

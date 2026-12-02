@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.11
+- Radnici (primač/otpremač): Izvještaji — ◀ mjesec ▶ i "Tekući mjesec", mjesečni izvještaj s granicom četinari|lišćari i skrivanjem praznih sortimenata; Godišnji prikaz — kartice, heatmap po koloni, tekući mjesec, udio mjeseca, grupe sortimenata; Prikaz po odjelima — granica grupa i skrivanje praznih kolona; Karta — veći dodir i čitljiviji info panel (raspored nepromijenjen).
+
 ## 2.10
 - Poslovođa PREGLED: kartica po odjelu sa sječom i otpremom (grupe sortimenata, skrivanje praznih kolona, tekući mjesec istaknut, širok raspored); Dodani unosi: pretraga i filter Sječa/Otprema s brojačima.
 
