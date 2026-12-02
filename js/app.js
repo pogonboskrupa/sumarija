@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.9';
+        const APP_VERSION = '2.10';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -4217,92 +4217,61 @@ try {
             var container = document.getElementById('poslovodja-pregled-container');
 
             if (Object.keys(radilisteOdjeli).length === 0) {
-                container.innerHTML = '<div style="text-align: center; padding: 40px; color: #4b5563;">Nema podataka</div>';
+                container.innerHTML = '<div class="ot-empty">Nema podataka</div>';
                 return;
             }
 
+            const ukupnoGodina = md => Object.values(md || {}).reduce((a, m) => a + (m.ukupno || 0), 0);
             var html = '';
-            var sortedRadilista = Object.keys(radilisteOdjeli).sort();
-
-            sortedRadilista.forEach(function(radiliste) {
-                html += '<div style="background: linear-gradient(135deg, #1e3a5f, #2563eb); color: white; padding: 14px 20px; border-radius: 10px; margin: 30px 0 16px 0; font-size: 16px; font-weight: 700; letter-spacing: 0.5px;">📍 ' + radiliste + '</div>';
-
+            Object.keys(radilisteOdjeli).sort().forEach(function(radiliste) {
                 var odjeli = radilisteOdjeli[radiliste];
+                var ukR = odjeli.reduce((a, o) => a + ukupnoGodina(sjecaData[o]) + ukupnoGodina(otpremaData[o]), 0);
+                html += '<div class="izo-banner"><span>📍 ' + escapeHtml(radiliste) + '</span><span class="izo-banner-s">' + odjeli.length + ' odjela · ' + ukR.toFixed(2) + ' m³</span></div>';
+                html += '<div class="izo-list">';
                 odjeli.forEach(function(odjel) {
-                    html += renderPregledSection(odjel, 'SJEČA', sjecaData[odjel] || {}, '#059669', '#ecfdf5');
-                    html += renderPregledSection(odjel, 'OTPREMA', otpremaData[odjel] || {}, '#dc2626', '#fef2f2');
+                    var sj = ukupnoGodina(sjecaData[odjel]), ot = ukupnoGodina(otpremaData[odjel]);
+                    html += '<div class="enterprise-card"><div class="enterprise-card-header"><div><h2>🏭 Odjel ' + escapeHtml(odjel) + '</h2>' +
+                        '<span class="card-subtitle">Mjesečni pregled za cijeli period realizacije</span></div>' +
+                        '<div class="izo-badges"><span class="izo-badge izo-b-sj" style="background:#dcfce7;">🌲 Sječa: ' + sj.toFixed(2) + ' m³</span>' +
+                        '<span class="izo-badge izo-b-ot" style="background:#fee2e2;color:#991b1b;">🚛 Otprema: ' + ot.toFixed(2) + ' m³</span></div></div>' +
+                        '<div class="enterprise-card-body">' +
+                        renderPregledSection(odjel, 'SJEČA', sjecaData[odjel] || {}, '#059669', '#ecfdf5') +
+                        renderPregledSection(odjel, 'OTPREMA', otpremaData[odjel] || {}, '#dc2626', '#fef2f2') +
+                        '</div></div>';
                 });
+                html += '</div>';
             });
 
             container.innerHTML = html;
+            container.querySelectorAll('table.ot-table').forEach(otSortimentiTabela);
         }
 
         function renderPregledSection(odjel, type, monthlyData, accentColor, headerBg) {
-            // Sortiraj po year-month ključevima hronološki
+            // Mjeseci hronološki; tabela po grupama sortimenata (ot-table), prazne kolone se skrivaju
             var keys = Object.keys(monthlyData).sort();
-            var html = '';
-            var thisYear = new Date().getFullYear();
+            var thisYear = new Date().getFullYear(), thisMonth = new Date().getMonth() + 1;
+            var cls = type === 'SJEČA' ? 'izo-h-sj' : 'izo-h-ot';
+            var html = '<div class="pg-sec"><h3 class="' + cls + '">' + (type === 'SJEČA' ? '🌲 Sječa' : '🚛 Otprema') + '</h3>';
+            if (keys.length === 0) return html + '<p class="izo-prazno">Nema podataka</p></div>';
 
-            html += '<div style="background: ' + headerBg + '; border-left: 4px solid ' + accentColor + '; padding: 10px 16px; margin: 16px 0 8px 0; border-radius: 0 8px 8px 0;">';
-            html += '<h3 style="margin: 0; color: ' + accentColor + '; font-size: 14px; font-weight: 700;">' + odjel + ' - ' + type + '</h3></div>';
+            var cell = function(v, c) { return v > 0 ? '<td class="num ' + c + '">' + v.toFixed(2) + '</td>' : '<td class="num zero ' + c + '">-</td>'; };
+            html += '<div class="ot-scroll izo-scroll"><table class="ot-table izo-t"><thead><tr><th class="ot-first">Mjesec</th>';
+            SORT_KOLONE.forEach(function(s, i) { html += '<th class="num ' + sortimentColClass(s) + '">' + (SORT_KOLONE_HEADER[i] === 'ČETINARI' ? 'Σ ČETINARI' : SORT_KOLONE_HEADER[i]) + '</th>'; });
+            html += '<th class="num col-sveukupno">UKUPNO Č+L</th></tr></thead><tbody>';
 
-            if (keys.length === 0) {
-                html += '<p style="color: #6b7280; padding: 10px 16px; font-size: 13px; font-style: italic;">Nema podataka</p>';
-                return html;
-            }
-
-            html += '<div style="overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 8px;">';
-            html += '<table class="monthly-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">';
-
-            // Header
-            html += '<thead><tr style="background: #f8fafc;">';
-            html += '<th style="min-width: 120px; text-align: left; padding: 8px 10px; border-bottom: 2px solid #e5e7eb;">Mjesec</th>';
-            SORT_KOLONE_HEADER.forEach(function(s) {
-                html += '<th style="min-width: 60px; font-size: 10px; text-align: right; white-space: nowrap; padding: 8px 6px; border-bottom: 2px solid #e5e7eb;">' + s + '</th>';
+            var grand = {}; SORT_KOLONE.forEach(function(s) { grand[s] = 0; }); var grandU = 0;
+            keys.forEach(function(key) {
+                var md = monthlyData[key];
+                var label = getMonthName(md.month) + (md.year !== thisYear ? ' ' + md.year : '');
+                var tek = md.year === thisYear && md.month === thisMonth - 1 ? ' ot-cur-row' : '';
+                html += '<tr class="' + tek.trim() + '"><td class="ot-first">' + label + '</td>';
+                SORT_KOLONE.forEach(function(s) { var v = md.sort[s] || 0; grand[s] += v; html += cell(v, sortimentColClass(s)); });
+                var u = md.ukupno || 0; grandU += u;
+                html += cell(u, 'ot-total') + '</tr>';
             });
-            html += '<th style="min-width: 75px; text-align: right; font-size: 10px; white-space: nowrap; padding: 8px 6px; border-bottom: 2px solid #e5e7eb;">UKUPNO Č+L</th>';
-            html += '</tr></thead>';
-
-            // Body
-            html += '<tbody>';
-            var grandTotals = {};
-            SORT_KOLONE.forEach(function(s) { grandTotals[s] = 0; });
-            grandTotals['ukupno'] = 0;
-
-            keys.forEach(function(key, rowIndex) {
-                var monthData = monthlyData[key];
-                var rowBg = rowIndex % 2 === 0 ? '#ffffff' : '#f9fafb';
-                var monthLabel = getMonthName(monthData.month);
-                if (monthData.year !== thisYear) {
-                    monthLabel += ' ' + monthData.year;
-                }
-
-                html += '<tr style="background: ' + rowBg + ';">';
-                html += '<td style="font-weight: 600; padding: 7px 10px; color: #374151;">' + monthLabel + '</td>';
-
-                SORT_KOLONE.forEach(function(s) {
-                    var val = monthData.sort[s] || 0;
-                    grandTotals[s] += val;
-                    html += '<td style="text-align: right; font-family: \'Courier New\', monospace; font-size: 11px; padding: 7px 6px; color: ' + (val > 0 ? '#1f2937' : '#d1d5db') + ';">' + (val > 0 ? val.toFixed(2) : '-') + '</td>';
-                });
-
-                var ukupno = monthData.ukupno || 0;
-                grandTotals['ukupno'] += ukupno;
-                html += '<td style="text-align: right; font-family: \'Courier New\', monospace; font-weight: 700; padding: 7px 6px; color: ' + accentColor + ';">' + (ukupno > 0 ? ukupno.toFixed(2) : '-') + '</td>';
-                html += '</tr>';
-            });
-
-            // UKUPNO row
-            html += '<tr style="background: ' + accentColor + '; color: white; border-top: 2px solid ' + accentColor + ';">';
-            html += '<td style="font-weight: 700; padding: 8px 10px;">UKUPNO</td>';
-            SORT_KOLONE.forEach(function(s) {
-                var val = grandTotals[s];
-                html += '<td style="text-align: right; font-family: \'Courier New\', monospace; font-size: 11px; font-weight: 700; padding: 8px 6px;">' + (val > 0 ? val.toFixed(2) : '-') + '</td>';
-            });
-            html += '<td style="text-align: right; font-family: \'Courier New\', monospace; font-weight: 700; padding: 8px 6px;">' + (grandTotals['ukupno'] > 0 ? grandTotals['ukupno'].toFixed(2) : '-') + '</td>';
-            html += '</tr>';
-
-            html += '</tbody></table></div>';
+            html += '<tr class="sum-row"><td class="ot-first">UKUPNO</td>';
+            SORT_KOLONE.forEach(function(s) { html += cell(grand[s], sortimentColClass(s)); });
+            html += cell(grandU, 'ot-total') + '</tr></tbody></table></div></div>';
             return html;
         }
 
@@ -8677,6 +8646,31 @@ try {
         var poslovodjaSortCol = null;
         var poslovodjaSortDir = 'asc';
 
+                // Dodani unosi (poslovođa): filter po tipu i pretraga; stanje se pamti i pri ponovnom iscrtavanju (sortiranje)
+        var _poslUnosiTip = '', _poslUnosiQ = '';
+        function setPoslovodjaUnosiTip(t) { _poslUnosiTip = (_poslUnosiTip === t) ? '' : t; filterPoslovodjaUnosi(); }
+        function filterPoslovodjaUnosi() {
+            var inp = document.getElementById('posl-unosi-search');
+            if (inp) _poslUnosiQ = inp.value;
+            var q = _poslUnosiQ.trim().toLowerCase();
+            var table = document.getElementById('poslovodja-unosi-table');
+            if (!table) return;
+            var vis = 0, ukupno = 0;
+            table.querySelectorAll('tbody tr').forEach(function(tr) {
+                ukupno++;
+                var ok = (!_poslUnosiTip || tr.dataset.tip === _poslUnosiTip) && (!q || tr.textContent.toLowerCase().indexOf(q) > -1);
+                tr.style.display = ok ? '' : 'none';
+                if (ok) vis++;
+            });
+            document.querySelectorAll('#posl-unosi-chips .sz-chip').forEach(function(c) {
+                var on = c.dataset.tip === _poslUnosiTip;
+                c.classList.toggle('active', on);
+                c.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            var cnt = document.getElementById('posl-unosi-count');
+            if (cnt) cnt.textContent = 'Prikazano: ' + vis + ' od ' + ukupno;
+        }
+
         function renderPoslovodjaUnosiTable(data) {
             var html = '';
 
@@ -8686,7 +8680,15 @@ try {
                 var sortimentiNazivi = data[0] && data[0].sortimenti ? Object.keys(data[0].sortimenti) : [];
                 var sc = poslovodjaSortCol, sd = poslovodjaSortDir;
 
-                html = '<div class="unosi-table-wrapper"><table class="unosi-table" id="poslovodja-unosi-table"><thead><tr>';
+                var sjCnt = 0, otCnt = 0;
+                for (var q = 0; q < data.length; q++) { if (data[q].tip === 'SJEČA') sjCnt++; else if (data[q].tip === 'OTPREMA') otCnt++; }
+                html = '<div class="ot-toolbar posl-unosi-bar"><input type="search" class="search-input" id="posl-unosi-search" placeholder="🔍 Pretraži odjel, radnika, kupca..." value="' + escapeHtml(_poslUnosiQ) + '" oninput="filterPoslovodjaUnosi()">' +
+                    '<div class="sz-chips" id="posl-unosi-chips" role="group" aria-label="Tip unosa">' +
+                    '<button type="button" class="sz-chip" data-tip="" onclick="setPoslovodjaUnosiTip(\'\')">Svi (' + data.length + ')</button>' +
+                    '<button type="button" class="sz-chip" data-tip="SJEČA" onclick="setPoslovodjaUnosiTip(\'SJEČA\')">🌲 Sječa (' + sjCnt + ')</button>' +
+                    '<button type="button" class="sz-chip" data-tip="OTPREMA" onclick="setPoslovodjaUnosiTip(\'OTPREMA\')">🚛 Otprema (' + otCnt + ')</button>' +
+                    '</div><span class="sz-count" id="posl-unosi-count"></span></div>';
+                html += '<div class="unosi-table-wrapper"><table class="unosi-table" id="poslovodja-unosi-table"><thead><tr>';
                 html += '<th class="col-freeze-1" style="min-width:80px" data-sort="tip">Tip' + unosiSortIcon('tip', sc, sd) + '</th>';
                 html += '<th class="col-freeze-2" style="min-width:95px" data-sort="datum">Datum' + unosiSortIcon('datum', sc, sd) + '</th>';
                 html += '<th data-sort="odjel">Odjel' + unosiSortIcon('odjel', sc, sd) + '</th>';
@@ -8708,7 +8710,7 @@ try {
                     var unos = data[i];
                     var badgeClass = unos.tip === 'SJEČA' ? 'badge-sjeca' : 'badge-otprema';
 
-                    html += '<tr>';
+                    html += '<tr data-tip="' + unos.tip + '">';
                     html += '<td class="col-freeze-1"><span class="badge-tip ' + badgeClass + '">' + unos.tip + '</span></td>';
                     html += '<td class="col-freeze-2 cell-datum">' + unos.datum + '</td>';
                     html += '<td class="cell-odjel">' + unos.odjel + '</td>';
@@ -8739,21 +8741,11 @@ try {
 
                 html += '</tbody></table>';
 
-                // Summary bar
-                var sjecaCount = 0, otpremaCount = 0;
-                for (var k = 0; k < data.length; k++) {
-                    if (data[k].tip === 'SJEČA') sjecaCount++;
-                    else if (data[k].tip === 'OTPREMA') otpremaCount++;
-                }
-                html += '<div class="unosi-summary">';
-                html += '<strong>' + data.length + '</strong> unosa';
-                html += '<span class="badge-tip badge-sjeca">' + sjecaCount + ' sječa</span>';
-                html += '<span class="badge-tip badge-otprema">' + otpremaCount + ' otprema</span>';
-                html += '</div>';
                 html += '</div>';
             }
 
             document.getElementById('poslovodja-unosi-container').innerHTML = html;
+            filterPoslovodjaUnosi();
 
             // Attach sort handlers
             var table = document.getElementById('poslovodja-unosi-table');

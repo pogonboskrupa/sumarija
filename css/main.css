@@ -4747,3 +4747,17 @@ table.dm-table thead th.col-sveukupno { background-color: #14283f !important; }
 .ot-table tr.ot-day td .ot-day-sum { float: right; font-weight: 800; opacity: 1; margin-left: 12px; }
 .posl-sklopi { margin-left: auto; }
 .posl-period-chips { align-items: center; }
+.ot-table tr.ot-cur-row td { background: #fffbeb !important; font-weight: 700; }
+.pg-sec { margin-bottom: 16px; }
+.pg-sec h3 { font-size: 14px; font-weight: 800; margin: 0 0 8px; }
+.izo-list > .enterprise-card .izo-scroll { max-height: 55vh; }
+.posl-unosi-bar { margin: 0 0 12px; background: #fff; padding: 10px 14px; border-radius: 12px; box-shadow: 0 1px 6px rgba(15,23,42,.1); }
+.posl-unosi-bar .search-input { flex: 1 1 240px; max-width: 360px; margin: 0; }
+@media (max-width: 640px) { .posl-unosi-bar .search-input { max-width: none; flex-basis: 100%; } }
+.ot-table tr.ot-cur-row td { background: #fffbeb !important; font-weight: 700; }
+.pg-sec { margin-bottom: 16px; }
+.pg-sec h3 { font-size: 14px; font-weight: 800; margin: 0 0 8px; }
+.izo-list > .enterprise-card .izo-scroll { max-height: 55vh; }
+.posl-unosi-bar { margin: 0 0 12px; background: #fff; padding: 10px 14px; border-radius: 12px; box-shadow: 0 1px 6px rgba(15,23,42,.1); }
+.posl-unosi-bar .search-input { flex: 1 1 240px; max-width: 360px; margin: 0; }
+@media (max-width: 640px) { .posl-unosi-bar .search-input { max-width: none; flex-basis: 100%; } }
