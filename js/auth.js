@@ -304,12 +304,12 @@
                 tabsConfig = [
                     { id: 'poslovodja-sjeca', icon: '🪓', label: 'SJEČA', active: true },
                     { id: 'poslovodja-otprema', icon: '🚛', label: 'OTPREMA' },
+                    { id: 'izvjestaji', icon: '📋', label: 'Izvještaji' },
+                    { id: 'poslovodja-izvjestaj-odjeli', icon: '🏭', label: 'Izvještaj po odjelima' },
                     { id: 'poslovodja-aktivni', icon: '🪓', label: 'Aktivni odjeli' },
                     { id: 'poslovodja-stanje', icon: '📦', label: 'Stanje zaliha' },
                     { id: 'poslovodja-mapa', icon: '🗺️', label: 'Karta' },
-                    { id: 'izvjestaji', icon: '📋', label: 'Izvještaji' },
                     { id: 'poslovodja-pregled', icon: '📑', label: 'PREGLED' },
-                    { id: 'poslovodja-izvjestaj-odjeli', icon: '🏭', label: 'Izvještaj po odjelima' },
                     { id: 'poslovodja-unosi', icon: '📝', label: 'Dodani unosi', hasBadge: true }
                 ];
             } else if (userType === 'admin') {

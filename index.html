@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.12" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.12" as="style">
+    <link rel="preload" href="css/main.css?v=2.13" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.13" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.12">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.12">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.12">
+    <link rel="stylesheet" href="css/main.css?v=2.13">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.13">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.13">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,31 +49,31 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.12" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.12" defer></script>
-    <script src="js/print-utils.js?v=2.12" defer></script>
-    <script src="js/kubikator.js?v=2.12" defer></script>
-    <script src="js/sihtarica.js?v=2.12" defer></script>
+    <script src="js/config-sumarija.js?v=2.13" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.13" defer></script>
+    <script src="js/print-utils.js?v=2.13" defer></script>
+    <script src="js/kubikator.js?v=2.13" defer></script>
+    <script src="js/sihtarica.js?v=2.13" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.12" defer></script>
-    <script src="data-sync.js?v=2.12" defer></script>
+    <script src="idb-helper.js?v=2.13" defer></script>
+    <script src="data-sync.js?v=2.13" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.12" defer></script>
-    <script src="js/app.js?v=2.12" defer></script>
-    <script src="js/auth.js?v=2.12" defer></script>
-    <script src="js/ui.js?v=2.12" defer></script>
-    <script src="js/drag-scroll.js?v=2.12" defer></script>
-    <script src="js/charts.js?v=2.12" defer></script>
-    <script src="js/godisnji-plan.js?v=2.12" defer></script>
-    <script src="js/karta-odjela.js?v=2.12" defer></script>
-    <script src="js/mapa-radnika.js?v=2.12" defer></script>
-    <script src="js/notifications.js?v=2.12" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.12" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.12" defer></script>
-    <script src="js/profili.js?v=2.12" defer></script>
-    <script src="js/poslovodja-ui.js?v=2.12" defer></script>
+    <script src="js/utils.js?v=2.13" defer></script>
+    <script src="js/app.js?v=2.13" defer></script>
+    <script src="js/auth.js?v=2.13" defer></script>
+    <script src="js/ui.js?v=2.13" defer></script>
+    <script src="js/drag-scroll.js?v=2.13" defer></script>
+    <script src="js/charts.js?v=2.13" defer></script>
+    <script src="js/godisnji-plan.js?v=2.13" defer></script>
+    <script src="js/karta-odjela.js?v=2.13" defer></script>
+    <script src="js/mapa-radnika.js?v=2.13" defer></script>
+    <script src="js/notifications.js?v=2.13" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.13" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.13" defer></script>
+    <script src="js/profili.js?v=2.13" defer></script>
+    <script src="js/poslovodja-ui.js?v=2.13" defer></script>
 
     <style>
         @media print {
@@ -2476,33 +2476,23 @@
                     <p>Sječa i otprema po vašim odjelima — sortimenti, radnici i kupci za mjesec</p>
                 </div>
                 <div class="page-header-right">
-                    <button onclick="printIzvjestajPoOdjelima('poslovodja-odjeli')" style="background: #1e3a5f; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px;">🖨️ ŠTAMPAJ</button>
-                    <select id="poslovodja-odjeli-year" class="year-select" onchange="loadIzvjestajiPoOdjelima('poslovodja-odjeli','poslovodja-izvjestaj-odjeli')">
-                        <option value="2026" selected>2026</option>
-                        <option value="2025">2025</option>
-                        <option value="2024">2024</option>
-                    </select>
-                    <select id="poslovodja-odjeli-month" class="month-select" onchange="loadIzvjestajiPoOdjelima('poslovodja-odjeli','poslovodja-izvjestaj-odjeli')">
-                        <option value="0">Januar</option>
-                        <option value="1">Februar</option>
-                        <option value="2">Mart</option>
-                        <option value="3">April</option>
-                        <option value="4">Maj</option>
-                        <option value="5">Juni</option>
-                        <option value="6">Juli</option>
-                        <option value="7">August</option>
-                        <option value="8">Septembar</option>
-                        <option value="9">Oktobar</option>
-                        <option value="10">Novembar</option>
-                        <option value="11">Decembar</option>
-                    </select>
-                    <select id="poslovodja-odjeli-radiliste" class="year-select" onchange="filterIzvjestajiPoOdjelimaRadiliste('poslovodja-odjeli')" style="min-width: 160px;">
-                        <option value="">Sva radilišta</option>
-                    </select>
-                    <input type="text" class="search-input" id="poslovodja-odjeli-search" placeholder="🔍 Pretraži po odjelu..." oninput="filterIzvjestajPoOdjelima('poslovodja-odjeli')" style="min-width: 180px;">
+                    <button type="button" class="izv-btn izv-btn-navy" onclick="printIzvjestajPoOdjelima('poslovodja-odjeli')">🖨️ Štampaj</button>
                 </div>
             </div>
             <div class="posl-rad"><span class="posl-rad-l">📍 Vaša radilišta</span><span id="poslovodja-radilista-list-odjeli" class="posl-rad-v"></span></div>
+            <div class="ot-toolbar izo-bar">
+                <button type="button" class="izv-btn izv-btn-ghost izo-nav" onclick="izvPoOdjelimaStep('poslovodja-odjeli','poslovodja-izvjestaj-odjeli',-1)" aria-label="Prethodni mjesec" title="Prethodni mjesec (←)">◀</button>
+                <select id="poslovodja-odjeli-month" class="month-select" onchange="loadIzvjestajiPoOdjelima('poslovodja-odjeli','poslovodja-izvjestaj-odjeli')" aria-label="Mjesec"><option value="0">Januar</option><option value="1">Februar</option><option value="2">Mart</option><option value="3">April</option><option value="4">Maj</option><option value="5">Juni</option><option value="6">Juli</option><option value="7">August</option><option value="8">Septembar</option><option value="9">Oktobar</option><option value="10">Novembar</option><option value="11">Decembar</option></select>
+                <select id="poslovodja-odjeli-year" class="month-select" onchange="loadIzvjestajiPoOdjelima('poslovodja-odjeli','poslovodja-izvjestaj-odjeli')" aria-label="Godina">
+                    <option value="2026" selected>2026</option><option value="2025">2025</option><option value="2024">2024</option>
+                </select>
+                <button type="button" class="izv-btn izv-btn-ghost izo-nav" onclick="izvPoOdjelimaStep('poslovodja-odjeli','poslovodja-izvjestaj-odjeli',1)" aria-label="Sljedeći mjesec" title="Sljedeći mjesec (→)">▶</button>
+                <button type="button" class="izv-btn izv-btn-ghost" onclick="izvPoOdjelimaStep('poslovodja-odjeli','poslovodja-izvjestaj-odjeli',0)">Tekući mjesec</button>
+                <select id="poslovodja-odjeli-radiliste" class="month-select" onchange="filterIzvjestajiPoOdjelimaRadiliste('poslovodja-odjeli')" aria-label="Radilište">
+                    <option value="">Sva radilišta</option>
+                </select>
+                <input type="search" class="search-input" id="poslovodja-odjeli-search" placeholder="🔍 Pretraži po odjelu..." oninput="filterIzvjestajPoOdjelima('poslovodja-odjeli')">
+            </div>
             <div id="poslovodja-odjeli-prikaz" style="margin-top: 8px;">
                 <div style="text-align: center; padding: 40px; color: #6b7280; font-size: 14px;">Učitavanje...</div>
             </div>

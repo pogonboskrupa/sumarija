@@ -4775,3 +4775,10 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
 #radnik-mapa-info-panel .rm-info-panel-close { width: 40px; height: 40px; font-size: 18px; }
 #radnik-mapa-content .rm-sat-btn { min-height: 40px; padding: 8px 14px; font-size: 13.5px; font-weight: 700; border-radius: 12px; }
 .gd-table td.ot-first { font-weight: 800; }
+
+/* Izvještaj po odjelima (poslovođa) — traka s mjesecima */
+.izo-bar { background: #fff; border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; box-shadow: 0 1px 6px rgba(15,23,42,.1); position: sticky; top: 0; z-index: 30; }
+.izo-bar .search-input { flex: 1 1 200px; max-width: 320px; margin: 0; }
+.izo-bar .month-select { width: auto; min-width: 120px; }
+.izo-nav { min-width: 44px; justify-content: center; font-size: 15px; }
+@media (max-width: 640px) { .izo-bar { gap: 6px; padding: 8px 10px; } .izo-bar .search-input { max-width: none; flex-basis: 100%; } .izo-bar .izv-btn { padding: 8px 12px; } }
