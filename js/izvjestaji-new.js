@@ -1023,6 +1023,7 @@ async function loadIzvjestajiPoOdjelima(prefix = 'izvjestaji-po-odjelima', tabId
         renderIzvjestajiPoOdjelima(odjeli, sortimentiNazivi, monthName, prefix);
         filterIzvjestajiPoOdjelimaRadiliste(prefix);
 
+        _izvPrefetchSusjedni(year, month);
         console.log('[IZVJEŠTAJI PO ODJELIMA] ✓ Data loaded successfully');
         if (typeof markTabRendered === 'function') markTabRendered(tabId);
 
@@ -1379,5 +1380,39 @@ ${content.innerHTML}
 </body></html>`);
     win.document.close();
 }
+
+
+// ◀ ▶ / "Tekući mjesec" za Izvještaj po odjelima (poslovođa) — brže od izbornika; susjedni mjeseci se
+// predučitavaju u pozadini pa je prelazak gotovo trenutan.
+function izvPoOdjelimaStep(prefix, tabId, d) {
+    const ys = document.getElementById(prefix + '-year'), ms = document.getElementById(prefix + '-month');
+    if (!ys || !ms) return;
+    let y = parseInt(ys.value, 10), m = parseInt(ms.value, 10);
+    if (d === 0) { const n = new Date(); y = n.getFullYear(); m = n.getMonth(); }
+    else { m += d; if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; } }
+    if (!Array.from(ys.options).some(o => parseInt(o.value, 10) === y)) return; // godina nije u izborniku
+    ys.value = y; ms.value = m;
+    loadIzvjestajiPoOdjelima(prefix, tabId);
+}
+
+function _izvPrefetchSusjedni(year, month) {
+    if (!navigator.onLine) return;
+    [-1, 1].forEach(d => {
+        let y = year, m = month + d;
+        if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+        const pu = buildApiUrl('primaci-daily', { year: y, month: m }), ou = buildApiUrl('otpremaci-daily', { year: y, month: m });
+        setTimeout(() => {
+            fetchWithCache(pu, `cache_izvjestaji_mjesecni_primka_${y}_${m}`, false, 180000).catch(() => {});
+            fetchWithCache(ou, `cache_izvjestaji_mjesecni_otprema_${y}_${m}`, false, 180000).catch(() => {});
+        }, 400);
+    });
+}
+
+document.addEventListener('keydown', e => {
+    if (window.currentTab !== 'poslovodja-izvjestaj-odjeli' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); izvPoOdjelimaStep('poslovodja-odjeli', 'poslovodja-izvjestaj-odjeli', -1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); izvPoOdjelimaStep('poslovodja-odjeli', 'poslovodja-izvjestaj-odjeli', 1); }
+});
 
 console.log('[IZVJEŠTAJI] ✓ New izvjestaji functions loaded');

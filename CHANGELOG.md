@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.13
+- Poslovođa: redoslijed tabova — Izvještaji su treći (iza OTPREME), a Izvještaj po odjelima četvrti. Izvještaj po odjelima: ◀ ▶ i "Tekući mjesec" (i tipke ← →), predučitavanje susjednih mjeseci, traka s filterima fiksna pri skrolanju.
+
 ## 2.12
 - Poslovođa SJEČA i OTPREMA: zadani period je "Zadnja 3 mjeseca" (ranije 5 dana); već izabran period se i dalje pamti.
 
