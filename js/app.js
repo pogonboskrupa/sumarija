@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.11';
+        const APP_VERSION = '2.12';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -3721,7 +3721,7 @@ try {
             'm1': { label: 'Zadnji mjesec' },
             'm3': { label: 'Zadnja 3 mjeseca' }
         };
-        let _poslPeriod = (function () { try { const v = localStorage.getItem('posl_period'); return POSL_PERIODI[v] ? v : '5'; } catch (_) { return '5'; } })();
+        let _poslPeriod = (function () { try { const v = localStorage.getItem('posl_period'); return POSL_PERIODI[v] ? v : 'm3'; } catch (_) { return 'm3'; } })();
 
         function poslPeriodStart() {
             const d = new Date();
