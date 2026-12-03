@@ -4782,3 +4782,37 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
 .izo-bar .month-select { width: auto; min-width: 120px; }
 .izo-nav { min-width: 44px; justify-content: center; font-size: 15px; }
 @media (max-width: 640px) { .izo-bar { gap: 6px; padding: 8px 10px; } .izo-bar .search-input { max-width: none; flex-basis: 100%; } .izo-bar .izv-btn { padding: 8px 12px; } }
+
+/* ===== Mapa odjela: bočni popis, hover kartica, KPI u detaljima ===== */
+.kt-split{display:flex;position:relative;width:100%}
+.kt-map-col{flex:1;min-width:0}
+.kt-list{display:none;flex-direction:column;width:280px;flex:0 0 280px;background:#fff;border-right:1px solid #e5e7eb;max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px)}
+.kt-split.kt-list-open .kt-list{display:flex}
+.kt-list-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e5e7eb;font-size:14px}
+.kt-list-n{background:#eef2ff;color:#3730a3;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
+.kt-list-x{margin-left:auto;display:none}
+.kt-list-body{overflow-y:auto;flex:1}
+.kt-li{display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;border:0;border-bottom:1px solid #f1f5f9;background:#fff;cursor:pointer;font:inherit;font-size:13px;text-align:left}
+.kt-li:hover,.kt-li:focus-visible{background:#f0f9ff;outline:none}
+.kt-li-n{font-weight:700;color:#111827}
+.kt-li-g{color:#6b7280;font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt-li-p{font-weight:700;font-size:12px;color:#1d4ed8}
+.kt-li-more{padding:10px 12px;font-size:12px;color:#6b7280}
+.kt-btn-on{background:#1e3a8a!important;color:#fff!important}
+#kt-hovercard{display:none;position:fixed;z-index:10700;pointer-events:none;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;min-width:170px;font-size:12px}
+.kt-hc-t{font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;color:#111827}
+.kt-hc-dot{width:10px;height:10px;border-radius:50%}
+.kt-hc-s{color:#6b7280;margin:2px 0 6px}
+.kt-hc-r{display:flex;justify-content:space-between;gap:16px;padding:2px 0;border-top:1px solid #f1f5f9}
+.kt-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.kt-kpi{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:8px 4px;text-align:center}
+.kt-kpi-v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.kt-kpi-l{font-size:10px;color:#6b7280;margin-top:2px}
+.kt-route-row{display:flex;gap:8px;margin-top:12px}
+.kt-route-btn{flex:1;border:1px solid #d1d5db;background:#fff;color:#1f2937;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.kt-route-btn:hover{background:#f3f4f6}
+@media (max-width:899px){
+  .kt-list{position:absolute;left:0;right:0;bottom:0;z-index:600;width:auto;flex:none;max-height:45%;border-right:0;border-top:1px solid #d1d5db;border-radius:14px 14px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+  .kt-list-x{display:inline-block}
+}
+@media (max-width:400px){.kt-kpi-v{font-size:14px}}

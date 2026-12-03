@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.15
+- Mapa odjela: bočni popis odjela (☰ Lista; klik leti do odjela i otvara detalje, na telefonu donja ploča), kartica s osnovnim podacima pri prelasku mišem (desktop), sažetak Sječa/Otprema/Zaliha/Realizacija na vrhu detalja i kompaktna dugmad za rutu.
+
 ## 2.14
 - Otprema (svi podtabovi) u istom stilu kao Sječa: ◀ mjesec ▶ i "Tekući mjesec", sklapanje dana, granica četinari|lišćari i skrivanje praznih sortimenata, mjesečni prikaz s heatmapom/udjelom/🥇🥈🥉, Radilišta s udjelom i najjačim mjesecom, sklopive kartice u Sortimentima po otpremačima.
 

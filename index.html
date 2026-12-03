@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.14" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.14" as="style">
+    <link rel="preload" href="css/main.css?v=2.15" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.15" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.14">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.14">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.14">
+    <link rel="stylesheet" href="css/main.css?v=2.15">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.15">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.15">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,31 +49,31 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.14" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.14" defer></script>
-    <script src="js/print-utils.js?v=2.14" defer></script>
-    <script src="js/kubikator.js?v=2.14" defer></script>
-    <script src="js/sihtarica.js?v=2.14" defer></script>
+    <script src="js/config-sumarija.js?v=2.15" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.15" defer></script>
+    <script src="js/print-utils.js?v=2.15" defer></script>
+    <script src="js/kubikator.js?v=2.15" defer></script>
+    <script src="js/sihtarica.js?v=2.15" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.14" defer></script>
-    <script src="data-sync.js?v=2.14" defer></script>
+    <script src="idb-helper.js?v=2.15" defer></script>
+    <script src="data-sync.js?v=2.15" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.14" defer></script>
-    <script src="js/app.js?v=2.14" defer></script>
-    <script src="js/auth.js?v=2.14" defer></script>
-    <script src="js/ui.js?v=2.14" defer></script>
-    <script src="js/drag-scroll.js?v=2.14" defer></script>
-    <script src="js/charts.js?v=2.14" defer></script>
-    <script src="js/godisnji-plan.js?v=2.14" defer></script>
-    <script src="js/karta-odjela.js?v=2.14" defer></script>
-    <script src="js/mapa-radnika.js?v=2.14" defer></script>
-    <script src="js/notifications.js?v=2.14" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.14" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.14" defer></script>
-    <script src="js/profili.js?v=2.14" defer></script>
-    <script src="js/poslovodja-ui.js?v=2.14" defer></script>
+    <script src="js/utils.js?v=2.15" defer></script>
+    <script src="js/app.js?v=2.15" defer></script>
+    <script src="js/auth.js?v=2.15" defer></script>
+    <script src="js/ui.js?v=2.15" defer></script>
+    <script src="js/drag-scroll.js?v=2.15" defer></script>
+    <script src="js/charts.js?v=2.15" defer></script>
+    <script src="js/godisnji-plan.js?v=2.15" defer></script>
+    <script src="js/karta-odjela.js?v=2.15" defer></script>
+    <script src="js/mapa-radnika.js?v=2.15" defer></script>
+    <script src="js/notifications.js?v=2.15" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.15" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.15" defer></script>
+    <script src="js/profili.js?v=2.15" defer></script>
+    <script src="js/poslovodja-ui.js?v=2.15" defer></script>
 
     <style>
         @media print {
@@ -3473,6 +3473,7 @@
                             <span id="karta-otprema-info" class="kt-info" style="display:none;"></span>
                         </div>
                         <div class="kt-row kt-actions">
+                            <button type="button" id="karta-lista-btn" class="kt-btn" onclick="toggleKartaLista()" title="Popis odjela">☰ Lista</button>
                             <button type="button" id="karta-sat-btn" class="kt-btn" onclick="toggleMapaSat()" title="Promijeni podlogu">🗺️ OSM</button>
                             <button type="button" id="karta-offline-btn" class="kt-btn" onclick="downloadKartaOffline()" title="Preuzmi mapu za rad bez interneta">⬇️ Offline</button>
                             <button type="button" id="karta-odjel-ruta-btn" class="kt-btn" onclick="toggleOdjelRutaMode()">🔀 Ruta odjel→odjel</button>
@@ -3949,8 +3950,17 @@
                     #mapa-modal-panel { width:460px; max-width:460px; }
                   }
                 </style>
+                <div id="kt-split" class="kt-split">
+                    <aside id="kt-list" class="kt-list" aria-label="Popis odjela">
+                        <div class="kt-list-h"><b>Odjeli</b> <span id="kt-list-count" class="kt-list-n">0</span>
+                            <button type="button" class="kt-btn kt-list-x" onclick="toggleKartaLista(false)" aria-label="Zatvori popis">✕</button></div>
+                        <div id="kt-list-body" class="kt-list-body"></div>
+                    </aside>
+                    <div class="kt-map-col">
                 <div id="karta-odjela-map">
                     <div id="karta-loading" style="display:flex;align-items:center;justify-content:center;height:100%;color:#4b5563;font-size:14px;">⏳ Učitavam kartu...</div>
+                </div>
+                    </div>
                 </div>
                 <!-- Ruta info -->
                 <div id="mapa-ruta-info" style="display:none;margin:8px 20px;padding:10px 16px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:13px;color:#1e40af;"></div>
