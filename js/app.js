@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.13';
+        const APP_VERSION = '2.14';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -4624,50 +4624,17 @@ try {
             }
 
             const num = v => (v != null && !isNaN(v)) ? Number(v) : 0;
+            const mj = o => Array.isArray(o.mjeseci) ? o.mjeseci.map(num) : new Array(12).fill(0);
             const monthTotals = new Array(12).fill(0);
             let grandTotal = 0;
-            let maxCell = 0;
-            data.otpremaci.forEach(o => {
-                (Array.isArray(o.mjeseci) ? o.mjeseci : []).forEach((val, idx) => {
-                    monthTotals[idx] += num(val);
-                    maxCell = Math.max(maxCell, num(val));
-                });
-                grandTotal += num(o.ukupno);
+            data.otpremaci.forEach(o => { mj(o).forEach((v, i) => monthTotals[i] += v); grandTotal += num(o.ukupno); });
+
+            // Isti prikaz kao Sječa: heatmap, udio u ukupnom, 🥇🥈🥉, tekući mjesec istaknut
+            renderMjesecnaMatrica('otpremaci-header', 'otpremaci-body', {
+                first: '🚛 Otpremač', mjeseci: data.mjeseci, totalHead: 'Ukupno', heat: true, share: true, medals: true,
+                rows: data.otpremaci.map(o => ({ naziv: o.otpremac, cells: mj(o), total: num(o.ukupno).toFixed(2) + ' m³', totalNum: num(o.ukupno) })),
+                totalRow: { label: 'UKUPNO', cells: monthTotals, total: grandTotal.toFixed(2) + ' m³' }
             });
-
-            const curMonth = new Date().getMonth();
-            const cur = idx => idx === curMonth ? ' cur' : '';
-
-            document.getElementById('otpremaci-header').innerHTML = `
-                <tr>
-                    <th class="ot-first">🚛 Otpremač</th>
-                    ${data.mjeseci.map((m, idx) => `<th class="num${cur(idx)}">${escapeHtml(String(m))}</th>`).join('')}
-                    <th class="num ot-total">Ukupno</th>
-                </tr>`;
-
-            const rows = data.otpremaci.map(o => {
-                const vals = Array.isArray(o.mjeseci) ? o.mjeseci : new Array(12).fill(0);
-                const cells = vals.map((v, idx) => {
-                    const n = num(v);
-                    const heat = maxCell > 0 ? (n / maxCell).toFixed(2) : 0;
-                    return n > 0
-                        ? `<td class="num${cur(idx)}" style="--h:${heat}">${n.toFixed(2)}</td>`
-                        : `<td class="num zero${cur(idx)}">-</td>`;
-                }).join('');
-                return `<tr>
-                    <td class="ot-first">${escapeHtml(o.otpremac || '-')}</td>
-                    ${cells}
-                    <td class="num ot-total">${num(o.ukupno).toFixed(2)} m³</td>
-                </tr>`;
-            }).join('');
-
-            const totalsRow = `<tr class="sum-row">
-                <td class="ot-first">UKUPNO</td>
-                ${monthTotals.map((t, idx) => `<td class="num${cur(idx)}">${t > 0 ? t.toFixed(2) : '-'}</td>`).join('')}
-                <td class="num ot-total">${grandTotal.toFixed(2)} m³</td>
-            </tr>`;
-
-            document.getElementById('otpremaci-body').innerHTML = rows + totalsRow;
 
             if (!isActiveTab('otpremaci')) return;
             document.getElementById('loading-screen').classList.add('hidden');
@@ -4821,6 +4788,41 @@ try {
             loadPrimaciDaily(v);
         }
 
+        // Sklapanje dana u tabeli (zaglavlje dana klik / dugme "Sklopi sve dane"); stanje se pamti po dugmetu
+        const _otDaniSklopljeno = {};
+        function otDaniInit(table, body, btnId) {
+            if (!table || !body) return;
+            const th = table.querySelector('thead');
+            if (th) table.style.setProperty('--ot-head-h', th.offsetHeight + 'px');
+            const sklopi = (tr, zatvori) => body.querySelectorAll('tr.ot-row').forEach(r => { if (r.dataset.d === tr.dataset.d) r.classList.toggle('ot-hid', zatvori); });
+            const label = () => {
+                const b = document.getElementById(btnId); if (!b) return;
+                const dani = body.querySelectorAll('tr.ot-day');
+                const svi = dani.length > 0 && body.querySelectorAll('tr.ot-day.ot-closed').length === dani.length;
+                b.textContent = svi ? '▾ Otvori sve dane' : '▸ Sklopi sve dane';
+            };
+            body.onclick = e => { const tr = e.target.closest('tr.ot-day'); if (!tr) return; sklopi(tr, tr.classList.toggle('ot-closed')); label(); };
+            const btn = document.getElementById(btnId);
+            if (btn) btn.onclick = () => {
+                const dani = Array.from(body.querySelectorAll('tr.ot-day'));
+                const zatvori = !dani.every(tr => tr.classList.contains('ot-closed'));
+                _otDaniSklopljeno[btnId] = zatvori;
+                dani.forEach(tr => { tr.classList.toggle('ot-closed', zatvori); sklopi(tr, zatvori); });
+                label();
+            };
+            if (_otDaniSklopljeno[btnId]) body.querySelectorAll('tr.ot-day').forEach(tr => { tr.classList.add('ot-closed'); sklopi(tr, true); });
+            label();
+        }
+
+        // ◀ ▶ / "Tekući mjesec" za izbornik mjeseca (id izbornika, funkcija učitavanja, korak; 0 = tekući)
+        function mjesecStep(selectId, loader, d) {
+            const sel = document.getElementById(selectId);
+            if (!sel) return;
+            const v = d === 0 ? new Date().getMonth() : Math.min(11, Math.max(0, (parseInt(sel.value, 10) || 0) + d));
+            sel.value = v;
+            loader(v);
+        }
+
         // Load otpremaci daily data (for selected month)
         async function loadOtremaciDaily(selectedMonth) {
             const body = document.getElementById('otpremaci-daily-body');
@@ -4884,14 +4886,14 @@ try {
                     const totals = {};
                     sortimenti.forEach(s => totals[s] = 0);
 
-                    html += `<tr class="ot-day"><td colspan="${colSpan}">📅 ${escapeHtml(datum)} <span>${dayName(datum)}</span></td></tr>`;
+                    html += `<tr class="ot-day" data-d="${escapeHtml(datum)}" title="Klik: sklopi/otvori dan"><td colspan="${colSpan}">📅 ${escapeHtml(datum)} <span>${dayName(datum)}</span></td></tr>`;
                     rows.forEach(row => {
                         sortimenti.forEach(s => {
                             const v = row.sortimenti[s] || 0;
                             totals[s] += v;
                             grand[s] += v;
                         });
-                        html += `<tr class="ot-row">
+                        html += `<tr class="ot-row" data-d="${escapeHtml(datum)}">
                             <td class="ot-first">${escapeHtml(row.odjel || '-')}</td>
                             <td>${escapeHtml(row.otpremac || '-')}</td>
                             <td>${escapeHtml(row.kupac || '-')}</td>
@@ -4909,6 +4911,8 @@ try {
                     ${sortimenti.map(s => cell(grand[s], sortimentColClass(s))).join('')}
                 </tr>`;
                 body.innerHTML = html;
+                otDaniInit(document.getElementById('otpremaci-daily-table'), body, 'otpremaci-dani-sklopi');
+                otSortimentiTabela(document.getElementById('otpremaci-daily-table'));
                 if (typeof filterOtremaciDailyTable === 'function') filterOtremaciDailyTable();
             } catch (error) {
                 console.error('Error in loadOtremaciDaily:', error);
@@ -5734,7 +5738,7 @@ try {
             const withClass = (s, j) => (td) => td.replace('<td class="', `<td class="${sortimentColClass(s)} `);
 
             let html = '';
-            data.radilista.forEach(radiliste => {
+            data.radilista.forEach((radiliste, ri) => {
                 const ukupno = Array(sortNazivi.length).fill(0);
                 const rows = radiliste.otpremaci.map(otpremac => `<tr>
                     <td class="ot-first">${escapeHtml(otpremac.naziv)}</td>
@@ -5744,8 +5748,8 @@ try {
                     }).join('')}
                 </tr>`).join('');
 
-                html += `<section class="ot-rad">
-                    <h3 class="ot-rad-title">🏗️ ${escapeHtml(radiliste.naziv)}</h3>
+                html += `<details class="ot-rad ot-rad-det"${ri === 0 ? ' open' : ''}>
+                    <summary class="ot-rad-title"><span class="sz-arrow">▶</span> 🏗️ ${escapeHtml(radiliste.naziv)}<b>${(ukupno[ukupno.length - 1] || 0).toFixed(2)} m³</b></summary>
                     <div class="ot-scroll">
                         <table class="ot-table">
                             <thead><tr>
@@ -5758,10 +5762,11 @@ try {
                             </tbody>
                         </table>
                     </div>
-                </section>`;
+                </details>`;
             });
 
             container.innerHTML = html;
+            container.querySelectorAll('table.ot-table').forEach(otSortimentiTabela);
         }
 
         // Load otpremaci by radiliste
@@ -5787,34 +5792,18 @@ try {
                 }
 
                 const mjeseci = ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Avg', 'Sep', 'Okt', 'Nov', 'Dec'];
-                const curMonth = new Date().getMonth();
-                const cur = idx => idx === curMonth ? ' cur' : '';
+                const monthSum = new Array(12).fill(0);
+                let allSum = 0;
+                data.radilista.forEach(r => { r.mjeseci.forEach((v, i) => monthSum[i] += v || 0); allSum += r.ukupno || 0; });
+                renderMjesecnaMatrica('otpremaci-radilista-header', 'otpremaci-radilista-body', {
+                    first: '🏗️ Radilište', mjeseci, totalHead: 'Ukupno', share: true, peak: true,
+                    rows: data.radilista.map(r => ({ naziv: r.naziv, cells: r.mjeseci, total: (r.ukupno || 0).toFixed(2), totalNum: r.ukupno || 0 })),
+                    totalRow: { label: 'UKUPNO', cells: monthSum, total: allSum.toFixed(2) }
+                });
+
                 const cell = (v, extra) => v > 0
                     ? `<td class="num ${extra || ''}">${v.toFixed(2)}</td>`
                     : `<td class="num zero ${extra || ''}">-</td>`;
-
-                head.innerHTML = `<tr>
-                    <th class="ot-first">Radilište</th>
-                    ${mjeseci.map((m, i) => `<th class="num${cur(i)}">${m}</th>`).join('')}
-                    <th class="num ot-total">Ukupno</th>
-                </tr>`;
-
-                const monthSum = new Array(12).fill(0);
-                let allSum = 0;
-                let rows = data.radilista.map(r => {
-                    r.mjeseci.forEach((v, i) => monthSum[i] += v || 0);
-                    allSum += r.ukupno || 0;
-                    return `<tr>
-                        <td class="ot-first">${escapeHtml(r.naziv)}</td>
-                        ${r.mjeseci.map((v, i) => cell(v || 0, cur(i))).join('')}
-                        <td class="num ot-total">${(r.ukupno || 0).toFixed(2)}</td>
-                    </tr>`;
-                }).join('');
-                rows += `<tr class="sum-row"><td class="ot-first">UKUPNO</td>
-                    ${monthSum.map((v, i) => cell(v, cur(i))).join('')}
-                    <td class="num ot-total">${allSum.toFixed(2)}</td></tr>`;
-                body.innerHTML = rows;
-
                 const sort = data.sortimentiNazivi;
                 document.getElementById('otpremaci-radilista-recap-header').innerHTML = `<tr>
                     <th class="ot-first">Radilište</th>
@@ -5833,6 +5822,7 @@ try {
                 recap += `<tr class="sum-row"><td class="ot-first">UKUPNO</td>
                     ${sort.map(s => cell(sortSum[s], sortimentColClass(s))).join('')}</tr>`;
                 document.getElementById('otpremaci-radilista-recap-body').innerHTML = recap;
+                otSortimentiTabela(document.getElementById('otpremaci-radilista-recap'));
             } catch (error) {
                 console.error('Error in loadOtremaciByRadiliste:', error);
                 head.innerHTML = '';
@@ -7549,6 +7539,7 @@ try {
                 ${cols.map(s => cell(totals[s], sortimentColClass(s))).join('')}
                 <td class="num ot-total">${grandTotal.toFixed(2)}</td>
             </tr>`;
+            otSortimentiTabela(document.getElementById('otpremaci-po-kupcima-table'));
         }
 
         // Filter funkcija za otpreme po kupcima

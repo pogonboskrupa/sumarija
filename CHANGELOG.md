@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.14
+- Otprema (svi podtabovi) u istom stilu kao Sječa: ◀ mjesec ▶ i "Tekući mjesec", sklapanje dana, granica četinari|lišćari i skrivanje praznih sortimenata, mjesečni prikaz s heatmapom/udjelom/🥇🥈🥉, Radilišta s udjelom i najjačim mjesecom, sklopive kartice u Sortimentima po otpremačima.
+
 ## 2.13
 - Poslovođa: redoslijed tabova — Izvještaji su treći (iza OTPREME), a Izvještaj po odjelima četvrti. Izvještaj po odjelima: ◀ ▶ i "Tekući mjesec" (i tipke ← →), predučitavanje susjednih mjeseci, traka s filterima fiksna pri skrolanju.
 
