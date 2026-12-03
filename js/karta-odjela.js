@@ -576,9 +576,9 @@
     const statusBg    = { posjeceno:'#dcfce7','u-sjeci':'#fee2e2',planirano:'#f3f4f6',slucajni:'#f5f3ff',prelazni:'#ecfeff','plan-2027':'#dbeafe' };
 
     const routeBtn = `
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <button onclick="routeToOdjel()" style="flex:1;display:flex;align-items:center;gap:6px;background:#2563eb;color:white;border:none;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;justify-content:center;">🏢 Ruta od Šumarije</button>
-        <button onclick="routeOdjelToOdjel()" style="flex:1;display:flex;align-items:center;gap:6px;background:#dc2626;color:white;border:none;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;justify-content:center;">🔀 Ruta do odjela…</button>
+      <div class="kt-route-row">
+        <button type="button" class="kt-route-btn kt-route-a" onclick="routeToOdjel()">🧭 Do odjela</button>
+        <button type="button" class="kt-route-btn kt-route-b" onclick="routeOdjelToOdjel()">🔀 Odjel → odjel</button>
       </div>`;
 
     const normKey2    = _labelKey((props.gj||'') + ' ' + (props.odjel||props.name||''));
@@ -914,8 +914,25 @@
         ${routeBtn}`;
     }
 
-    document.getElementById('mapa-modal-body').innerHTML = body;
+    document.getElementById('mapa-modal-body').innerHTML = _kpiSummary(info) + body;
     document.getElementById('mapa-modal').style.display = 'flex';
+  }
+
+  // Sažetak na vrhu detalja: 4 ključna broja prije detaljnih tabela
+  function _kpiSummary(info) {
+    if (!info || info.status === 'plan-2027' || !info.sjeca) return '';
+    const sj = info.sjeca.ukupno || 0;
+    const ot = (info.otpr && info.otpr.ukupno) || 0;
+    const e = _planEntries().find(x => _normKey(x.gj+' '+x.odjel) === _normKey(info.gj+' '+info.odjel)) || {};
+    const plan = e.neto || 0;
+    const pct = info.pct || 0;
+    const tile = (lbl, val, col) => `<div class="kt-kpi"><div class="kt-kpi-v" style="color:${col}">${val}</div><div class="kt-kpi-l">${lbl}</div></div>`;
+    return `<div class="kt-kpi-row">
+      ${tile('Sječa m³', _fmt(sj), '#15803d')}
+      ${tile('Otprema m³', _fmt(ot), '#92400e')}
+      ${tile('Zaliha m³', _fmt(sj - ot), sj - ot < 0 ? '#dc2626' : '#0f766e')}
+      ${tile('Realizacija', plan ? pct.toFixed(0) + '%' : '—', pct > 100 ? '#dc2626' : '#1d4ed8')}
+    </div>`;
   }
 
   window.closeMapaModal = function() {
@@ -1130,6 +1147,8 @@
       cntEl.textContent = `Prikazano ${vis} od ${_allFeatures.length} odjela`;
     }
 
+    _renderList();
+
     // Info traka pored checkboxa — koliko odjela ima otpremu i za koji mjesec
     const info = document.getElementById('karta-otprema-info');
     if (info) {
@@ -1141,6 +1160,110 @@
         info.style.display = 'none';
       }
     }
+  };
+
+  // ---- HOVER KARTICA (samo uređaji s mišem) ----
+  const _hasHover = () => !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  const _STATUS_LBL = { posjeceno:'Posječeno','u-sjeci':'U sječi',planirano:'Planirano',slucajni:'Slučajni užitak',prelazni:'Nekategorisan','plan-2027':'Plan 2027','bez-plana':'Bez plana' };
+  const _STATUS_ORD = ['u-sjeci','planirano','plan-2027','posjeceno','slucajni','prelazni','bez-plana'];
+
+  function _hoverEl() {
+    let el = document.getElementById('kt-hovercard');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'kt-hovercard';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function _showHoverCard(lyr, ev) {
+    if (!_hasHover() || _odjelRutaMode) return;
+    const p = lyr._kartaProps || {};
+    const info = lyr._kartaInfo;
+    const st = lyr._kartaStatus;
+    const rows = [];
+    if (info && info.sjeca && st !== 'plan-2027') {
+      rows.push(['Sječa', _fmt(info.sjeca.ukupno) + ' m³']);
+      rows.push(['Otprema', _fmt((info.otpr && info.otpr.ukupno) || 0) + ' m³']);
+      rows.push(['Realizacija', (info.pct || 0).toFixed(0) + '%']);
+    }
+    if (lyr._kartaOtpremaMjesec > 0) rows.push(['Otprema ovaj mj.', _fmt(lyr._kartaOtpremaMjesec) + ' m³']);
+    const el = _hoverEl();
+    el.innerHTML = `<div class="kt-hc-t"><span class="kt-hc-dot" style="background:${_getColor(st)}"></span>Odjel ${escapeHtml(String(p.odjel || p.name || '?'))}</div>
+      <div class="kt-hc-s">${escapeHtml(String(p.gj || '—'))} · ${_STATUS_LBL[st] || st}</div>
+      ${rows.map(r => `<div class="kt-hc-r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}`;
+    el.style.display = 'block';
+    _moveHoverCard(ev);
+  }
+  function _moveHoverCard(ev) {
+    const el = document.getElementById('kt-hovercard');
+    if (!el || el.style.display !== 'block' || !ev || !ev.originalEvent) return;
+    const x = ev.originalEvent.clientX, y = ev.originalEvent.clientY;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    el.style.left = Math.min(x + 16, window.innerWidth - w - 8) + 'px';
+    el.style.top  = Math.min(y + 16, window.innerHeight - h - 8) + 'px';
+  }
+  function _hideHoverCard() {
+    const el = document.getElementById('kt-hovercard');
+    if (el) el.style.display = 'none';
+  }
+
+  // ---- BOČNI POPIS ODJELA ----
+  function _renderList() {
+    const box = document.getElementById('kt-list-body');
+    if (!box || !_map) return;
+    const vis = _allFeatures.filter(l => _map.hasLayer(l));
+    const cnt = document.getElementById('kt-list-count');
+    if (cnt) cnt.textContent = vis.length;
+    vis.sort((a, b) => {
+      const d = _STATUS_ORD.indexOf(a._kartaStatus) - _STATUS_ORD.indexOf(b._kartaStatus);
+      if (d) return d;
+      return String((a._kartaProps||{}).odjel||'').localeCompare(String((b._kartaProps||{}).odjel||''), 'bs', { numeric:true });
+    });
+    const MAX = 300;
+    box.innerHTML = vis.slice(0, MAX).map((l, i) => {
+      const p = l._kartaProps || {};
+      const st = l._kartaStatus;
+      const pct = l._kartaInfo && l._kartaInfo.sjeca && st !== 'plan-2027' ? Math.round(l._kartaInfo.pct || 0) + '%' : '';
+      return `<button type="button" class="kt-li" data-i="${i}">
+        <span class="kt-dot" style="background:${_getColor(st)}"></span>
+        <span class="kt-li-n">${escapeHtml(String(p.odjel || p.name || '?'))}</span>
+        <span class="kt-li-g">${escapeHtml(String(p.gj || ''))}</span>
+        <span class="kt-li-p">${pct}</span></button>`;
+    }).join('') + (vis.length > MAX ? `<div class="kt-li-more">+${vis.length - MAX} ostalih — suzi filterom</div>` : '');
+    box._items = vis;
+  }
+
+  function _initList() {
+    const box = document.getElementById('kt-list-body');
+    if (!box || box._bound) return;
+    box._bound = true;
+    const lyrOf = e => { const b = e.target.closest('.kt-li'); return b && box._items ? box._items[+b.dataset.i] : null; };
+    box.addEventListener('click', e => {
+      const lyr = lyrOf(e);
+      if (!lyr) return;
+      try { _map.flyToBounds(lyr.getBounds(), { padding:[60,60], maxZoom:15, duration:.6 }); } catch (_) {}
+      _openDetaljiModal(lyr._kartaProps, lyr._kartaInfo, _centroid(lyr), lyr._kartaExtra);
+      if (!window.matchMedia('(min-width: 900px)').matches) window.toggleKartaLista(false);
+    });
+    box.addEventListener('mouseover', e => { const l = lyrOf(e); if (l) l.setStyle(_getHoverStyle(l._kartaStatus)); });
+    box.addEventListener('mouseout', e => {
+      const l = lyrOf(e);
+      if (!l) return;
+      if (_otpremaMode && l._kartaOtpremaMjesec > 0) l.setStyle(_getOtpremaStyle(l._kartaStatus));
+      else if (_layer) _layer.resetStyle(l);
+    });
+  }
+
+  window.toggleKartaLista = function(force) {
+    const wrap = document.getElementById('kt-split');
+    if (!wrap) return;
+    const open = typeof force === 'boolean' ? force : !wrap.classList.contains('kt-list-open');
+    wrap.classList.toggle('kt-list-open', open);
+    const b = document.getElementById('karta-lista-btn');
+    if (b) b.classList.toggle('kt-btn-on', open);
+    try { localStorage.setItem('kt_lista_open', open ? '1' : '0'); } catch (_) {}
+    if (_map) setTimeout(() => _map.invalidateSize(), 260);
   };
 
   window.resetKartaView = function() {
@@ -1227,11 +1350,13 @@
         _allFeatures.push(lyr);
 
         // Hover tooltip za odjele bez permanentnog labela
-        if (status === 'bez-plana' || status === 'prelazni') {
+        if ((status === 'bez-plana' || status === 'prelazni') && !_hasHover()) {
           lyr.bindTooltip(odjel || '?', { permanent:false, direction:'center', className:'karta-tooltip' });
         }
-        lyr.on('mouseover', function() { this.setStyle(_getHoverStyle(this._kartaStatus)); });
+        lyr.on('mouseover', function(e) { this.setStyle(_getHoverStyle(this._kartaStatus)); _showHoverCard(this, e); });
+        lyr.on('mousemove', function(e) { _moveHoverCard(e); });
         lyr.on('mouseout',  function() {
+          _hideHoverCard();
           // U režimu otpreme zadrži otprema-highlight umjesto default stila
           if (_otpremaMode && this._kartaOtpremaMjesec > 0) this.setStyle(_getOtpremaStyle(this._kartaStatus));
           else if (_layer) _layer.resetStyle(this);
@@ -1459,6 +1584,8 @@
     _renderLayer(geojson, _statusMap);
     const godEl = document.getElementById('karta-godina');
     if (godEl) godEl.textContent = PLAN_YEAR;
+    _initList();
+    try { if (localStorage.getItem('kt_lista_open') === '1' && window.matchMedia('(min-width: 900px)').matches) window.toggleKartaLista(true); } catch (_) {}
     applyKartaFilter();
     if (typeof markTabRendered === 'function') markTabRendered('karta-odjela');
 
