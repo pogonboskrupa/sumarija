@@ -4816,3 +4816,17 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
   .kt-list-x{display:inline-block}
 }
 @media (max-width:400px){.kt-kpi-v{font-size:14px}}
+
+/* ===== Dispozicije (Otprema → Po kupcima) ===== */
+.disp-panel{margin-top:16px;padding-top:12px;border-top:1px dashed #d1d5db}
+.disp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+.disp-panel:not(.disp-on) .disp-only{display:none}
+.disp-chk{font-size:12px;color:#4b5563;display:flex;align-items:center;gap:4px}
+.disp-meta{font-size:12px;color:#6b7280}
+.disp-row{cursor:pointer}.disp-row:hover td{background:#f0f9ff}
+.disp-n{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:99px;font-size:11px;padding:0 6px;margin-left:4px}
+.disp-neg{color:#dc2626!important;font-weight:700}
+.disp-sub{width:100%;border-collapse:collapse;font-size:12px;background:#f8fafc}
+.disp-sub th,.disp-sub td{padding:5px 8px;border-bottom:1px solid #e5e7eb;text-align:left}
+.disp-sub .num{text-align:right}.disp-sub small{color:#9ca3af}
+.disp-det.hidden{display:none}
