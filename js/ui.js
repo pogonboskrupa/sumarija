@@ -460,6 +460,8 @@
             document.getElementById('kupci-kvartalni-view').classList.add('hidden');
             document.getElementById('kupci-statistika-view').classList.add('hidden');
             document.getElementById('kupci-sortiment-view').classList.add('hidden');
+            const dispV = document.getElementById('kupci-dispozicije-view');
+            if (dispV) dispV.classList.add('hidden');
 
             // Show selected view
             if (view === 'godisnji') {
@@ -478,6 +480,10 @@
             } else if (view === 'statistika-sortiment') {
                 document.getElementById('kupci-sortiment-view').classList.remove('hidden');
                 if (typeof initKupciSortimentControls === 'function') initKupciSortimentControls();
+            } else if (view === 'dispozicije' && dispV) {
+                dispV.classList.remove('hidden');
+                // Periferno: modul i podaci se učitavaju tek pri prvom otvaranju podtaba
+                if (typeof otvoriDispozicije === 'function' && !window._dispLoaded) { window._dispLoaded = true; otvoriDispozicije(false); }
             }
         }
 

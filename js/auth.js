@@ -313,6 +313,7 @@
                     { id: 'poslovodja-unosi', icon: '📝', label: 'Dodani unosi', hasBadge: true }
                 ];
             } else if (userType === 'admin') {
+                { const dt = document.getElementById('kupci-disp-tab'); if (dt) dt.classList.remove('hidden'); }
                 tabsConfig = [
                     { id: 'dashboard', icon: '🌲', label: 'Šumarija Krupa', active: true },
                     { id: 'kupci', icon: '🏢', label: 'Prikaz po kupcima' },

@@ -4830,3 +4830,4 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
 .disp-sub th,.disp-sub td{padding:5px 8px;border-bottom:1px solid #e5e7eb;text-align:left}
 .disp-sub .num{text-align:right}.disp-sub small{color:#9ca3af}
 .disp-det.hidden{display:none}
+.disp-on #disp-open-btn{display:none}
