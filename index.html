@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.16" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.16" as="style">
+    <link rel="preload" href="css/main.css?v=2.17" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.17" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.16">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.16">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.16">
+    <link rel="stylesheet" href="css/main.css?v=2.17">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.17">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.17">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,30 +49,30 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.16" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.16" defer></script>
-    <script src="js/print-utils.js?v=2.16" defer></script>
-    <script src="js/kubikator.js?v=2.16" defer></script>
-    <script src="js/sihtarica.js?v=2.16" defer></script>
+    <script src="js/config-sumarija.js?v=2.17" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.17" defer></script>
+    <script src="js/print-utils.js?v=2.17" defer></script>
+    <script src="js/kubikator.js?v=2.17" defer></script>
+    <script src="js/sihtarica.js?v=2.17" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.16" defer></script>
-    <script src="data-sync.js?v=2.16" defer></script>
+    <script src="idb-helper.js?v=2.17" defer></script>
+    <script src="data-sync.js?v=2.17" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.16" defer></script>
-    <script src="js/app.js?v=2.16" defer></script>
-    <script src="js/auth.js?v=2.16" defer></script>
-    <script src="js/ui.js?v=2.16" defer></script>
-    <script src="js/drag-scroll.js?v=2.16" defer></script>
-    <script src="js/charts.js?v=2.16" defer></script>
-    <script src="js/godisnji-plan.js?v=2.16" defer></script>
-    <script src="js/karta-odjela.js?v=2.16" defer></script>
-    <script src="js/mapa-radnika.js?v=2.16" defer></script>
-    <script src="js/notifications.js?v=2.16" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.16" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.16" defer></script>
-    <script src="js/profili.js?v=2.16" defer></script>
+    <script src="js/utils.js?v=2.17" defer></script>
+    <script src="js/app.js?v=2.17" defer></script>
+    <script src="js/auth.js?v=2.17" defer></script>
+    <script src="js/ui.js?v=2.17" defer></script>
+    <script src="js/drag-scroll.js?v=2.17" defer></script>
+    <script src="js/charts.js?v=2.17" defer></script>
+    <script src="js/godisnji-plan.js?v=2.17" defer></script>
+    <script src="js/karta-odjela.js?v=2.17" defer></script>
+    <script src="js/mapa-radnika.js?v=2.17" defer></script>
+    <script src="js/notifications.js?v=2.17" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.17" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.17" defer></script>
+    <script src="js/profili.js?v=2.17" defer></script>
     <script>
     // Dispozicije: periferni modul, učitava se tek na klik (ne usporava tab)
     window.otvoriDispozicije = function (force) {
@@ -87,7 +87,7 @@
         document.head.appendChild(s);
     };
     </script>
-    <script src="js/poslovodja-ui.js?v=2.16" defer></script>
+    <script src="js/poslovodja-ui.js?v=2.17" defer></script>
 
     <style>
         @media print {
@@ -1052,16 +1052,6 @@
                                 <tfoot id="otpremaci-po-kupcima-footer"></tfoot>
                             </table>
                         </div>
-                        <!-- Stanje dispozicija (periferno; modul se učitava tek na klik) -->
-                        <div id="disp-panel" class="disp-panel">
-                            <div class="disp-bar">
-                                <button type="button" class="kt-btn" id="disp-open-btn" onclick="otvoriDispozicije(false)">📦 Prikaži stanje dispozicija</button>
-                                <button type="button" class="kt-btn disp-only" onclick="otvoriDispozicije(true)" title="Osvježi iz baze dispozicija">🔄</button>
-                                <label class="disp-only disp-chk"><input type="checkbox" id="disp-all"> i kupci bez preostalog</label>
-                                <span id="disp-meta" class="disp-meta"></span>
-                            </div>
-                            <div id="disp-out"></div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -1241,6 +1231,7 @@
                 <button class="submenu-tab" onclick="switchKupciSubmenu('godisnji')">🏢 Godišnji pregled</button>
                 <button class="submenu-tab" onclick="switchKupciSubmenu('statistika')">📈 Statistika po kupcu</button>
                 <button class="submenu-tab" onclick="switchKupciSubmenu('statistika-sortiment')">🪵 Statistika po sortimentu</button>
+                <button class="submenu-tab hidden" id="kupci-disp-tab" onclick="switchKupciSubmenu('dispozicije')">📦 Stanje dispozicija</button>
             </div>
 
             <!-- Mjesečni pregled (default) -->
@@ -1330,6 +1321,30 @@
                                 <thead id="kupci-godisnji-header"></thead>
                                 <tbody id="kupci-godisnji-body"></tbody>
                             </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stanje dispozicija (samo admin) -->
+            <div id="kupci-dispozicije-view" class="submenu-content hidden">
+                <div class="enterprise-card">
+                    <div class="enterprise-card-header">
+                        <div>
+                            <h2>📦 Stanje dispozicija</h2>
+                            <span class="card-subtitle">Avansno uplaćena drvna masa po kupcima i sortimentima — preostalo (minus = prekoračeno)</span>
+                        </div>
+                    </div>
+                    <div class="enterprise-card-body">
+                        <!-- Stanje dispozicija (periferno; modul se učitava tek na klik) -->
+                        <div id="disp-panel" class="disp-panel">
+                            <div class="disp-bar">
+                                <button type="button" class="kt-btn" id="disp-open-btn" onclick="otvoriDispozicije(false)">📦 Prikaži stanje dispozicija</button>
+                                <button type="button" class="kt-btn disp-only" onclick="otvoriDispozicije(true)" title="Osvježi iz baze dispozicija">🔄</button>
+                                <label class="disp-only disp-chk"><input type="checkbox" id="disp-all"> i kupci bez preostalog</label>
+                                <span id="disp-meta" class="disp-meta"></span>
+                            </div>
+                            <div id="disp-out"></div>
                         </div>
                     </div>
                 </div>

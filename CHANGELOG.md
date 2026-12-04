@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.17
+- Stanje dispozicija premješteno iz Otpreme u admin tab Prikaz po kupcima kao poseban podtab "📦 Stanje dispozicija" (vidi ga samo admin; podaci se učitavaju tek pri prvom otvaranju).
+
 ## 2.16
 - Otprema → Po kupcima: dugme "📦 Prikaži stanje dispozicija" (učitava se tek na klik, ne usporava tab). Prikazuje preostalo po sortimentu za svakog kupca (zbir svih njegovih dispozicija minus otpreme), minus crveno; klik na kupca otvara razradu po dispozicijama. Izvor: Firebase baza stranice DISPOZICIJE, samo čitanje.
 
