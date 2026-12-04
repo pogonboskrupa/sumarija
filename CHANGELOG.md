@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.16
+- Otprema → Po kupcima: dugme "📦 Prikaži stanje dispozicija" (učitava se tek na klik, ne usporava tab). Prikazuje preostalo po sortimentu za svakog kupca (zbir svih njegovih dispozicija minus otpreme), minus crveno; klik na kupca otvara razradu po dispozicijama. Izvor: Firebase baza stranice DISPOZICIJE, samo čitanje.
+
 ## 2.15
 - Mapa odjela: bočni popis odjela (☰ Lista; klik leti do odjela i otvara detalje, na telefonu donja ploča), kartica s osnovnim podacima pri prelasku mišem (desktop), sažetak Sječa/Otprema/Zaliha/Realizacija na vrhu detalja i kompaktna dugmad za rutu.
 
