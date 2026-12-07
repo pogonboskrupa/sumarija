@@ -64,6 +64,7 @@
   }
 
   // ---------- Red 1: graf + upozorenja ----------
+  // Red 1: "Na šta obratiti pažnju" + aktivni odjeli (vrh stranice)
   function layoutRow1() {
     const after = document.getElementById('dash-dinamika-note') || document.getElementById('summary-cards');
     let row = document.getElementById('pv2-row1');
@@ -71,18 +72,31 @@
       row = document.createElement('div');
       row.id = 'pv2-row1';
       row.className = 'pv2-row1 pv2-only';
-      row.innerHTML = '<div class="pv2-chart-slot"></div><div class="enterprise-card pv2-alerts" id="pv2-alerts"><div class="enterprise-card-header"><div><h2>⚠️ Na šta obratiti pažnju</h2><span class="card-subtitle">Automatski, iz podataka</span></div></div><div class="enterprise-card-body" id="pv2-alerts-body"></div></div>';
+      row.innerHTML = '<div class="enterprise-card pv2-alerts" id="pv2-alerts"><div class="enterprise-card-header"><div><h2>⚠️ Na šta obratiti pažnju</h2><span class="card-subtitle">Automatski, iz podataka</span></div></div><div class="enterprise-card-body" id="pv2-alerts-body"></div></div><div class="enterprise-card" id="pv2-akt"></div>';
       after.parentNode.insertBefore(row, after.nextSibling);
     }
+    return row;
+  }
+
+  // Grafikon trenda ide na predzadnje mjesto — odmah iznad "Pregled po odjelima"
+  function placeChart() {
     const canvas = document.getElementById('trendsChart');
     const card = canvas && canvas.closest('.enterprise-card');
-    const slot = row.querySelector('.pv2-chart-slot');
-    if (card && card.parentNode !== slot) {
+    const odBody = document.getElementById('odjeli-table-body');
+    const last = odBody && odBody.closest('.enterprise-card');
+    if (!card || !last) return;
+    let slot = document.getElementById('pv2-chart-slot');
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.id = 'pv2-chart-slot';
+      slot.className = 'pv2-chart-slot pv2-only';
+    }
+    if (slot.nextSibling !== last) last.parentNode.insertBefore(slot, last);
+    if (card.parentNode !== slot) {
       if (!card._pv2Home) card._pv2Home = { parent: card.parentNode, next: card.nextSibling };
       slot.appendChild(card);
       try { window.dashboardChart && window.dashboardChart.resize(); } catch (_) {}
     }
-    return row;
   }
 
   function alertHtml(cls, ico, html) { return `<div class="pv2-al ${cls}"><span>${ico}</span><div>${html}</div></div>`; }
@@ -204,10 +218,11 @@
       : '<div class="pv2-muted">Nema odjela sa sječom u zadnjih 10 dana</div>';
     row.innerHTML = `
       <div class="enterprise-card"><div class="enterprise-card-header"><div><h2>📅 Zadnjih 5 radnih dana</h2><span class="card-subtitle">sječa / 🚛 otprema, m³</span></div></div>
-        <div class="enterprise-card-body">${daysHtml}</div></div>
-      <div class="enterprise-card"><div class="enterprise-card-header"><div><h2>🪓 Aktivni odjeli</h2><span class="card-subtitle">realizacija plana · klik = po danima</span></div></div>
-        <div class="enterprise-card-body">${aktHtml}</div></div>`;
-    row.querySelectorAll('.pv2-od').forEach((d, i) => {
+        <div class="enterprise-card-body">${daysHtml}</div></div>`;
+    const aktCard = document.getElementById('pv2-akt');
+    aktCard.innerHTML = `<div class="enterprise-card-header"><div><h2>🪓 Aktivni odjeli</h2><span class="card-subtitle">realizacija plana · klik = po danima</span></div></div>
+        <div class="enterprise-card-body">${aktHtml}</div>`;
+    aktCard.querySelectorAll('.pv2-od').forEach((d, i) => {
       d.addEventListener('click', () => {
         const o = akt[i];
         if (typeof otvoriOdjelAktivnost === 'function') otvoriOdjelAktivnost(o.odjel, o.radiliste || '', o.izvođač || '');
@@ -281,6 +296,7 @@
 
     renderHero(box);
     renderRow2(odjeli);
+    placeChart();
     setupCollapsible(box);
     renderAlerts(state);
 

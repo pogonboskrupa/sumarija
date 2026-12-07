@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.26
+- Početna (Tehnolog za gazdovanje šumama) preuređena: "Na šta obratiti pažnju" i aktivni odjeli u vrhu, ispod zadnjih 5 dana preko cijele širine, zatim detaljni pregledi; grafikon trendova premješten na predzadnje mjesto (iznad "Pregled po odjelima").
+
 ## 2.25
 - Nova početna (Šumarija Krupa) samo za korisnika "Tehnolog za gazdovanje šumama": pozdrav i svježina podataka, graf uz blok "Na šta obratiti pažnju" (kupci u minusu dispozicije — učitava se naknadno, zaliha na panju bez sječe > 30 dana, odjeli preko plana, unosi na čekanju), zadnjih 5 dana kao kartice, kompaktni aktivni odjeli; detaljne tabele su sklopive (pamti se šta je otvoreno, po defaultu samo tekući mjesec). Ostali korisnici i profili bez promjene.
 
