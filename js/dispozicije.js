@@ -304,5 +304,6 @@
     }
   };
 
-  window._dispBuildBalances = buildBalances; // za testove
+  window._dispBuildBalances = buildBalances;
+  window._dispLoadData = loadData; // početna (pocetna-v2.js) čita stanje bez otvaranja panela
 })();
