@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.24
+- Login na cijeli ekran: desktop podijeljen ekran (zeleni brend panel lijevo, forma desno), telefon/tablet brend gore i forma kao ploča do dna ekrana (veća polja i dugme, safe-area, položeni ekran). Viewport pri otvaranju je sad device-width (ranije 1280 pa je login izgledao "udaljeno" na Androidu).
+
 ## 2.23
 - Poslovođa → Mjesečni izvještaj: cijeli prikaz prati širinu ekrana (uklonjeno ograničenje od 1200px; KPI i naslovi rastu s ekranom). Tabela se više ne smanjuje na silu: font raste do 17px na širokim ekranima, a kad se ni pri 12px ne uklapa, prikaz prelazi u mrežu kartica po radniku koja popunjava širinu.
 
