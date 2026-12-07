@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.20';
+        const APP_VERSION = '2.21';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -5683,7 +5683,8 @@ try {
             try {
                 const data = await fetchWithCache(url, cacheKey, false, 180000);
                 if (data.error) throw new Error(data.error);
-                renderPrimaciSortimentiByPrimac(data, month, year, containerId);
+                if (containerId && typeof renderPoslovodjaMjesecni === 'function') renderPoslovodjaMjesecni(filterRadilistaPoslovodje(data), month, year, containerId, 'primaci');
+                else renderPrimaciSortimentiByPrimac(data, month, year, containerId);
             } catch (err) {
                 console.error('Error in loadPrimaciSortimentiByPrimac:', err);
                 container.innerHTML = `<p style="color:#dc2626;text-align:center;padding:40px;">Greška: ${err.message}</p>`;
@@ -5747,7 +5748,8 @@ try {
             try {
                 const data = await fetchWithCache(url, cacheKey, false, 180000);
                 if (data.error) throw new Error(data.error);
-                renderOtremaciSortimentiByOtpremac(data, month, year, containerId);
+                if (containerId && typeof renderPoslovodjaMjesecni === 'function') renderPoslovodjaMjesecni(filterRadilistaPoslovodje(data), month, year, containerId, 'otpremaci');
+                else renderOtremaciSortimentiByOtpremac(data, month, year, containerId);
             } catch (err) {
                 console.error('Error in loadOtremaciSortimentiByOtpremac:', err);
                 container.innerHTML = `<p style="color:#dc2626;text-align:center;padding:40px;">Greška: ${err.message}</p>`;
