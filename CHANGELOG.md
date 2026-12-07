@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.20
+- Poslovođa: novi tab "Mjesečni izvještaj" (iza Izvještaja po odjelima) s podtabovima "Sortimentni po primaču" i "Sortimentni po otpremaču" — isti prikaz kao u admin Sječi/Otpremi (sklopive kartice po radilištu, ◀ mjesec ▶, Tekući mjesec), ali samo za radilišta tog poslovođe.
+
 ## 2.19
 - Stanje dispozicija: klik na zaglavlje kolone sortira (uzlazno/silazno) po količini tog sortimenta, po starosti dispozicije (Najstarija), po ukupnom ili po nazivu kupca; strelica ▲/▼ pokazuje aktivno sortiranje. Radi i u prikazu Po sortimentima.
 

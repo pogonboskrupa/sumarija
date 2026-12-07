@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.19';
+        const APP_VERSION = '2.20';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -5641,29 +5641,59 @@ try {
                 '</div></div>';
         }
 
+        // Poslovođa vidi samo svoja radilišta (isti kriterij kao ostali poslovođa tabovi:
+        // poklapanje naziva radilišta bez obzira na velika/mala slova). Ostale uloge: bez filtera.
+        function filterRadilistaPoslovodje(data) {
+            const mine = (typeof getPoslovodjaRadilista === 'function' ? getPoslovodjaRadilista() : []).map(r => String(r).toUpperCase().trim());
+            if (!mine.length || !data || !data.radilista) return data;
+            return Object.assign({}, data, { radilista: data.radilista.filter(r => mine.includes(String(r.naziv || '').toUpperCase().trim())) });
+        }
+
+        // Poslovođa → Mjesečni izvještaj: podtabovi Primači / Otpremači
+        const POSL_MJ = {
+            primaci:   { view: 'posl-mj-primaci-view',   select: 'posl-mj-primaci-month',   box: 'posl-mj-primaci-container',   load: m => loadPrimaciSortimentiByPrimac(m, 'posl-mj-primaci-container') },
+            otpremaci: { view: 'posl-mj-otpremaci-view', select: 'posl-mj-otpremaci-month', box: 'posl-mj-otpremaci-container', load: m => loadOtremaciSortimentiByOtpremac(m, 'posl-mj-otpremaci-container') },
+        };
+        function poslMjesecniSubtab(which, btn) {
+            Object.keys(POSL_MJ).forEach(k => document.getElementById(POSL_MJ[k].view).classList.toggle('hidden', k !== which));
+            document.querySelectorAll('#poslovodja-mjesecni-content .submenu-tab').forEach(b => b.classList.toggle('active', b.dataset.sub === which));
+            const c = POSL_MJ[which];
+            const sel = document.getElementById(c.select);
+            if (sel && !document.getElementById(c.box).innerHTML.trim()) { sel.value = new Date().getMonth(); c.load(sel.value); }
+        }
+        function poslMjesecniStep(which, d) { mjesecStep(POSL_MJ[which].select, POSL_MJ[which].load, d); }
+        function loadPoslovodjaMjesecni() {
+            document.getElementById('poslovodja-mjesecni-content').classList.remove('hidden');
+            const rl = document.getElementById('poslovodja-radilista-list-mj');
+            if (rl && typeof getPoslovodjaRadilista === 'function') rl.textContent = getPoslovodjaRadilista().join(', ');
+            Object.keys(POSL_MJ).forEach(k => { document.getElementById(POSL_MJ[k].box).innerHTML = ''; });
+            poslMjesecniSubtab('primaci');
+        }
+
         // Load primaci sortimenti by primac (grupisano po radilištu, za odabrani mjesec)
-        async function loadPrimaciSortimentiByPrimac(selectedMonth) {
+        async function loadPrimaciSortimentiByPrimac(selectedMonth, containerId) {
             const year = new Date().getFullYear();
             const month = parseInt(selectedMonth !== undefined ? selectedMonth : new Date().getMonth());
             const cacheKey = `cache_primaci_sort_primac_${year}_${month}`;
             const url = buildApiUrl('primaci-sortimenti-by-primac', { year, month });
 
-            const container = document.getElementById('primaci-sortimenti-primac-container');
+            const container = document.getElementById(containerId || 'primaci-sortimenti-primac-container');
             container.innerHTML = '<div style="text-align:center;padding:40px;color:#4b5563;">⏳ Učitavam...</div>';
 
             try {
                 const data = await fetchWithCache(url, cacheKey, false, 180000);
                 if (data.error) throw new Error(data.error);
-                renderPrimaciSortimentiByPrimac(data, month, year);
+                renderPrimaciSortimentiByPrimac(data, month, year, containerId);
             } catch (err) {
                 console.error('Error in loadPrimaciSortimentiByPrimac:', err);
                 container.innerHTML = `<p style="color:#dc2626;text-align:center;padding:40px;">Greška: ${err.message}</p>`;
             }
         }
 
-        function renderPrimaciSortimentiByPrimac(data, month, year) {
+        function renderPrimaciSortimentiByPrimac(data, month, year, containerId) {
             const MJESECI_NAZIVI = ['Januar','Februar','Mart','April','Maj','Juni','Juli','August','Septembar','Oktobar','Novembar','Decembar'];
-            const container = document.getElementById('primaci-sortimenti-primac-container');
+            const container = document.getElementById(containerId || 'primaci-sortimenti-primac-container');
+            if (containerId) data = filterRadilistaPoslovodje(data);
 
             if (!data.radilista || data.radilista.length === 0) {
                 container.innerHTML = `<div class="ot-empty">Nema podataka za ${MJESECI_NAZIVI[month]} ${year}.</div>`;
@@ -5705,28 +5735,29 @@ try {
         }
 
         // Load otpremaci sortimenti by otpremac (grupisano po radilištu, za odabrani mjesec)
-        async function loadOtremaciSortimentiByOtpremac(selectedMonth) {
+        async function loadOtremaciSortimentiByOtpremac(selectedMonth, containerId) {
             const year = new Date().getFullYear();
             const month = parseInt(selectedMonth !== undefined ? selectedMonth : new Date().getMonth());
             const cacheKey = `cache_otpremaci_sort_otpremac_${year}_${month}`;
             const url = buildApiUrl('otpremaci-sortimenti-by-otpremac', { year, month });
 
-            const container = document.getElementById('otpremaci-sortimenti-otpremac-container');
+            const container = document.getElementById(containerId || 'otpremaci-sortimenti-otpremac-container');
             container.innerHTML = '<div style="text-align:center;padding:40px;color:#4b5563;">⏳ Učitavam...</div>';
 
             try {
                 const data = await fetchWithCache(url, cacheKey, false, 180000);
                 if (data.error) throw new Error(data.error);
-                renderOtremaciSortimentiByOtpremac(data, month, year);
+                renderOtremaciSortimentiByOtpremac(data, month, year, containerId);
             } catch (err) {
                 console.error('Error in loadOtremaciSortimentiByOtpremac:', err);
                 container.innerHTML = `<p style="color:#dc2626;text-align:center;padding:40px;">Greška: ${err.message}</p>`;
             }
         }
 
-        function renderOtremaciSortimentiByOtpremac(data, month, year) {
+        function renderOtremaciSortimentiByOtpremac(data, month, year, containerId) {
             const MJESECI_NAZIVI = ['Januar','Februar','Mart','April','Maj','Juni','Juli','August','Septembar','Oktobar','Novembar','Decembar'];
-            const container = document.getElementById('otpremaci-sortimenti-otpremac-container');
+            const container = document.getElementById(containerId || 'otpremaci-sortimenti-otpremac-container');
+            if (containerId) data = filterRadilistaPoslovodje(data);
 
             if (!data.radilista || data.radilista.length === 0) {
                 container.innerHTML = `<div class="ot-empty">Nema podataka za ${MJESECI_NAZIVI[month]} ${year}.</div>`;

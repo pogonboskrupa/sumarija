@@ -31,6 +31,7 @@
                 'poslovodja-otprema': 'poslovodja-otprema-content',
                 'poslovodja-pregled': 'poslovodja-pregled-content',
                 'poslovodja-izvjestaj-odjeli': 'poslovodja-izvjestaj-odjeli-content',
+                'poslovodja-mjesecni': 'poslovodja-mjesecni-content',
                 'poslovodja-unosi': 'poslovodja-unosi-content',
                 'stanje-zaliha': 'stanje-zaliha-content',
                 'primaci-admin': 'primaci-admin-content',
@@ -230,6 +231,8 @@
                 if (_yr) _yr.value = _cd.getFullYear();
                 if (_mo) _mo.value = _cd.getMonth();
                 loadIzvjestajiPoOdjelima('poslovodja-odjeli', 'poslovodja-izvjestaj-odjeli');
+            } else if (tab === 'poslovodja-mjesecni') {
+                loadPoslovodjaMjesecni();
             } else if (tab === 'poslovodja-unosi') {
                 loadPoslovodjaUnosi();
             } else if (tab === 'izvjestaji') {
