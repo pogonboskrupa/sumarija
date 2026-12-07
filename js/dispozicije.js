@@ -102,7 +102,7 @@
 
   const GRP = { C: ['tc', 'rud', 'cd', 'cc'], L: ['tl', 'fl', 'oc', 'od'] };
   const SORTS = { kol: 'Količina', star: 'Starost dispozicije', naziv: 'Naziv' };
-  const DEF = { group: 'kupac', fil: 'sve', sort: 'kol', dir: 'desc', all: false, q: '' };
+  const DEF = { group: 'kupac', fil: 'sve', sort: 'kol', col: null, dir: 'desc', all: false, q: '' };
 
   const loadState = () => { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('disp_state') || '{}'), { q: '' }); } catch (_) { return Object.assign({}, DEF); } };
   const saveState = st => { try { localStorage.setItem('disp_state', JSON.stringify(st)); } catch (_) {} };
@@ -116,6 +116,12 @@
     const cls = a > 90 ? 'old' : a > 30 ? 'mid' : 'new';
     const txt = a >= 60 ? Math.round(a / 30) + ' mj.' : a + ' d';
     return `<span class="disp-age ${cls}" title="${dmy(d)}">${txt}</span>`;
+  };
+  // Zaglavlje koje se može kliknuti: sortira po koloni (klik opet = uzlazno/silazno)
+  const sth = (st, key, col, label, cls) => {
+    const on = st.sort === key && (key !== 'kol' || (st.col || null) === (col || null));
+    const arrow = on ? (st.dir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="${cls || ''} disp-th ${on ? 'on' : ''}" data-sort="${key}" ${col ? `data-col="${col}"` : ''} title="Sortiraj">${label}${arrow}</th>`;
   };
   const cell = v => `<td class="num ${v < -EPS ? 'disp-neg' : Math.abs(v) < EPS ? 'zero' : ''}">${fmt(v)}</td>`;
 
@@ -136,14 +142,15 @@
       if (!b.oldest) return -1;
       return -dir * a.oldest.localeCompare(b.oldest);
     }
-    return dir * (a.val - b.val);
+    const av = st.col && a.cv ? a.cv[st.col] : a.val, bv = st.col && b.cv ? b.cv[st.col] : b.val;
+    return dir * (av - bv);
   }
 
   function rowsFor(st, rows, fs) {
     const out = rows.map(k => {
       const val = fs.reduce((s, f) => s + k.bal[f], 0);
       const orig = fs.reduce((s, f) => s + k.orig[f], 0);
-      return { k, name: k.kupac, val, orig, oldest: oldestActive(k.items, fs) };
+      return { k, name: k.kupac, val, orig, cv: k.bal, oldest: oldestActive(k.items, fs) };
     }).filter(r => (st.all ? r.orig !== 0 || Math.abs(r.val) > EPS : fs.some(f => Math.abs(r.k.bal[f]) > EPS)));
     const q = st.q.trim().toLowerCase();
     return out.filter(r => !q || r.name.toLowerCase().includes(q)).sort((a, b) => cmp(st, a, b));
@@ -185,7 +192,7 @@
   }
 
   function renderByKupac(st, list, fs) {
-    const head = `<tr><th class="ot-first">Kupac</th><th>Najstarija</th>${fs.map(f => `<th class="num">${LABELS[f]}</th>`).join('')}<th class="num ot-total">Ukupno (m³)</th></tr>`;
+    const head = `<tr>${sth(st, 'naziv', null, 'Kupac', 'ot-first')}${sth(st, 'star', null, 'Najstarija')}${fs.map(f => sth(st, 'kol', f, LABELS[f], 'num')).join('')}${sth(st, 'kol', null, 'Ukupno (m³)', 'num ot-total')}</tr>`;
     const body = list.map((r, i) => `
       <tr class="disp-row" data-i="${i}" tabindex="0">
         <td class="ot-first"><span class="disp-arr">▸</span> ${esc(r.name)} <span class="disp-n">${r.k.items.length}</span></td>
@@ -208,7 +215,7 @@
 
   function renderBySortiment(st, rows, fs) {
     return '<div class="disp-secs">' + fs.map(f => {
-      const list = rowsFor(st, rows, [f]);
+      const list = rowsFor(Object.assign({}, st, { col: null }), rows, [f]);
       const tot = list.reduce((s, r) => s + r.val, 0);
       const cls = GRP.C.includes(f) ? 'c' : 'l';
       const max = Math.max(...list.map(r => Math.abs(r.val)), 1);
@@ -220,7 +227,7 @@
           <td class="num disp-barcell ${r.val < -EPS ? 'disp-neg' : ''}"><span class="disp-bar-fill ${r.val < -EPS ? 'neg' : cls}" style="width:${Math.round(Math.abs(r.val) / max * 100)}%"></span><b>${fmt(r.val)}</b></td></tr>
         <tr class="disp-det hidden" data-for="${f}-${i}"><td colspan="4">${subTable(detailItems(r.k, [f]), [f])}</td></tr>`).join('');
       return `<section class="disp-sec ${cls}"><div class="disp-sec-h"><span class="disp-sec-t">${LABELS[f]}</span><span class="disp-sec-n">${list.length} kupaca</span><span class="disp-sec-v ${tot < -EPS ? 'disp-neg' : ''}">${fmt(tot)} m³</span></div>
-        ${list.length ? `<div class="ot-scroll"><table class="ot-table disp-table"><thead><tr><th class="ot-first">Kupac</th><th>Najstarija</th><th class="num">Uplaćeno</th><th class="num">Preostalo (m³)</th></tr></thead><tbody>${body}</tbody></table></div>` : '<div class="ot-empty">Nema kupaca s ovim sortimentom.</div>'}</section>`;
+        ${list.length ? `<div class="ot-scroll"><table class="ot-table disp-table"><thead><tr>${sth(st, 'naziv', null, 'Kupac', 'ot-first')}${sth(st, 'star', null, 'Najstarija')}<th class="num">Uplaćeno</th>${sth(st, 'kol', null, 'Preostalo (m³)', 'num')}</tr></thead><tbody>${body}</tbody></table></div>` : '<div class="ot-empty">Nema kupaca s ovim sortimentom.</div>'}</section>`;
     }).join('') + '</div>';
   }
 
@@ -254,8 +261,15 @@
     const upd = (rerenderTools) => { saveState(box._st); if (rerenderTools) box.querySelector('#disp-toolbox').innerHTML = renderTools(box._st); paint(box); };
     box.addEventListener('click', e => {
       const t = e.target;
+      const th = t.closest('.disp-th');
+      if (th) {
+        const key = th.dataset.sort, col = th.dataset.col || null, S = box._st;
+        if (S.sort === key && (key !== 'kol' || (S.col || null) === col)) S.dir = S.dir === 'asc' ? 'desc' : 'asc';
+        else { S.sort = key; S.col = key === 'kol' ? col : null; S.dir = key === 'naziv' ? 'asc' : 'desc'; }
+        return upd(true);
+      }
       const g = t.closest('[data-group]'); if (g) { box._st.group = g.dataset.group; return upd(true); }
-      const c = t.closest('[data-fil]'); if (c) { box._st.fil = c.dataset.fil; return upd(true); }
+      const c = t.closest('[data-fil]'); if (c) { box._st.fil = c.dataset.fil; if (box._st.col && !fieldsOf(box._st.fil).includes(box._st.col)) box._st.col = null; return upd(true); }
       if (t.closest('#disp-dir')) { box._st.dir = box._st.dir === 'asc' ? 'desc' : 'asc'; return upd(true); }
       const tr = t.closest('.disp-row');
       if (tr) {
@@ -268,7 +282,7 @@
     });
     box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('disp-row')) e.target.click(); });
     box.addEventListener('change', e => {
-      if (e.target.id === 'disp-sort') { box._st.sort = e.target.value; upd(false); }
+      if (e.target.id === 'disp-sort') { box._st.sort = e.target.value; box._st.col = null; upd(true); }
       if (e.target.id === 'disp-all') { box._st.all = e.target.checked; upd(false); }
     });
     box.addEventListener('input', e => { if (e.target.id === 'disp-q') { box._st.q = e.target.value; paint(box); } });
