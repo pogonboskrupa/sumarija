@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.19" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.19" as="style">
+    <link rel="preload" href="css/main.css?v=2.20" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.20" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.19">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.19">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.19">
+    <link rel="stylesheet" href="css/main.css?v=2.20">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.20">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.20">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,30 +49,30 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.19" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.19" defer></script>
-    <script src="js/print-utils.js?v=2.19" defer></script>
-    <script src="js/kubikator.js?v=2.19" defer></script>
-    <script src="js/sihtarica.js?v=2.19" defer></script>
+    <script src="js/config-sumarija.js?v=2.20" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.20" defer></script>
+    <script src="js/print-utils.js?v=2.20" defer></script>
+    <script src="js/kubikator.js?v=2.20" defer></script>
+    <script src="js/sihtarica.js?v=2.20" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.19" defer></script>
-    <script src="data-sync.js?v=2.19" defer></script>
+    <script src="idb-helper.js?v=2.20" defer></script>
+    <script src="data-sync.js?v=2.20" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.19" defer></script>
-    <script src="js/app.js?v=2.19" defer></script>
-    <script src="js/auth.js?v=2.19" defer></script>
-    <script src="js/ui.js?v=2.19" defer></script>
-    <script src="js/drag-scroll.js?v=2.19" defer></script>
-    <script src="js/charts.js?v=2.19" defer></script>
-    <script src="js/godisnji-plan.js?v=2.19" defer></script>
-    <script src="js/karta-odjela.js?v=2.19" defer></script>
-    <script src="js/mapa-radnika.js?v=2.19" defer></script>
-    <script src="js/notifications.js?v=2.19" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.19" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.19" defer></script>
-    <script src="js/profili.js?v=2.19" defer></script>
+    <script src="js/utils.js?v=2.20" defer></script>
+    <script src="js/app.js?v=2.20" defer></script>
+    <script src="js/auth.js?v=2.20" defer></script>
+    <script src="js/ui.js?v=2.20" defer></script>
+    <script src="js/drag-scroll.js?v=2.20" defer></script>
+    <script src="js/charts.js?v=2.20" defer></script>
+    <script src="js/godisnji-plan.js?v=2.20" defer></script>
+    <script src="js/karta-odjela.js?v=2.20" defer></script>
+    <script src="js/mapa-radnika.js?v=2.20" defer></script>
+    <script src="js/notifications.js?v=2.20" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.20" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.20" defer></script>
+    <script src="js/profili.js?v=2.20" defer></script>
     <script>
     // Dispozicije: periferni modul, učitava se tek na klik (ne usporava tab)
     window.otvoriDispozicije = function (force) {
@@ -87,7 +87,7 @@
         document.head.appendChild(s);
     };
     </script>
-    <script src="js/poslovodja-ui.js?v=2.19" defer></script>
+    <script src="js/poslovodja-ui.js?v=2.20" defer></script>
 
     <style>
         @media print {
@@ -2516,6 +2516,61 @@
         </div>
 
         <!-- POSLOVODJA IZVJEŠTAJ PO ODJELIMA (samo svoja radilišta) -->
+        <!-- POSLOVOĐA: MJESEČNI IZVJEŠTAJ PO PRIMAČU / OTPREMAČU -->
+        <div id="poslovodja-mjesecni-content" class="container hidden">
+            <div class="page-header">
+                <div class="page-header-left">
+                    <h1>📆 Mjesečni izvještaj po primaču / otpremaču</h1>
+                    <p>Sortimenti po radnicima za vaša radilišta, za odabrani mjesec</p>
+                </div>
+            </div>
+            <div class="posl-rad"><span class="posl-rad-l">📍 Vaša radilišta</span><span id="poslovodja-radilista-list-mj" class="posl-rad-v"></span></div>
+            <div class="submenu">
+                <button class="submenu-tab active" data-sub="primaci" onclick="poslMjesecniSubtab('primaci')">🪓 Sortimentni po primaču</button>
+                <button class="submenu-tab" data-sub="otpremaci" onclick="poslMjesecniSubtab('otpremaci')">🚛 Sortimentni po otpremaču</button>
+            </div>
+            <div id="posl-mj-primaci-view" class="submenu-content">
+                <div class="enterprise-card">
+                    <div class="enterprise-card-header">
+                        <div>
+                            <h2>🏷️ Sortimenti po primačima</h2>
+                            <span class="card-subtitle">Za svako vaše radilište, za odabrani mjesec</span>
+                        </div>
+                    </div>
+                    <div class="enterprise-card-body">
+                        <div class="ot-toolbar">
+                            <label for="posl-mj-primaci-month">Mjesec</label>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="poslMjesecniStep('primaci', -1)" aria-label="Prethodni mjesec">◀</button>
+                            <select id="posl-mj-primaci-month" class="month-select" onchange="POSL_MJ.primaci.load(this.value)"><option value="0">Januar</option><option value="1">Februar</option><option value="2">Mart</option><option value="3">April</option><option value="4">Maj</option><option value="5">Juni</option><option value="6">Juli</option><option value="7">August</option><option value="8">Septembar</option><option value="9">Oktobar</option><option value="10">Novembar</option><option value="11">Decembar</option></select>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="poslMjesecniStep('primaci', 1)" aria-label="Sljedeći mjesec">▶</button>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="poslMjesecniStep('primaci', 0)">Tekući mjesec</button>
+                        </div>
+                        <div id="posl-mj-primaci-container"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="posl-mj-otpremaci-view" class="submenu-content hidden">
+                <div class="enterprise-card">
+                    <div class="enterprise-card-header">
+                        <div>
+                            <h2>🏷️ Sortimenti po otpremačima</h2>
+                            <span class="card-subtitle">Za svako vaše radilište, za odabrani mjesec</span>
+                        </div>
+                    </div>
+                    <div class="enterprise-card-body">
+                        <div class="ot-toolbar">
+                            <label for="posl-mj-otpremaci-month">Mjesec</label>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="poslMjesecniStep('otpremaci', -1)" aria-label="Prethodni mjesec">◀</button>
+                            <select id="posl-mj-otpremaci-month" class="month-select" onchange="POSL_MJ.otpremaci.load(this.value)"><option value="0">Januar</option><option value="1">Februar</option><option value="2">Mart</option><option value="3">April</option><option value="4">Maj</option><option value="5">Juni</option><option value="6">Juli</option><option value="7">August</option><option value="8">Septembar</option><option value="9">Oktobar</option><option value="10">Novembar</option><option value="11">Decembar</option></select>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="poslMjesecniStep('otpremaci', 1)" aria-label="Sljedeći mjesec">▶</button>
+                            <button type="button" class="izv-btn izv-btn-ghost" onclick="poslMjesecniStep('otpremaci', 0)">Tekući mjesec</button>
+                        </div>
+                        <div id="posl-mj-otpremaci-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div id="poslovodja-izvjestaj-odjeli-content" class="container hidden">
             <div class="page-header">
                 <div class="page-header-left">
