@@ -4875,3 +4875,40 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
 @media (max-width:560px){.disp-secs{grid-template-columns:1fr}}
 .disp-secs .disp-barcell{min-width:90px}
 .disp-th{cursor:pointer;user-select:none}.disp-th:hover{background:#1e40af!important}.disp-th.on{text-decoration:underline}
+
+/* ===== Poslovođa → Mjesečni izvještaj (responsive) ===== */
+.pm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.pm-kpi{background:#f8fafc;border:1px solid #e5e7eb;border-left:4px solid #94a3b8;border-radius:12px;padding:9px 12px;min-width:0}
+.pm-kpi.main{border-left-color:#1e3a8a}.pm-kpi.c{border-left-color:#15803d}.pm-kpi.l{border-left-color:#b45309}
+.pm-kpi-l{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.pm-kpi-v{font-size:clamp(15px,2.2vw,21px);font-weight:800;font-variant-numeric:tabular-nums;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-kpi-s{font-size:11px;color:#6b7280}
+.pm-rad{border:1px solid #e5e7eb;border-radius:12px;margin-bottom:12px;background:#fff;overflow:hidden}
+.pm-rad>summary{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f1f5f9;cursor:pointer;list-style:none;flex-wrap:wrap}
+.pm-rad>summary::-webkit-details-marker{display:none}
+.pm-rad[open]>summary .sz-arrow{transform:rotate(90deg)}
+.pm-rad-n{font-weight:800;font-size:15px}.pm-rad-s{flex:1;color:#6b7280;font-size:12px;min-width:80px}
+.pm-rad>summary b{font-variant-numeric:tabular-nums;font-size:16px}
+.pm-split{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#e5e7eb}
+.pm-split i{display:block;height:100%}.pm-split i.c{background:#16a34a}.pm-split i.l{background:#d97706}
+.pm-split-s{width:90px}
+.pm-body{padding:8px 10px 12px}
+.pm-wrap{width:100%;overflow:hidden}
+.pm-table{width:100%;table-layout:auto;font-size:14px}
+.pm-table th,.pm-table td{padding:5px 6px;white-space:nowrap}
+.pm-table th.ot-first,.pm-table td.ot-first{white-space:normal;min-width:90px}
+.pm-cards{display:none}
+.pm-wk{border:1px solid #e5e7eb;border-radius:10px;padding:9px 11px;margin-bottom:8px;background:#fff}
+.pm-wk-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.pm-wk-n{font-weight:700}.pm-wk .pm-split{margin-bottom:7px}
+.pm-chips{display:flex;flex-wrap:wrap;gap:5px}
+.pm-chip{font-size:11px;border-radius:99px;padding:2px 9px;border:1px solid}
+.pm-chip.c{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.pm-chip.l{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.pm-none{font-size:11px;color:#9ca3af}
+@media (max-width:900px){.pm-wrap{display:none}.pm-cards{display:block}.pm-split-s{width:60px}}
+#poslovodja-mjesecni-content .submenu{display:flex;gap:6px;overflow-x:auto}
+#poslovodja-mjesecni-content .pm-table th,#poslovodja-mjesecni-content .pm-table td,#poslovodja-mjesecni-content .pm-table .sum-row td{font-size:inherit!important;letter-spacing:0}
+#poslovodja-mjesecni-content .pm-table th{padding:6px 5px}
+#poslovodja-mjesecni-content .pm-table th,#poslovodja-mjesecni-content .pm-table td{padding:.4em .45em}
+#poslovodja-mjesecni-content .pm-table thead th.num{white-space:normal;line-height:1.1;vertical-align:bottom;word-break:normal;min-width:0}
+#poslovodja-mjesecni-content .pm-table td.num{font-family:inherit;font-variant-numeric:tabular-nums}
