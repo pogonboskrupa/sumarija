@@ -100,33 +100,178 @@
     return arr;
   }
 
+  const GRP = { C: ['tc', 'rud', 'cd', 'cc'], L: ['tl', 'fl', 'oc', 'od'] };
+  const SORTS = { kol: 'Količina', star: 'Starost dispozicije', naziv: 'Naziv' };
+  const DEF = { group: 'kupac', fil: 'sve', sort: 'kol', dir: 'desc', all: false, q: '' };
+
+  const loadState = () => { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('disp_state') || '{}'), { q: '' }); } catch (_) { return Object.assign({}, DEF); } };
+  const saveState = st => { try { localStorage.setItem('disp_state', JSON.stringify(st)); } catch (_) {} };
+
+  const fieldsOf = fil => (fil === 'sve' ? FIELDS : GRP[fil] || [fil]);
+  const dmy = d => (d ? String(d).slice(0, 10).split('-').reverse().join('.') : '—');
+  const ageDays = d => (d ? Math.floor((Date.now() - new Date(d + 'T00:00:00').getTime()) / 864e5) : null);
+  const ageChip = d => {
+    const a = ageDays(d);
+    if (a === null || isNaN(a)) return '<span class="disp-age">—</span>';
+    const cls = a > 90 ? 'old' : a > 30 ? 'mid' : 'new';
+    const txt = a >= 60 ? Math.round(a / 30) + ' mj.' : a + ' d';
+    return `<span class="disp-age ${cls}" title="${dmy(d)}">${txt}</span>`;
+  };
   const cell = v => `<td class="num ${v < -EPS ? 'disp-neg' : Math.abs(v) < EPS ? 'zero' : ''}">${fmt(v)}</td>`;
 
-  function render(box, data) {
-    const rows = buildBalances(data.disp, data.otp);
-    const showAll = box.querySelector('#disp-all') && box.querySelector('#disp-all').checked;
-    const list = rows.filter(k => showAll || FIELDS.some(f => Math.abs(k.bal[f]) > EPS));
-    const tot = {};
-    FIELDS.forEach(f => { tot[f] = list.reduce((s, k) => s + k.bal[f], 0); });
-    const when = new Date(data.ts).toLocaleString('bs-BA', { dateStyle: 'short', timeStyle: 'short' });
-    const head = `<tr><th class="ot-first">Kupac</th>${FIELDS.map(f => `<th class="num">${LABELS[f]}</th>`).join('')}<th class="num ot-total">Ukupno (m³)</th></tr>`;
-    const body = list.map((k, i) => `
+  // Najstarija dispozicija s preostalom količinom u zadanim sortimentima (inače najstarija uopće)
+  function oldestActive(items, fs) {
+    const act = items.filter(it => fs.some(f => it.bal[f] > EPS));
+    const src = act.length ? act : items;
+    return src.reduce((m, it) => (it.datum && (!m || it.datum < m) ? it.datum : m), null);
+  }
+
+  function cmp(st, a, b) {
+    const dir = st.dir === 'asc' ? 1 : -1;
+    if (st.sort === 'naziv') return dir * a.name.localeCompare(b.name, 'bs');
+    if (st.sort === 'star') {
+      // "desc" = najstarije prvo; kupci bez datuma uvijek na kraju
+      if (!a.oldest && !b.oldest) return 0;
+      if (!a.oldest) return 1;
+      if (!b.oldest) return -1;
+      return -dir * a.oldest.localeCompare(b.oldest);
+    }
+    return dir * (a.val - b.val);
+  }
+
+  function rowsFor(st, rows, fs) {
+    const out = rows.map(k => {
+      const val = fs.reduce((s, f) => s + k.bal[f], 0);
+      const orig = fs.reduce((s, f) => s + k.orig[f], 0);
+      return { k, name: k.kupac, val, orig, oldest: oldestActive(k.items, fs) };
+    }).filter(r => (st.all ? r.orig !== 0 || Math.abs(r.val) > EPS : fs.some(f => Math.abs(r.k.bal[f]) > EPS)));
+    const q = st.q.trim().toLowerCase();
+    return out.filter(r => !q || r.name.toLowerCase().includes(q)).sort((a, b) => cmp(st, a, b));
+  }
+
+  function renderKpi(rows, fs) {
+    const sum = fl => rows.reduce((s, k) => s + fl.reduce((t, f) => t + k.bal[f], 0), 0);
+    const aktivni = rows.filter(k => fs.some(f => k.bal[f] > EPS)).length;
+    let minus = 0, minusN = 0;
+    rows.forEach(k => fs.forEach(f => { if (k.bal[f] < -EPS) { minus += k.bal[f]; minusN++; } }));
+    const t = (lbl, val, cls, sub) => `<div class="disp-kpi ${cls || ''}"><div class="disp-kpi-l">${lbl}</div><div class="disp-kpi-v">${val}</div>${sub ? `<div class="disp-kpi-s">${sub}</div>` : ''}</div>`;
+    return t('Preostalo (m³)', fmt(sum(fs)), 'main') + t('Četinari', fmt(sum(GRP.C)), 'c') + t('Lišćari', fmt(sum(GRP.L)), 'l') +
+      t('Kupaca s dispozicijom', aktivni, '', 'sa preostalom količinom') +
+      t('Prekoračeno', minusN ? fmt(minus) : '0', minusN ? 'bad' : '', minusN ? `${minusN} stavki u minusu` : 'nema minusa');
+  }
+
+  function renderTools(st) {
+    const chip = (v, lbl) => `<button type="button" class="disp-chip ${st.fil === v ? 'on' : ''}" data-fil="${v}">${lbl}</button>`;
+    return `<div class="disp-tools">
+      <div class="disp-seg" role="group" aria-label="Grupisanje">
+        <button type="button" class="${st.group === 'kupac' ? 'on' : ''}" data-group="kupac">👥 Po kupcima</button>
+        <button type="button" class="${st.group === 'sortiment' ? 'on' : ''}" data-group="sortiment">🪵 Po sortimentima</button>
+      </div>
+      <div class="disp-chips" role="group" aria-label="Sortimenti">
+        ${chip('sve', 'Svi')}${chip('C', 'Četinari')}${chip('L', 'Lišćari')}
+        <span class="disp-sep"></span>${FIELDS.map(f => chip(f, LABELS[f])).join('')}
+      </div>
+      <div class="disp-sortbar">
+        <label>Redoslijed <select id="disp-sort">${Object.keys(SORTS).map(k => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${SORTS[k]}</option>`).join('')}</select></label>
+        <button type="button" class="kt-btn" id="disp-dir" title="Uzlazno / silazno">${st.dir === 'asc' ? '▲ Uzlazno' : '▼ Silazno'}</button>
+        <input type="search" id="disp-q" class="disp-q" placeholder="🔍 Kupac..." value="${esc(st.q)}">
+        <label class="disp-chk"><input type="checkbox" id="disp-all" ${st.all ? 'checked' : ''}> i bez preostalog</label>
+      </div></div>`;
+  }
+
+  function detailItems(k, fs, onlyField) {
+    const its = k.items.filter(it => fs.some(f => it.orig[f] !== 0 || Math.abs(it.bal[f]) > EPS));
+    return its;
+  }
+
+  function renderByKupac(st, list, fs) {
+    const head = `<tr><th class="ot-first">Kupac</th><th>Najstarija</th>${fs.map(f => `<th class="num">${LABELS[f]}</th>`).join('')}<th class="num ot-total">Ukupno (m³)</th></tr>`;
+    const body = list.map((r, i) => `
       <tr class="disp-row" data-i="${i}" tabindex="0">
-        <td class="ot-first"><span class="disp-arr">▸</span> ${esc(k.kupac)} <span class="disp-n">${k.items.length}</span></td>
-        ${FIELDS.map(f => cell(k.bal[f])).join('')}
-        <td class="num ot-total ${k.total < -EPS ? 'disp-neg' : ''}">${fmt(k.total)}</td>
-      </tr>
-      <tr class="disp-det hidden" data-for="${i}"><td colspan="${FIELDS.length + 2}">
-        <table class="disp-sub"><thead><tr><th>Dispozicija</th><th>Datum</th><th>Ugovor</th>${FIELDS.map(f => `<th class="num">${LABELS[f]}</th>`).join('')}</tr></thead><tbody>
-        ${k.items.map(it => `<tr><td>${esc(it.broj || '')}</td><td>${esc(it.datum || '')}</td><td>${esc(it.ugovor || '')}</td>${FIELDS.map(f => it.orig[f] > 0 || Math.abs(it.bal[f]) > EPS
-          ? `<td class="num ${it.bal[f] < -EPS ? 'disp-neg' : ''}" title="uplaćeno ${it.orig[f].toFixed(2)}">${fmt(it.bal[f])}<small> / ${it.orig[f].toFixed(2)}</small></td>` : '<td class="num zero">-</td>').join('')}</tr>`).join('')}
-        </tbody></table></td></tr>`).join('');
-    const sum = `<tr class="sum-row"><td class="ot-first">UKUPNO PREOSTALO</td>${FIELDS.map(f => cell(tot[f])).join('')}<td class="num ot-total">${fmt(FIELDS.reduce((s, f) => s + tot[f], 0))}</td></tr>`;
-    box.querySelector('#disp-out').innerHTML = list.length
-      ? `<div class="ot-scroll"><table class="ot-table disp-table"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${sum}</tfoot></table></div>`
-      : '<div class="ot-empty">Nema dispozicija sa preostalom količinom.</div>';
+        <td class="ot-first"><span class="disp-arr">▸</span> ${esc(r.name)} <span class="disp-n">${r.k.items.length}</span></td>
+        <td>${ageChip(r.oldest)}</td>
+        ${fs.map(f => cell(r.k.bal[f])).join('')}
+        <td class="num ot-total ${r.val < -EPS ? 'disp-neg' : ''}">${fmt(r.val)}</td></tr>
+      <tr class="disp-det hidden" data-for="${i}"><td colspan="${fs.length + 3}">${subTable(detailItems(r.k, fs), fs)}</td></tr>`).join('');
+    const tot = fs.map(f => list.reduce((s, r) => s + r.k.bal[f], 0));
+    const sum = `<tr class="sum-row"><td class="ot-first" colspan="2">UKUPNO PREOSTALO</td>${tot.map(cell).join('')}<td class="num ot-total">${fmt(tot.reduce((a, b) => a + b, 0))}</td></tr>`;
+    return `<div class="ot-scroll"><table class="ot-table disp-table"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${sum}</tfoot></table></div>`;
+  }
+
+  function subTable(items, fs) {
+    items = items.slice().sort((a, b) => String(a.datum || '').localeCompare(String(b.datum || '')));
+    return `<table class="disp-sub"><thead><tr><th>Dispozicija</th><th>Datum</th><th>Starost</th><th>Ugovor</th>${fs.map(f => `<th class="num">${LABELS[f]}</th>`).join('')}</tr></thead><tbody>
+      ${items.map(it => `<tr><td>${esc(it.broj || '')}</td><td>${dmy(it.datum)}</td><td>${ageChip(it.datum)}</td><td>${esc(it.ugovor || '')}</td>${fs.map(f => it.orig[f] !== 0 || Math.abs(it.bal[f]) > EPS
+        ? `<td class="num ${it.bal[f] < -EPS ? 'disp-neg' : ''}" title="uplaćeno ${it.orig[f].toFixed(2)}">${fmt(it.bal[f])}<small> / ${it.orig[f].toFixed(2)}</small></td>` : '<td class="num zero">-</td>').join('')}</tr>`).join('')}
+      </tbody></table>`;
+  }
+
+  function renderBySortiment(st, rows, fs) {
+    return '<div class="disp-secs">' + fs.map(f => {
+      const list = rowsFor(st, rows, [f]);
+      const tot = list.reduce((s, r) => s + r.val, 0);
+      const cls = GRP.C.includes(f) ? 'c' : 'l';
+      const max = Math.max(...list.map(r => Math.abs(r.val)), 1);
+      const body = list.map((r, i) => `
+        <tr class="disp-row" data-g="${f}" data-i="${i}" tabindex="0">
+          <td class="ot-first"><span class="disp-arr">▸</span> ${esc(r.name)}</td>
+          <td>${ageChip(r.oldest)}</td>
+          <td class="num zero">${r.orig.toFixed(2)}</td>
+          <td class="num disp-barcell ${r.val < -EPS ? 'disp-neg' : ''}"><span class="disp-bar-fill ${r.val < -EPS ? 'neg' : cls}" style="width:${Math.round(Math.abs(r.val) / max * 100)}%"></span><b>${fmt(r.val)}</b></td></tr>
+        <tr class="disp-det hidden" data-for="${f}-${i}"><td colspan="4">${subTable(detailItems(r.k, [f]), [f])}</td></tr>`).join('');
+      return `<section class="disp-sec ${cls}"><div class="disp-sec-h"><span class="disp-sec-t">${LABELS[f]}</span><span class="disp-sec-n">${list.length} kupaca</span><span class="disp-sec-v ${tot < -EPS ? 'disp-neg' : ''}">${fmt(tot)} m³</span></div>
+        ${list.length ? `<div class="ot-scroll"><table class="ot-table disp-table"><thead><tr><th class="ot-first">Kupac</th><th>Najstarija</th><th class="num">Uplaćeno</th><th class="num">Preostalo (m³)</th></tr></thead><tbody>${body}</tbody></table></div>` : '<div class="ot-empty">Nema kupaca s ovim sortimentom.</div>'}</section>`;
+    }).join('') + '</div>';
+  }
+
+  function render(box, data) {
+    const st = box._st || (box._st = loadState());
+    const rows = buildBalances(data.disp, data.otp);
+    const fs = fieldsOf(st.fil);
+    box._rows = rows; box._data = data;
+    box.querySelector('#disp-kpi').innerHTML = renderKpi(rows, fs);
+    box.querySelector('#disp-toolbox').innerHTML = renderTools(st);
+    paint(box);
+    const when = new Date(data.ts).toLocaleString('bs-BA', { dateStyle: 'short', timeStyle: 'short' });
     box.querySelector('#disp-meta').textContent = `Stanje na ${when}${data.stale ? ' (keš — nema veze)' : ''} · minus = prekoračena dispozicija`;
-    box._lastData = data;
+  }
+
+  function paint(box) {
+    const st = box._st, fs = fieldsOf(st.fil), rows = box._rows;
+    const out = box.querySelector('#disp-out');
+    if (st.group === 'sortiment') out.innerHTML = renderBySortiment(st, rows, fs);
+    else {
+      const list = rowsFor(st, rows, fs);
+      out.innerHTML = list.length ? renderByKupac(st, list, fs) : '<div class="ot-empty">Nema dispozicija sa preostalom količinom.</div>';
+      out._list = list;
+    }
+    box.querySelector('#disp-kpi').innerHTML = renderKpi(rows, fs);
+  }
+
+  function bind(box) {
+    if (box._bound) return;
+    box._bound = true;
+    const upd = (rerenderTools) => { saveState(box._st); if (rerenderTools) box.querySelector('#disp-toolbox').innerHTML = renderTools(box._st); paint(box); };
+    box.addEventListener('click', e => {
+      const t = e.target;
+      const g = t.closest('[data-group]'); if (g) { box._st.group = g.dataset.group; return upd(true); }
+      const c = t.closest('[data-fil]'); if (c) { box._st.fil = c.dataset.fil; return upd(true); }
+      if (t.closest('#disp-dir')) { box._st.dir = box._st.dir === 'asc' ? 'desc' : 'asc'; return upd(true); }
+      const tr = t.closest('.disp-row');
+      if (tr) {
+        const key = tr.dataset.g ? `${tr.dataset.g}-${tr.dataset.i}` : tr.dataset.i;
+        const det = box.querySelector(`.disp-det[data-for="${key}"]`);
+        if (!det) return;
+        const open = det.classList.toggle('hidden') === false;
+        tr.querySelector('.disp-arr').textContent = open ? '▾' : '▸';
+      }
+    });
+    box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('disp-row')) e.target.click(); });
+    box.addEventListener('change', e => {
+      if (e.target.id === 'disp-sort') { box._st.sort = e.target.value; upd(false); }
+      if (e.target.id === 'disp-all') { box._st.all = e.target.checked; upd(false); }
+    });
+    box.addEventListener('input', e => { if (e.target.id === 'disp-q') { box._st.q = e.target.value; paint(box); } });
   }
 
   window.dispozicijeInit = async function (force) {
@@ -137,20 +282,8 @@
     try {
       const data = await loadData(!!force);
       render(box, data);
+      bind(box);
       try { localStorage.setItem('disp_open', '1'); } catch (_) {}
-      if (!box._bound) {
-        box._bound = true;
-        const toggle = e => {
-          const tr = e.target.closest('.disp-row');
-          if (!tr) return;
-          const det = box.querySelector(`.disp-det[data-for="${tr.dataset.i}"]`);
-          const open = det.classList.toggle('hidden') === false;
-          tr.querySelector('.disp-arr').textContent = open ? '▾' : '▸';
-        };
-        box.addEventListener('click', toggle);
-        box.addEventListener('keydown', e => { if (e.key === 'Enter') toggle(e); });
-        box.querySelector('#disp-all').addEventListener('change', () => box._lastData && render(box, box._lastData));
-      }
     } catch (e) {
       console.warn('[Dispozicije]', e);
       out.innerHTML = `<div class="ot-empty err">Dispozicije trenutno nisu dostupne (${esc(e.message)}). Ostatak aplikacije radi normalno.</div>`;

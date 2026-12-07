@@ -860,3 +860,37 @@
         }
 
 
+
+// ---- Prikaz po kupcima: tabela stane na ekran bez vertikalnog skrola ----
+// Gustoća redova (font + padding) se računa iz broja redova i visine ekrana;
+// ispod minimuma (11px font) preostali višak se ipak skrola.
+(function () {
+    function fitTable(t) {
+        if (!t || !t.offsetParent) return;
+        if (t.closest('.disp-sec') ) return; // sekcije po sortimentu: više tabela, ne uklapaju se zajedno
+        const rows = Array.from(t.rows).filter(r => r.offsetParent !== null && !r.classList.contains('disp-det')).length;
+        if (!rows) return;
+        t.style.removeProperty('--kf'); t.style.removeProperty('--kp');
+        const top = t.getBoundingClientRect().top + window.scrollY;
+        const avail = window.innerHeight - Math.min(top, window.innerHeight * 0.45) - 16;
+        const rowH = avail / (rows + 0.5);
+        const font = Math.max(10, Math.min(15, Math.round(rowH * 0.46)));
+        const pad = Math.max(1, Math.min(12, Math.round((rowH - font * 1.3) / 2)));
+        t.style.setProperty('--kf', font + 'px');
+        t.style.setProperty('--kp', pad + 'px');
+    }
+    let tmr = null;
+    function fitAll() {
+        clearTimeout(tmr);
+        tmr = setTimeout(() => {
+            document.querySelectorAll('#kupci-content .kupci-table, #kupci-content .disp-table').forEach(fitTable);
+        }, 60);
+    }
+    window.fitKupciTables = fitAll;
+    window.addEventListener('resize', fitAll);
+    document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#kupci-content')) fitAll(); });
+    document.addEventListener('DOMContentLoaded', () => {
+        const c = document.getElementById('kupci-content');
+        if (c) new MutationObserver(fitAll).observe(c, { childList: true, subtree: true });
+    });
+})();
