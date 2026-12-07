@@ -4831,3 +4831,46 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
 .disp-sub .num{text-align:right}.disp-sub small{color:#9ca3af}
 .disp-det.hidden{display:none}
 .disp-on #disp-open-btn{display:none}
+
+/* ===== Dispozicije — redizajn ===== */
+.disp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.disp-kpi{background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:10px 14px;border-left:4px solid #94a3b8}
+.disp-kpi.main{border-left-color:#1e3a8a}.disp-kpi.c{border-left-color:#15803d}.disp-kpi.l{border-left-color:#b45309}.disp-kpi.bad{border-left-color:#dc2626;background:#fef2f2}
+.disp-kpi-l{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.disp-kpi-v{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:#111827}
+.disp-kpi.bad .disp-kpi-v{color:#dc2626}.disp-kpi-s{font-size:11px;color:#6b7280}
+.disp-tools{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:10px;background:#fff;border:1px solid #e5e7eb;border-radius:12px}
+.disp-seg{display:inline-flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;align-self:flex-start}
+.disp-seg button{border:0;background:#fff;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:#475569}
+.disp-seg button.on{background:#1e3a8a;color:#fff}
+.disp-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.disp-chip{border:1px solid #cbd5e1;background:#f8fafc;border-radius:99px;padding:4px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:#475569}
+.disp-chip.on{background:#0f766e;border-color:#0f766e;color:#fff}
+.disp-sep{width:1px;height:18px;background:#cbd5e1;margin:0 4px}
+.disp-sortbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;color:#4b5563}
+.disp-sortbar select,.disp-q{padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:13px}
+.disp-age{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:700;background:#f1f5f9;color:#64748b}
+.disp-age.new{background:#dcfce7;color:#166534}.disp-age.mid{background:#fef3c7;color:#92400e}.disp-age.old{background:#fee2e2;color:#991b1b}
+.disp-sec{margin-bottom:16px;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff}
+.disp-sec-h{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#f1f5f9;border-left:5px solid #15803d}
+.disp-sec.l .disp-sec-h{border-left-color:#b45309}
+.disp-sec-t{font-weight:800;font-size:15px}.disp-sec-n{color:#6b7280;font-size:12px;flex:1}.disp-sec-v{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.disp-barcell{position:relative;min-width:120px}
+.disp-barcell b{position:relative}
+.disp-bar-fill{position:absolute;left:0;top:20%;bottom:20%;border-radius:4px;opacity:.18}
+.disp-bar-fill.c{background:#15803d}.disp-bar-fill.l{background:#b45309}.disp-bar-fill.neg{background:#dc2626;opacity:.25}
+@media (max-width:640px){.disp-kpi-v{font-size:18px}.disp-seg button{padding:6px 10px}}
+
+/* ===== Prikaz po kupcima: cijela tabela odjednom (gustoća računa js/ui.js fitKupciTables) ===== */
+#kupci-content .kupci-table th, #kupci-content .kupci-table td,
+#kupci-content .disp-table th, #kupci-content .disp-table td { padding: var(--kp, 8px) 8px; font-size: var(--kf, 13px); line-height: 1.25; }
+#kupci-content .kupci-table .totals-row td { padding: var(--kp, 8px) 6px; }
+#kupci-content .dash-scroll { max-height: none; overflow-y: visible; }
+#kupci-content .ot-scroll { max-height: none; overflow-y: visible; }
+#kupci-content .disp-age { padding: 0 7px; }
+
+/* Po sortimentima: sekcije jedna uz drugu, zbijeni redovi — da se vidi što više odjednom */
+.disp-secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:12px;align-items:start}
+.disp-secs .disp-sec{margin-bottom:0;--kf:11px;--kp:2px}
+@media (max-width:560px){.disp-secs{grid-template-columns:1fr}}
+.disp-secs .disp-barcell{min-width:90px}

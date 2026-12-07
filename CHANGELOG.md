@@ -3,6 +3,10 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.18
+- Stanje dispozicija redizajn: KPI kartice (preostalo, četinari, lišćari, kupci, prekoračeno), prikaz Po kupcima / Po sortimentima (sekcije jedna uz drugu), filter Četinari/Lišćari/pojedinačni sortiment, redoslijed po količini, starosti dispozicije ili nazivu (uzlazno/silazno), pretraga, oznaka starosti (zeleno/žuto/crveno), razrada po dispozicijama.
+- Prikaz po kupcima: tabele se automatski zbijaju (font/razmak redova) da stanu na ekran bez vertikalnog skrolanja.
+
 ## 2.17
 - Stanje dispozicija premješteno iz Otpreme u admin tab Prikaz po kupcima kao poseban podtab "📦 Stanje dispozicija" (vidi ga samo admin; podaci se učitavaju tek pri prvom otvaranju).
 
