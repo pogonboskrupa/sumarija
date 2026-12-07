@@ -16,8 +16,8 @@
     <link rel="manifest" href="manifest.webmanifest">
 
     <!-- Preload -->
-    <link rel="preload" href="css/main.css?v=2.21" as="style">
-    <link rel="preload" href="css/login-optimized.css?v=2.21" as="style">
+    <link rel="preload" href="css/main.css?v=2.22" as="style">
+    <link rel="preload" href="css/login-optimized.css?v=2.22" as="style">
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -26,9 +26,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 
     <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css?v=2.21">
-    <link rel="stylesheet" href="css/login-optimized.css?v=2.21">
-    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.21">
+    <link rel="stylesheet" href="css/main.css?v=2.22">
+    <link rel="stylesheet" href="css/login-optimized.css?v=2.22">
+    <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.22">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,31 +49,32 @@
     <!-- Konfiguracija šumarije — MORA biti prvi js/ skript (ostali čitaju
          window.SUMARIJA_CONFIG iz njega). Za drugu šumariju mijenja se
          samo taj fajl — vidi docs/TEMPLATE-ZA-DRUGE-SUMARIJE.md -->
-    <script src="js/config-sumarija.js?v=2.21" defer></script>
-    <script src="js/izvjestaji-new.js?v=2.21" defer></script>
-    <script src="js/print-utils.js?v=2.21" defer></script>
-    <script src="js/kubikator.js?v=2.21" defer></script>
-    <script src="js/sihtarica.js?v=2.21" defer></script>
+    <script src="js/config-sumarija.js?v=2.22" defer></script>
+    <script src="js/izvjestaji-new.js?v=2.22" defer></script>
+    <script src="js/print-utils.js?v=2.22" defer></script>
+    <script src="js/kubikator.js?v=2.22" defer></script>
+    <script src="js/sihtarica.js?v=2.22" defer></script>
 
     <!-- Offline-First -->
-    <script src="idb-helper.js?v=2.21" defer></script>
-    <script src="data-sync.js?v=2.21" defer></script>
+    <script src="idb-helper.js?v=2.22" defer></script>
+    <script src="data-sync.js?v=2.22" defer></script>
 
     <!-- App Modules -->
-    <script src="js/utils.js?v=2.21" defer></script>
-    <script src="js/app.js?v=2.21" defer></script>
-    <script src="js/auth.js?v=2.21" defer></script>
-    <script src="js/ui.js?v=2.21" defer></script>
-    <script src="js/drag-scroll.js?v=2.21" defer></script>
-    <script src="js/charts.js?v=2.21" defer></script>
-    <script src="js/godisnji-plan.js?v=2.21" defer></script>
-    <script src="js/karta-odjela.js?v=2.21" defer></script>
-    <script src="js/mapa-radnika.js?v=2.21" defer></script>
-    <script src="js/notifications.js?v=2.21" defer></script>
-    <script src="js/odjel-aktivnost.js?v=2.21" defer></script>
-    <script src="js/odjeli-kartice.js?v=2.21" defer></script>
-    <script src="js/poslovodja-mjesecni.js?v=2.21" defer></script>
-    <script src="js/profili.js?v=2.21" defer></script>
+    <script src="js/utils.js?v=2.22" defer></script>
+    <script src="js/app.js?v=2.22" defer></script>
+    <script src="js/auth.js?v=2.22" defer></script>
+    <script src="js/ui.js?v=2.22" defer></script>
+    <script src="js/drag-scroll.js?v=2.22" defer></script>
+    <script src="js/charts.js?v=2.22" defer></script>
+    <script src="js/godisnji-plan.js?v=2.22" defer></script>
+    <script src="js/karta-odjela.js?v=2.22" defer></script>
+    <script src="js/mapa-radnika.js?v=2.22" defer></script>
+    <script src="js/notifications.js?v=2.22" defer></script>
+    <script src="js/odjel-aktivnost.js?v=2.22" defer></script>
+    <script src="js/odjeli-kartice.js?v=2.22" defer></script>
+    <script src="js/poslovodja-mjesecni.js?v=2.22" defer></script>
+    <script src="js/zaglavlje.js?v=2.22" defer></script>
+    <script src="js/profili.js?v=2.22" defer></script>
     <script>
     // Dispozicije: periferni modul, učitava se tek na klik (ne usporava tab)
     window.otvoriDispozicije = function (force) {
@@ -88,7 +89,7 @@
         document.head.appendChild(s);
     };
     </script>
-    <script src="js/poslovodja-ui.js?v=2.21" defer></script>
+    <script src="js/poslovodja-ui.js?v=2.22" defer></script>
 
     <style>
         @media print {
@@ -214,14 +215,14 @@
                 </div>
                 <div class="header-right">
                     <button id="check-data-btn" class="cloud-sync-btn" onclick="checkForNewData(event)" title="Osvježi sve prikaze u pozadini (za offline pristup)">
-                        <span class="cloud-sync-label">Ažuriraj</span>
+                        <span class="cloud-sync-label" id="cloud-sync-label">Ažuriraj</span>
                         <span id="check-data-icon">☁️</span>
                         <span id="check-data-dot" style="display:none;position:absolute;top:2px;right:2px;width:10px;height:10px;background:#dc2626;border-radius:50%;border:2px solid white;"></span>
                     </button>
                     <!-- Ime i prezime radnika — zamjena za nekadašnja Desktop/Android
                          dugmad. Širina je tvrdo ograničena u CSS-u jer ime i uloga
                          dolaze kao slobodan tekst iz tabele korisnika. -->
-                    <div class="header-user">
+                    <div class="header-user" id="header-user-btn" role="button" tabindex="0" aria-haspopup="true" title="Meni" onclick="toggleUserMenu(event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleUserMenu(event);}">
                         <div class="header-user-avatar" id="user-avatar"></div>
                         <div class="header-user-text">
                             <div class="header-user-name" id="user-name"></div>
