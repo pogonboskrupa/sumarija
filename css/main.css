@@ -4912,3 +4912,72 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
 #poslovodja-mjesecni-content .pm-table th,#poslovodja-mjesecni-content .pm-table td{padding:.4em .45em}
 #poslovodja-mjesecni-content .pm-table thead th.num{white-space:normal;line-height:1.1;vertical-align:bottom;word-break:normal;min-width:0}
 #poslovodja-mjesecni-content .pm-table td.num{font-family:inherit;font-variant-numeric:tabular-nums}
+
+/* ==========================================================================
+   REDIZAJN ZAGLAVLJA I TABOVA (v2.22)
+   Tamnozeleno nisko zaglavlje, status osvježavanja umjesto velikog plavog
+   dugmeta, Meni iza imena korisnika, ravni tabovi (desktop) / pilule (telefon).
+   Namjerno na kraju fajla; ID selektori nadjačavaju starija pravila.
+   ========================================================================== */
+.header { background: linear-gradient(90deg, #0b3b2c, #14573f); color: #fff; padding: 8px 20px; border-bottom: 0; box-shadow: 0 2px 8px rgba(6,40,28,.35); }
+.header-content { max-width: none; gap: 14px; }
+.header-logo { height: 40px; background: #fff; border-radius: 8px; padding: 2px; }
+.header-title h1 { color: #fff; font-size: 17px; line-height: 1.2; margin: 0; }
+.header-title p { color: rgba(255,255,255,.72); font-size: 11px; margin: 0; }
+.header .company-name-header { background: none; -webkit-text-fill-color: #86efac; color: #86efac; font-size: 10.5px; margin: 0 0 1px; letter-spacing: .06em; font-weight: 700; }
+.header-title > p:last-child { display: none; }
+.header-right { gap: 10px; }
+
+/* Ažuriraj → mali status */
+.cloud-sync-btn { min-height: 40px; min-width: 0; padding: 4px 14px; gap: 8px; border-radius: 12px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); box-shadow: none; }
+.cloud-sync-btn:hover { background: rgba(255,255,255,.2); }
+.cloud-sync-btn .cloud-sync-label { font-size: 12.5px; font-weight: 600; color: #fff; }
+.cloud-sync-btn #check-data-icon { font-size: 19px; filter: none; }
+.cloud-sync-btn::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.28); flex-shrink: 0; }
+
+/* Korisnik = Meni */
+.header-user { cursor: pointer; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); padding: 3px 12px 3px 3px; transition: background .15s; }
+.header-user:hover, .header-user:focus-visible { background: rgba(255,255,255,.22); outline: none; }
+.header-user-avatar { width: 32px; height: 32px; background: #34d399; color: #064e3b; box-shadow: none; }
+.header-user-name { color: #fff; }
+.header-user-role { background: transparent; color: rgba(255,255,255,.8); padding: 0; letter-spacing: .06em; }
+.header-user-role::after { content: ' ▾'; }
+.user-menu-button { display: none; }
+.user-menu { position: static; }
+.header-right { position: relative; }
+.user-menu-dropdown { right: 0; top: calc(100% + 12px); border-radius: 14px; }
+
+/* Tabovi — traka */
+.tabs-container.mobile-only { background: #fff; border-bottom: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(15,23,42,.06); position: sticky; top: 0; z-index: 9990; }
+#tabs-menu-mobile { gap: 2px; padding: 0 12px; scrollbar-width: none; scroll-behavior: smooth; }
+#tabs-menu-mobile::-webkit-scrollbar { display: none; }
+#tabs-menu-mobile .tab { min-height: 48px; padding: 0 16px; font-size: 15px; font-weight: 700; color: #1e293b; background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0; display: inline-flex; align-items: center; gap: 6px; }
+#tabs-menu-mobile .tab:hover { background: #f1f5f9; }
+#tabs-menu-mobile .tab.active { color: #0f6b4c; border-bottom-color: #10b981; background: linear-gradient(#fff, #ecfdf5); box-shadow: none; }
+#tabs-menu-mobile .tab .badge-count { background: #ef4444; color: #fff; border-radius: 99px; font-size: 11px; padding: 1px 7px; }
+
+/* Bočni meni — ista zelena paleta */
+.sidebar { background: linear-gradient(180deg, #0f3d2e 0%, #0a2a20 100%); height: calc(100vh - 62px); height: calc(100dvh - 62px); }
+.sidebar-nav .tab { color: #a7c4b8; }
+.sidebar-nav .tab:hover { background: rgba(255,255,255,.07); color: #ecfdf5; border-left-color: #34d399; }
+.sidebar-nav .tab.active { background: rgba(52,211,153,.18); color: #6ee7b7; border-left-color: #34d399; }
+
+/* Telefon: zaglavlje u jednom redu, tabovi kao pilule */
+@media (max-width: 768px) {
+  .header { padding: 7px 10px; flex-direction: row; }
+  .header-content { flex-direction: row; gap: 8px; width: 100%; align-items: center; }
+  .header-left { width: auto; flex: 1; min-width: 0; gap: 8px; }
+  .header-right { width: auto; gap: 8px; justify-content: flex-end; }
+  .header-logo { height: 34px; }
+  .header .company-name-header, .header-title > p { display: none; }
+  .header-title h1 { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cloud-sync-label { display: none; }
+  .cloud-sync-btn { padding: 4px 10px; min-height: 38px; }
+  .header-user { padding: 3px; }
+  .header-user-text { display: none; }
+  .user-menu-dropdown { position: fixed; right: 8px; left: 8px; top: 56px; margin: 0; min-width: 0; max-height: calc(100dvh - 72px); overflow-y: auto; }
+  .tabs-container.mobile-only { padding: 0; }
+  #tabs-menu-mobile { gap: 6px; padding: 8px 10px; }
+  #tabs-menu-mobile .tab { min-height: 44px; padding: 0 16px; font-size: 14.5px; border: 1px solid #cbd5e1; border-radius: 999px; background: #f8fafc; color: #1e293b; }
+  #tabs-menu-mobile .tab.active { background: #10b981; border-color: #10b981; color: #fff; }
+}
