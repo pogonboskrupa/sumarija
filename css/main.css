@@ -4874,3 +4874,4 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
 .disp-secs .disp-sec{margin-bottom:0;--kf:11px;--kp:2px}
 @media (max-width:560px){.disp-secs{grid-template-columns:1fr}}
 .disp-secs .disp-barcell{min-width:90px}
+.disp-th{cursor:pointer;user-select:none}.disp-th:hover{background:#1e40af!important}.disp-th.on{text-decoration:underline}
