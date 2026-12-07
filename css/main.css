@@ -5000,10 +5000,13 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
 .pv2-chips{display:flex;gap:8px;flex-wrap:wrap}
 .pv2-chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #e2e8f0;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600;color:#334155}
 .pv2-chip.g{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
-.pv2-row1{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:stretch}
-.pv2-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.pv2-row1{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.pv2-row2{display:grid;grid-template-columns:1fr;gap:16px}
+.pv2-chart-slot{margin-bottom:22px}
+.pv2-chart-slot>.enterprise-card{margin-bottom:0}
 .pv2-row1>*,.pv2-row2>*{min-width:0}
-.pv2-chart-slot>.enterprise-card,.pv2-alerts,.pv2-row2>.enterprise-card{height:100%;margin-bottom:0}
+.pv2-row1>.enterprise-card{height:100%;margin-bottom:0}
+.pv2-row2>.enterprise-card{margin-bottom:0}
 .pv2-row1,.pv2-row2{margin-bottom:16px}
 .pv2 .dash-grid-2{grid-template-columns:1fr}
 .pv2-al{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:10px;font-size:13px;line-height:1.4;margin-bottom:8px}
@@ -5040,4 +5043,4 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
   .pv2-days{gap:5px}.pv2-day{padding:8px 2px}.pv2-day .x{font-size:16px}
   .pv2-od .mu{display:none}
 }
-.pv2-chart-slot .chart-container{height:300px}
+.pv2-chart-slot .chart-container{height:340px}
