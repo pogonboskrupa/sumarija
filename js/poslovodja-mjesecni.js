@@ -20,22 +20,26 @@
     };
   }
 
+  // Font tabele raste/opada s dostupnom širinom (17px → 12px). Ako ni pri 12px ne stane,
+  // cijeli prikaz prelazi u mrežu kartica po radniku (a ne smanjivanje tabele).
   function fitTables(root) {
+    root.classList.remove('pm-cards-mode');
+    let fail = false, measured = 0;
     root.querySelectorAll('.pm-table').forEach(t => {
       const wrap = t.parentElement;
       if (!wrap || !t.offsetParent) return;
-      let fs = 14;
-      t.style.zoom = '';
+      measured++;
+      let fs = 17;
       t.style.fontSize = fs + 'px';
-      while (t.scrollWidth > wrap.clientWidth + 1 && fs > 10) { fs -= 0.5; t.style.fontSize = fs + 'px'; }
-      t.style.zoom = '';
-      if (t.scrollWidth > wrap.clientWidth + 1) t.style.zoom = (wrap.clientWidth / t.scrollWidth).toFixed(3); // zadnja rezerva da nikad ne bude horizontalnog skrola
+      while (t.scrollWidth > wrap.clientWidth + 1 && fs > 12) { fs -= 0.5; t.style.fontSize = fs + 'px'; }
+      if (t.scrollWidth > wrap.clientWidth + 1) fail = true;
     });
+    if (fail && measured) root.classList.add('pm-cards-mode');
   }
   let _rt = null;
   window.addEventListener('resize', () => {
     clearTimeout(_rt);
-    _rt = setTimeout(() => { const c = document.getElementById('poslovodja-mjesecni-content'); if (c && !c.classList.contains('hidden')) fitTables(c); }, 120);
+    _rt = setTimeout(() => { const c = document.getElementById('poslovodja-mjesecni-content'); if (c && !c.classList.contains('hidden')) ['posl-mj-primaci-container', 'posl-mj-otpremaci-container'].forEach(id => { const b = document.getElementById(id); if (b && b.offsetParent) fitTables(b); }); }, 120);
   });
 
   function worker(w, cls) {

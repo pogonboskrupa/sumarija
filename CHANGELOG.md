@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.23
+- Poslovođa → Mjesečni izvještaj: cijeli prikaz prati širinu ekrana (uklonjeno ograničenje od 1200px; KPI i naslovi rastu s ekranom). Tabela se više ne smanjuje na silu: font raste do 17px na širokim ekranima, a kad se ni pri 12px ne uklapa, prikaz prelazi u mrežu kartica po radniku koja popunjava širinu.
+
 ## 2.22
 - Redizajn zaglavlja i tabova: tamnozeleno nisko zaglavlje; dugme "Ažuriraj" je mali status ("Osvježeno HH:MM", klik = ažuriraj); Meni se otvara klikom na ime korisnika (dugme "Meni" uklonjeno); tabovi su ravni sa zelenom crtom (desktop) / pilule (telefon), sidebar u istoj zelenoj paleti; na telefonu zaglavlje u jednom redu.
 
