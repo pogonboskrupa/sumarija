@@ -5015,10 +5015,19 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
 .pv2-al.b{background:#eff6ff;color:#1e40af}.pv2-al.g{background:#ecfdf5;color:#065f46}
 .pv2-al-muted,.pv2-muted{font-size:12.5px;color:#64748b;padding:6px 2px}
 .pv2-days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.pv2-day{background:#f8fafc;border:1px solid #eef2f7;border-radius:12px;padding:10px 6px;text-align:center}
-.pv2-day .w{font-size:11px;color:#64748b;font-weight:700}
-.pv2-day .x{font-size:19px;font-weight:800;color:#047857;margin-top:3px;font-variant-numeric:tabular-nums}
-.pv2-day .y{font-size:12px;color:#2563eb;font-weight:700;font-variant-numeric:tabular-nums}
+.pv2-day{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 10px 10px;overflow:hidden}
+.pv2-day .w{font-size:12px;color:#334155;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid #e2e8f0}
+.pv2-day .w small{font-size:11px;color:#64748b;font-weight:600}
+.pv2-day .r{display:flex;flex-direction:column;gap:1px}
+.pv2-day .r .l{font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.pv2-day .r .v{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.pv2-day .r.s .l,.pv2-day .r.s .v{color:#047857}
+.pv2-day .r.o .l,.pv2-day .r.o .v{color:#1d4ed8}
+.pv2-day .ln{height:2px;border-radius:2px;margin:8px 0;background:linear-gradient(90deg,#10b981,#2563eb)}
+.pv2-days-sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.pv2-days-sum span{flex:1;min-width:180px;padding:8px 12px;border-radius:10px;font-weight:600}
+.pv2-days-sum .s{background:#ecfdf5;color:#065f46;border-left:4px solid #10b981}
+.pv2-days-sum .o{background:#eff6ff;color:#1e40af;border-left:4px solid #2563eb}
 .pv2-day.today{background:#ecfdf5;border-color:#6ee7b7}
 .pv2-od{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f1f5f9;font-size:13px;cursor:pointer;border-radius:8px}
 .pv2-od:hover{background:#f8fafc}
@@ -5040,7 +5049,7 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
   .pv2-hero h1{font-size:20px}
 }
 @media (max-width:480px){
-  .pv2-days{gap:5px}.pv2-day{padding:8px 2px}.pv2-day .x{font-size:16px}
+  .pv2-days{gap:5px}.pv2-day{padding:7px 5px 8px}.pv2-day .r .v{font-size:15px}.pv2-day .r .l{font-size:8.5px;letter-spacing:0}.pv2-day .w{font-size:10.5px;flex-direction:column;gap:0}
   .pv2-od .mu{display:none}
 }
 .pv2-chart-slot .chart-container{height:340px}

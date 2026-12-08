@@ -199,11 +199,16 @@
       const p = typeof z5RawPrimke !== 'undefined' ? z5RawPrimke : null;
       const o = typeof z5RawOtpreme !== 'undefined' ? z5RawOtpreme : null;
       if (p) {
-        daysHtml = '<div class="pv2-days">' + zadnjihDana(p, o).map(x => `
+        const dd = zadnjihDana(p, o);
+        const tS = dd.reduce((t, x) => t + x.sj, 0), tO = dd.reduce((t, x) => t + x.ot, 0);
+        daysHtml = '<div class="pv2-days">' + dd.map(x => `
           <div class="pv2-day${x.k === today ? ' today' : ''}">
-            <div class="w">${x.k === today ? 'DANAS' : DANI[x.d.getDay()] + ' ' + x.d.getDate() + '.' + (x.d.getMonth() + 1) + '.'}</div>
-            <div class="x">${f0(x.sj)}</div><div class="y">🚛 ${f0(x.ot)}</div>
-          </div>`).join('') + '</div>';
+            <div class="w">${x.k === today ? 'DANAS' : DANI[x.d.getDay()]}<small>${pad(x.d.getDate())}.${pad(x.d.getMonth() + 1)}.</small></div>
+            <div class="r s"><span class="l">🌲 Sječa</span><span class="v">${f0(x.sj)}</span></div>
+            <div class="ln"></div>
+            <div class="r o"><span class="l">🚛 Otprema</span><span class="v">${f0(x.ot)}</span></div>
+          </div>`).join('') + '</div>' +
+          `<div class="pv2-days-sum"><span class="s">🌲 Sječa ukupno <b>${f0(tS)} m³</b></span><span class="o">🚛 Otprema ukupno <b>${f0(tO)} m³</b></span></div>`;
       }
     } catch (_) {}
     const dana = o => (typeof _dashDanaOdSjece === 'function' ? _dashDanaOdSjece(o.datumZadnjeSjece) : 9999);
@@ -217,7 +222,7 @@
     }).join('') + (akt.length > 6 ? `<div class="pv2-muted">+ još ${akt.length - 6} u tabeli „Aktivni odjeli“ ispod</div>` : '')
       : '<div class="pv2-muted">Nema odjela sa sječom u zadnjih 10 dana</div>';
     row.innerHTML = `
-      <div class="enterprise-card"><div class="enterprise-card-header"><div><h2>📅 Zadnjih 5 radnih dana</h2><span class="card-subtitle">sječa / 🚛 otprema, m³</span></div></div>
+      <div class="enterprise-card"><div class="enterprise-card-header"><div><h2>📅 Zadnjih 5 radnih dana</h2><span class="card-subtitle">sječa i otprema po danima, m³</span></div></div>
         <div class="enterprise-card-body">${daysHtml}</div></div>`;
     const aktCard = document.getElementById('pv2-akt');
     aktCard.innerHTML = `<div class="enterprise-card-header"><div><h2>🪓 Aktivni odjeli</h2><span class="card-subtitle">realizacija plana · klik = po danima</span></div></div>
