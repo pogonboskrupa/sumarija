@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.27
+- Početna (Tehnolog): "Zadnjih 5 radnih dana" redizajnirano — svaki dan je kartica s datumom, sječa (zeleno) i otprema (plavo) razdvojene vidljivom linijom, uz zbir za svih 5 dana.
+
 ## 2.26
 - Početna (Tehnolog za gazdovanje šumama) preuređena: "Na šta obratiti pažnju" i aktivni odjeli u vrhu, ispod zadnjih 5 dana preko cijele širine, zatim detaljni pregledi; grafikon trendova premješten na predzadnje mjesto (iznad "Pregled po odjelima").
 
