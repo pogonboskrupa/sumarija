@@ -266,8 +266,8 @@
         hdr.addEventListener('click', e => { if (card.closest('.pv2') && !e.target.closest('select,input,button,a')) tog(); });
         hdr.addEventListener('keydown', e => { if (card.closest('.pv2') && e.key === 'Enter' && e.target === hdr) tog(); });
       }
-      // Default: samo "tekući mjesec" otvoren
-      const isOpen = key in open ? !!open[key] : /tekućeg mjeseca/i.test(key);
+      // Default: sve otvoreno; zapamćen je samo ono što je korisnik sam sklopio
+      const isOpen = key in open ? !!open[key] : true;
       card.classList.toggle('pv2-closed', !isOpen);
     });
   }
