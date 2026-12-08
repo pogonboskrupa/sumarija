@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.27';
+        const APP_VERSION = '2.28';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 

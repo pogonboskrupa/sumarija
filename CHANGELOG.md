@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.28
+- Početna (Tehnolog): sve kartice su po defaultu rasklopljene (pamti se samo ono što korisnik sam sklopi).
+
 ## 2.27
 - Početna (Tehnolog): "Zadnjih 5 radnih dana" redizajnirano — svaki dan je kartica s datumom, sječa (zeleno) i otprema (plavo) razdvojene vidljivom linijom, uz zbir za svih 5 dana.
 
