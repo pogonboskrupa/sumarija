@@ -275,9 +275,9 @@
                 tabsConfig = [
                     { id: 'otpremac-personal', icon: '🚛', label: 'Pregled otpreme', active: true },
                     { id: 'izvjestaji-otpremac', icon: '📋', label: 'Izvještaji' },
-                    { id: 'otpremac-mapa', icon: '🗺️', label: 'Karta' },
                     { id: 'otpremac-godisnji', icon: '📅', label: 'Godišnji prikaz' },
                     { id: 'otpremac-odjeli', icon: '🏭', label: 'Prikaz po odjelima' },
+                    { id: 'otpremac-mapa', icon: '🗺️', label: 'Karta' },
                     { id: 'sihtarica-otpremac', icon: '🗓️', label: 'Šihtarica' },
                     { id: 'kubikator', icon: '📐', label: 'Kubikator' },
                     { id: 'add-otprema', icon: '➕', label: 'Dodaj otpremu' },
