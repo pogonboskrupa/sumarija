@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.30
+- Otpremač: tab "Karta" premješten iza "Prikaz po odjelima".
+
 ## 2.29
 - Početna (Tehnolog): "Zadnjih 5 radnih dana" ne uključuje današnji dan (unosi se ubacuju tek idući radni dan).
 
