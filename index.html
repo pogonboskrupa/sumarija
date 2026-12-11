@@ -29,11 +29,11 @@
     <link rel="stylesheet" href="css/main.css?v=2.32">
     <link rel="stylesheet" href="css/login-optimized.css?v=2.32">
     <script>
-    // Tema (svijetla | zeleni): primjenjuje se odmah, prije iscrtavanja, da nema treperenja
+    // Tema (zeleni = default | svijetla): primjenjuje se odmah, prije iscrtavanja, da nema treperenja
     (function () {
-        var t = 'svijetla';
-        try { t = localStorage.getItem('sumarija_tema') || 'svijetla'; } catch (e) {}
-        if (t !== 'zeleni') t = 'svijetla';
+        // Default je sivkasto zeleni; svijetli ostaje samo ako ga je korisnik sam izabrao
+        var t = 'zeleni';
+        try { if (localStorage.getItem('sumarija_tema') === 'svijetla') t = 'svijetla'; } catch (e) {}
         document.documentElement.setAttribute('data-tema', t);
         window.postaviTemu = function (naziv) {
             if (naziv !== 'zeleni') naziv = 'svijetla';
