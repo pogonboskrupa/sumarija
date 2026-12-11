@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.32
+- Novi tamniji "Sivkasto zeleni prikaz" uz postojeći svijetli. Izbor je u korisničkom meniju (☀️ Svijetli / 🌿 Sivkasto zeleni), pamti se po uređaju. Svijetli je i dalje default dok se ne odluči drugačije. Novi fajl css/tema.css.
+
 ## 2.31
 - Ispravka kontrasta na svim profilima i stranicama: tamnozelena pozadina login ekrana (2.24) ostajala je i nakon prijave pa su tamni naslovi i podnaslovi (npr. "SJEČA — Pregled sječe po danima i odjelima…") bili slabo vidljivi. Sada se skida pri prijavi, a vraća pri odjavi.
 
