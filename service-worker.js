@@ -8,7 +8,7 @@ const CACHE_NAME = `sumarija-cache-${CACHE_VERSION}`;
 const PRECACHE_LOCAL = [
     './', 'index.html', 'offline.html', 'manifest.webmanifest', 'logo-zuti.png', 'favicon.svg', 'favicon.png',
     'idb-helper.js', 'data-sync.js',
-    'css/main.css', 'css/login-optimized.css', 'css/table-contrast-fix.css',
+    'css/main.css', 'css/login-optimized.css', 'css/tema.css', 'css/table-contrast-fix.css',
     'js/config-sumarija.js', 'js/izvjestaji-new.js', 'js/print-utils.js', 'js/kubikator.js', 'js/sihtarica.js',
     'js/utils.js', 'js/app.js', 'js/auth.js', 'js/ui.js', 'js/drag-scroll.js', 'js/charts.js',
     'js/godisnji-plan.js', 'js/karta-odjela.js', 'js/mapa-radnika.js', 'js/notifications.js',

@@ -28,7 +28,26 @@
     <!-- CSS -->
     <link rel="stylesheet" href="css/main.css?v=2.31">
     <link rel="stylesheet" href="css/login-optimized.css?v=2.31">
+    <script>
+    // Tema (svijetla | zeleni): primjenjuje se odmah, prije iscrtavanja, da nema treperenja
+    (function () {
+        var t = 'svijetla';
+        try { t = localStorage.getItem('sumarija_tema') || 'svijetla'; } catch (e) {}
+        if (t !== 'zeleni') t = 'svijetla';
+        document.documentElement.setAttribute('data-tema', t);
+        window.postaviTemu = function (naziv) {
+            if (naziv !== 'zeleni') naziv = 'svijetla';
+            document.documentElement.setAttribute('data-tema', naziv);
+            try { localStorage.setItem('sumarija_tema', naziv); } catch (e) {}
+            document.querySelectorAll('.tema-item').forEach(function (el) { el.classList.toggle('active', el.getAttribute('data-tema') === naziv); });
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', naziv === 'zeleni' ? '#0b3b2c' : '#166534');
+        };
+        document.addEventListener('DOMContentLoaded', function () { window.postaviTemu(t); });
+    })();
+    </script>
     <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.31">
+    <link rel="stylesheet" href="css/tema.css?v=2.31">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -256,6 +275,8 @@
                                  onclick="event.stopPropagation(); closeUserMenu(); toggleDesktopView();">🖥️ Desktop prikaz</div>
                             <div class="user-menu-item view-toggle-item" id="android-view-btn" title="Prebaci na Android prikaz"
                                  onclick="event.stopPropagation(); closeUserMenu(); toggleAndroidView();">📱 Android prikaz</div>
+                            <div class="user-menu-item tema-item" data-tema="svijetla" onclick="event.stopPropagation(); postaviTemu('svijetla');">☀️ Svijetli prikaz</div>
+                            <div class="user-menu-item tema-item" data-tema="zeleni" onclick="event.stopPropagation(); postaviTemu('zeleni');">🌿 Sivkasto zeleni prikaz</div>
                             <div class="user-menu-item" id="switch-profile-btn" style="display:none;" onclick="event.stopPropagation(); otvoriPromjenuProfila();">👥 Promijeni profil</div>
                             <div class="user-menu-item danger" onclick="event.stopPropagation(); logout()">🚪 Odjavi se</div>
                             <div id="menu-app-version" style="padding:6px 16px 8px;font-size:10px;color:#6b7280;cursor:default;">v—</div>

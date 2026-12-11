@@ -1,0 +1,93 @@
+/* Tema "Sivkasto zelena" — uključuje se atributom html[data-tema="zeleni"]
+   (izbor u korisničkom meniju, pamti se u localStorage "sumarija_tema").
+   Tamnija, mirnija podloga od svijetle teme; tekst ostaje taman radi čitljivosti. */
+html[data-tema="zeleni"] {
+  --t-bg: #bccabf;        /* podloga stranice */
+  --t-card: #dde6e0;      /* kartice */
+  --t-card-2: #d0dcd4;    /* zaglavlja kartica, naglašeni redovi */
+  --t-line: #9fb1a5;      /* rubovi */
+  --t-row: #e6eee8;       /* ćelije tabela */
+  --t-row-alt: #dbe5de;
+  --t-text: #14231b;
+  --t-muted: #46594d;
+}
+html[data-tema="zeleni"] body:not(.login-active) { background: var(--t-bg); color: var(--t-text); }
+
+/* Kartice i blokovi koji su bili bijeli */
+html[data-tema="zeleni"] .enterprise-card,
+html[data-tema="zeleni"] .dash-head,
+html[data-tema="zeleni"] .dash-kpi,
+html[data-tema="zeleni"] .posl-rad,
+html[data-tema="zeleni"] .posl-unosi-bar,
+html[data-tema="zeleni"] .oa-card,
+html[data-tema="zeleni"] .oc-card,
+html[data-tema="zeleni"] .section,
+html[data-tema="zeleni"] .pv2-day,
+html[data-tema="zeleni"] .pm-card,
+html[data-tema="zeleni"] .kt-list,
+html[data-tema="zeleni"] .modal-content,
+html[data-tema="zeleni"] .modal {
+  background: var(--t-card);
+  border-color: var(--t-line);
+  box-shadow: 0 1px 4px rgba(20,45,32,.18);
+}
+html[data-tema="zeleni"] .enterprise-card-header { background: var(--t-card-2); border-bottom-color: var(--t-line); }
+html[data-tema="zeleni"] .enterprise-card-header h2,
+html[data-tema="zeleni"] .page-header-left h1 { color: var(--t-text); }
+html[data-tema="zeleni"] .page-header-left p,
+html[data-tema="zeleni"] .enterprise-card-header .card-subtitle,
+html[data-tema="zeleni"] .dash-sub,
+html[data-tema="zeleni"] .pv2-hero p,
+html[data-tema="zeleni"] .pv2-muted,
+html[data-tema="zeleni"] .pv2-det-title { color: var(--t-muted); }
+html[data-tema="zeleni"] .pv2-hero h1,
+html[data-tema="zeleni"] .dash-title { color: #0f3d28; }
+html[data-tema="zeleni"] .pv2-chip { background: var(--t-card); border-color: var(--t-line); color: var(--t-text); }
+html[data-tema="zeleni"] .pv2-chip.g { background: #cfe6d8; border-color: #8fbfa3; color: #0b4a2e; }
+
+/* Tabovi */
+html[data-tema="zeleni"] .tabs-container,
+html[data-tema="zeleni"] #tabs-menu-mobile,
+html[data-tema="zeleni"] .tabs { background: #cfdad2; border-bottom-color: var(--t-line); }
+html[data-tema="zeleni"] #tabs-menu-mobile .tab { color: #1b2e23; }
+html[data-tema="zeleni"] #tabs-menu-mobile .tab:hover { background: #c0cfc5; }
+html[data-tema="zeleni"] #tabs-menu-mobile .tab.active { background: linear-gradient(#cfdad2, #b5cdbd); color: #0b5a38; }
+html[data-tema="zeleni"] .sidebar { background: #cfdad2; }
+
+/* Tabele */
+html[data-tema="zeleni"] .ot-table td { background: var(--t-row); border-bottom-color: var(--t-line); color: var(--t-text); }
+html[data-tema="zeleni"] .ot-table tbody tr:nth-child(even) td { background: var(--t-row-alt); }
+html[data-tema="zeleni"] .ot-table td.is-subtotal { background: #d3dfd7; }
+html[data-tema="zeleni"] .ot-table td.is-total,
+html[data-tema="zeleni"] .ot-table td.col-sveukupno { background: #c7dccf; }
+html[data-tema="zeleni"] .ot-table td.zero { color: #8da296; }
+html[data-tema="zeleni"] table:not(.ot-table) td { border-color: var(--t-line); }
+
+/* Polja i dugmad */
+html[data-tema="zeleni"] input:not([type=checkbox]):not([type=radio]),
+html[data-tema="zeleni"] select,
+html[data-tema="zeleni"] textarea,
+html[data-tema="zeleni"] .search-input,
+html[data-tema="zeleni"] .month-select { background: #f1f5f2; border-color: var(--t-line); color: var(--t-text); }
+
+/* Novi početni prikaz (Tehnolog) */
+html[data-tema="zeleni"] .pv2-day { background: #d3dfd7; }
+html[data-tema="zeleni"] .pv2-day.today { background: #cfe6d8; border-color: #6fae88; }
+html[data-tema="zeleni"] .pv2-day .w,
+html[data-tema="zeleni"] .pv2-day .ln { border-color: var(--t-line); }
+html[data-tema="zeleni"] .pv2-od:hover { background: #d6e2da; }
+html[data-tema="zeleni"] .pv2-od .pb,
+html[data-tema="zeleni"] .dash-kpi-bar { background: #c3d0c7; }
+html[data-tema="zeleni"] .pv2-od,
+html[data-tema="zeleni"] .row { border-bottom-color: var(--t-line); }
+html[data-tema="zeleni"] .chart-container canvas { background: transparent; }
+html[data-tema="zeleni"] .pv2-al.r { background: #f1d3d0; }
+html[data-tema="zeleni"] .pv2-al.a { background: #efe3bd; }
+html[data-tema="zeleni"] .pv2-al.b { background: #cfdcec; }
+html[data-tema="zeleni"] .pv2-al.g { background: #cfe6d8; }
+html[data-tema="zeleni"] .pv2-days-sum .s { background: #cfe6d8; }
+html[data-tema="zeleni"] .pv2-days-sum .o { background: #cfdcec; }
+
+/* Meni za izbor teme */
+.user-menu-item.tema-item.active { background: #ecfdf5; color: #047857; font-weight: 700; border-left: 3px solid #047857; }
+.user-menu-item.tema-item.active::after { content: '✓'; margin-left: auto; font-weight: 800; }
