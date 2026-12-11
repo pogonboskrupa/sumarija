@@ -213,6 +213,7 @@
         function showApp() {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
+            document.body.classList.remove('login-active'); // tamna pozadina važi samo za login
             if (typeof setAppViewport === 'function') setAppViewport();
             _migrateAnonStorage(currentUser && currentUser.username);
 
@@ -580,6 +581,7 @@
             localStorage.removeItem('sumarija_pass');
             document.getElementById('login-screen').classList.remove('hidden');
             document.getElementById('app-screen').classList.add('hidden');
+            document.body.classList.add('login-active');
             if (typeof setLoginViewport === 'function') setLoginViewport();
 
             // Hide all content panels (safe - won't crash if element missing)
