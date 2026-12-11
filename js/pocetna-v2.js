@@ -47,15 +47,14 @@
   // ---------- Hero ----------
   function renderHero(box) {
     const hero = el('pv2-hero', 'div', 'pv2-hero pv2-only', document.getElementById('summary-cards'));
-    const n = new Date(), h = n.getHours();
-    const pozdrav = h < 10 ? 'Dobro jutro' : h < 18 ? 'Dobar dan' : 'Dobro veče';
+    const n = new Date();
     const dani = ['Nedjelja', 'Ponedjeljak', 'Utorak', 'Srijeda', 'Četvrtak', 'Petak', 'Subota'];
     let ts = 0;
     try { ts = parseInt(localStorage.getItem('sumarija_last_full_refresh') || '0', 10); } catch (_) {}
     const osv = ts ? new Date(ts) : n;
     const aktivni = box.querySelectorAll('#aktivni-odjeli-body .od-row').length;
     hero.innerHTML = `
-      <div class="pv2-hero-t"><h1>${pozdrav}</h1>
+      <div class="pv2-hero-t">
         <p>${dani[n.getDay()]}, ${n.getDate()}. ${MJ[n.getMonth()].toLowerCase()} ${n.getFullYear()} · podaci osvježeni u ${pad(osv.getHours())}:${pad(osv.getMinutes())}</p></div>
       <div class="pv2-chips">
         <span class="pv2-chip g">🪓 ${aktivni} aktivnih odjela</span>

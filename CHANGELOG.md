@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.34
+- Početna (Tehnolog): uklonjen pozdrav "Dobro jutro/Dobar dan"; ostaje datum i vrijeme osvježavanja podataka.
+
 ## 2.33
 - Sivkasto zeleni prikaz je sada default za sve korisnike; svijetli ostaje dostupan u korisničkom meniju (ko ga izabere, zadržava ga).
 
