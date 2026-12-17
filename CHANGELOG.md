@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.36.1
+- Arhiva: ispravka greške "Cannot read properties of undefined (reading 'length')" pri kliku "Napravi arhivu" (export se pokretao, ali odgovor servera je padao). Zahtijeva deploy `arhiva.gs`.
+
 ## 2.36
 - Arhiva godine, faza 2 (zahtijeva deploy backenda): u korisničkom meniju "📦 Arhiva godina" — izbor žive godine ili arhive. Arhiva se otvara kao pregled kao na dan 31.12. te godine (svi tabovi rade sa podacima arhive), uz žutu traku i dugme za povratak. Sakriveni su unosi, šihtarice, kubikator, godišnji plan i karte; nema sinhronizacije ni auto-osvježavanja; offline keš arhive je odvojen od žive godine. Admin u istom prozoru vidi termin automatskog exporta i može pokrenuti/ponoviti export prošle godine. Backend: parametar `arhiva`, `getBazaSpreadsheet()` umjesto direktnog otvaranja baze, upis u arhivu se odbija.
 
