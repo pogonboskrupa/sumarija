@@ -11,6 +11,10 @@ const BAZA_PODATAKA_ID = '1DIpllQlrMJwE9wpF1Gtwbnbh6ghYM5f1PimSK2gwVQQ';        
 const ODJELI_FOLDER_ID = '1NQ0s_F4j9iRDaZafexzP5Bwyv0NXfMMK';                      // Folder sa svim odjelima
 const IMAGES_FOLDER_ID = '1vtWCkjMoms4EO38zStZD9IADz859LmeI';                      // Folder za temp slike (auto-brisanje 5 dana)
 
+// Arhiva godine (apps-script/arhiva.gs): neradni dani u formatu "MM-DD".
+// Automatski export prošle godine ide prvog RADNOG dana u januaru u 22:00.
+const ARHIVA_NERADNI_DANI = ['01-01', '01-02'];
+
 // Admin credentials
 const ADMIN_USERNAME = 'admin';
 const ADMIN_PASSWORD = 'admin';
