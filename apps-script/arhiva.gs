@@ -76,6 +76,46 @@ function ARH_uporediZbirove(arhiva, baza, tol) {
   return { ok: razlike.length === 0, razlike: razlike };
 }
 
+/** Sortimenti (20 brojeva) redova NAKON 31.12. godine — za korekciju stanja na dan 31.12. */
+function ARH_kasnijeDodaj(mapa, redovi, odjelIdx, sortStart, godina) {
+  redovi.forEach(function (r) {
+    const d = ARH_datumReda(r[0]);
+    if (!d || d.g <= godina) return;
+    const naziv = String(r[odjelIdx] || '').trim().toUpperCase();
+    if (!naziv) return;
+    const v = mapa[naziv] || (mapa[naziv] = new Array(20).fill(0));
+    for (let i = 0; i < 20; i++) v[i] += ARH_broj(r[sortStart + i]);
+  });
+}
+
+/**
+ * Stanje zaliha na dan 31.12.: iz snimka (dan exporta) oduzima sječu/otpremu iz nove godine.
+ * vals = vrijednosti lista STANJE_ZALIHA; blokovi od 5 redova (A=ODJEL, C=OPIS/PROJEKAT/SJEČA/OTPREMA/ZALIHA).
+ * Vraća broj korigovanih odjela; mijenja vals.
+ */
+function ARH_korigujStanje(vals, kasnijeS, kasnijeO) {
+  let n = 0;
+  for (let i = 0; i < vals.length; i++) {
+    if (String(vals[i][0]).trim().toUpperCase() !== 'ODJEL') continue;
+    const naziv = String(vals[i][1] || '').trim().toUpperCase();
+    const s = kasnijeS[naziv], o = kasnijeO[naziv];
+    if (!s && !o) continue;
+    let rs = -1, ro = -1, rz = -1;
+    for (let j = i + 1; j <= i + 6 && j < vals.length; j++) {
+      const lab = String(vals[j][2] || '').trim().toUpperCase();
+      if (lab === 'SJEČA') rs = j; else if (lab === 'OTPREMA') ro = j; else if (lab === 'ZALIHA') rz = j;
+    }
+    for (let k = 0; k < 20; k++) {
+      const c = 3 + k;
+      if (rs >= 0 && s) vals[rs][c] = Math.round((ARH_broj(vals[rs][c]) - s[k]) * 100) / 100;
+      if (ro >= 0 && o) vals[ro][c] = Math.round((ARH_broj(vals[ro][c]) - o[k]) * 100) / 100;
+      if (rz >= 0) vals[rz][c] = Math.round((ARH_broj(vals[rz][c]) - (s ? s[k] : 0) + (o ? o[k] : 0)) * 100) / 100;
+    }
+    n++;
+  }
+  return n;
+}
+
 /** neradni: lista "MM-DD" (npr. ['01-01','01-02']). */
 function ARH_jeRadniDan(d, neradni) {
   const dan = d.getDay();
@@ -225,7 +265,7 @@ function ARH_pokreniExport(godina, pokrenuo) {
 
     const job = {
       godina: godina, ssId: ss.getId(), fajlovi: izvori.fajlovi, folderi: izvori.folderi,
-      idx: 0, redoviP: 0, redoviO: 0, odjeli: 0, greske: [],
+      idx: 0, redoviP: 0, redoviO: 0, odjeli: 0, greske: [], kasnijeS: {}, kasnijeO: {},
       pokrenuo: pokrenuo || 'nepoznato', start: Date.now(), zadnjiNapredak: Date.now()
     };
     ARH_sacuvajJob_(job);
@@ -281,6 +321,8 @@ function ARH_nastavi() {
       const id = job.fajlovi[job.idx];
       try {
         const res = IDX_readOneFileBoth_(id);
+        ARH_kasnijeDodaj(job.kasnijeS, res.primka, 2, 6, job.godina);
+        ARH_kasnijeDodaj(job.kasnijeO, res.otprema, 3, 7, job.godina);
         const p = ARH_filtrirajGodinu(res.primka, job.godina);
         const o = ARH_filtrirajGodinu(res.otprema, job.godina);
         ARH_dodajRedove_(shP, p, wP);
@@ -337,6 +379,17 @@ function ARH_zavrsi_(job, ss) {
 
   const kopirani = ARHIVA_CFG.LISTOVI_KOPIJA.filter(function (n) { return ARH_kopirajListVrijednosti_(baza, ss, n); });
 
+  // Stanje zaliha je snimak na dan exporta; vraćamo ga na 31.12. (oduzimamo unose iz nove godine)
+  let korigovano = 0;
+  if (kopirani.indexOf('STANJE_ZALIHA') !== -1) {
+    const shS = ss.getSheetByName('STANJE_ZALIHA');
+    if (shS && shS.getLastRow() > 0) {
+      const sv = shS.getRange(1, 1, shS.getLastRow(), shS.getLastColumn()).getValues();
+      korigovano = ARH_korigujStanje(sv, job.kasnijeS || {}, job.kasnijeO || {});
+      if (korigovano) shS.getRange(1, 1, sv.length, sv[0].length).setValues(sv);
+    }
+  }
+
   // Kontrola: zbirovi arhive (iz fajlova odjela) naspram INDEKS-a u bazi
   const zP = ARH_zbiroviLista_(shP, g, ARHIVA_CFG.UKUPNO_PRIMKA);
   const zO = ARH_zbiroviLista_(shO, g, ARHIVA_CFG.UKUPNO_OTPREMA);
@@ -362,6 +415,7 @@ function ARH_zavrsi_(job, ss) {
     ['Ukupno sječa m³', suma(zP)],
     ['Ukupno otprema m³', suma(zO)],
     ['Kopirani listovi', kopirani.join(', ') || '—'],
+    ['Stanje zaliha na dan 31.12.' + g, korigovano ? 'korigovano za ' + korigovano + ' odjela (oduzeti unosi iz nove godine)' : 'snimak na dan exporta (nema unosa iz nove godine)'],
     ['Provjera sa INDEKS-om', ok ? 'OK — zbirovi se slažu' : 'UPOZORENJE — vidi ispod'],
     ['', ''],
     ['Mjesec', 'Sječa arhiva', 'Sječa INDEKS', 'Otprema arhiva', 'Otprema INDEKS']
