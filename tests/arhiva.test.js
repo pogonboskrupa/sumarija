@@ -298,3 +298,41 @@ describe('API arhiva-export', () => {
     assert.equal(s.kreirani.length, 1);
   });
 });
+
+describe('stanje zaliha na dan 31.12.', () => {
+  const vals = () => [
+    ['ODJEL', 'ODJEL 5', 'OPIS', ...Array(20).fill('S')],
+    ['RADILIŠTE', 'R', 'PROJEKAT', ...Array(20).fill(100)],
+    ['IZVOĐAČ', 'I', 'SJEČA', ...Array(20).fill(50)],
+    ['POSLOVOĐA', 'P', 'OTPREMA', ...Array(20).fill(30)],
+    ['ZADNJA OTPREMA', '', 'ZALIHA', ...Array(20).fill(20)],
+    [],
+    ['ODJEL', 'ODJEL 6', 'OPIS', ...Array(20).fill('S')],
+    ['RADILIŠTE', 'R', 'PROJEKAT', ...Array(20).fill(10)],
+    ['IZVOĐAČ', 'I', 'SJEČA', ...Array(20).fill(5)],
+    ['POSLOVOĐA', 'P', 'OTPREMA', ...Array(20).fill(3)],
+    ['ZADNJA OTPREMA', '', 'ZALIHA', ...Array(20).fill(2)]
+  ];
+  test('oduzima samo unose iz nove godine i drži zalihu = sječa − otprema', () => {
+    const Y = 2026;
+    const ks = {}, ko = {};
+    const pr = new Array(26).fill(0); pr[0] = new Date(Y + 1, 0, 2); pr[2] = 'Odjel 5'; pr[6] = 4; pr[25] = 4;
+    const pr2 = pr.slice(); pr2[0] = new Date(Y, 11, 31); pr2[6] = 99;
+    A.ARH_kasnijeDodaj(ks, [pr, pr2], 2, 6, Y);
+    const ot = new Array(27).fill(0); ot[0] = new Date(Y + 1, 0, 3); ot[3] = 'ODJEL 5'; ot[7] = 1;
+    A.ARH_kasnijeDodaj(ko, [ot], 3, 7, Y);
+    const v = vals();
+    assert.equal(A.ARH_korigujStanje(v, ks, ko), 1);
+    assert.equal(v[2][3], 46, 'sječa 50 − 4');
+    assert.equal(v[3][3], 29, 'otprema 30 − 1');
+    assert.equal(v[4][3], 17, 'zaliha 20 − 4 + 1');
+    assert.equal(v[2][4], 50, 'ostali sortimenti netaknuti');
+    assert.equal(v[1][3], 100, 'projekat netaknut');
+    assert.equal(v[8][3], 5, 'odjel 6 netaknut');
+  });
+  test('bez unosa iz nove godine ništa se ne mijenja', () => {
+    const v = vals();
+    assert.equal(A.ARH_korigujStanje(v, {}, {}), 0);
+    assert.equal(v[4][3], 20);
+  });
+});

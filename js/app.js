@@ -2083,7 +2083,8 @@ try {
                 const dashSub = document.getElementById('dash-sub');
                 if (dashSub) {
                     const n = new Date();
-                    dashSub.textContent = 'Stanje na ' + String(n.getDate()).padStart(2, '0') + '.' + String(n.getMonth() + 1).padStart(2, '0') + '.' + n.getFullYear() + ' · ' + String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+                    if (window.ARHIVA_GODINA) dashSub.textContent = 'Stanje na dan 31.12.' + window.ARHIVA_GODINA + '.';
+                    else dashSub.textContent = 'Stanje na ' + String(n.getDate()).padStart(2, '0') + '.' + String(n.getMonth() + 1).padStart(2, '0') + '.' + n.getFullYear() + ' · ' + String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
                 }
 
                 // Create chart

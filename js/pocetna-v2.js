@@ -55,7 +55,7 @@
     const aktivni = box.querySelectorAll('#aktivni-odjeli-body .od-row').length;
     hero.innerHTML = `
       <div class="pv2-hero-t">
-        <p>${dani[n.getDay()]}, ${n.getDate()}. ${MJ[n.getMonth()].toLowerCase()} ${n.getFullYear()} · podaci osvježeni u ${pad(osv.getHours())}:${pad(osv.getMinutes())}</p></div>
+        <p>${dani[n.getDay()]}, ${n.getDate()}. ${MJ[n.getMonth()].toLowerCase()} ${n.getFullYear()} · ${window.ARHIVA_GODINA ? 'stanje na dan 31.12.' + window.ARHIVA_GODINA + '.' : 'podaci osvježeni u ' + pad(osv.getHours()) + ':' + pad(osv.getMinutes())}</p></div>
       <div class="pv2-chips">
         <span class="pv2-chip g">🪓 ${aktivni} aktivnih odjela</span>
         <span class="pv2-chip">📅 ${MJ[n.getMonth()]}</span>
