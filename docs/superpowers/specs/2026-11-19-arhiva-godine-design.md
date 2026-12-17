@@ -1,6 +1,6 @@
 # Arhiva godine — dizajn
 
-Datum: 2026-11-19 · Status: čeka odobrenje · Odabrani pristup: **A** (arhiva kao zaseban Sheets fajl sa izvornim redovima)
+Datum: 2026-11-19 (dopuna 2026-12-17) · Status: odobreno 2026-12-17 · faza 1 (backend export) urađena u 2.35 · Odabrani pristup: **A** (arhiva kao zaseban Sheets fajl sa izvornim redovima)
 
 ## Namjera i zašto
 Admin na kraju godine (npr. 31.12.) zatvara godinu i dobija trajan, zaključan zapis svih podataka te godine. Taj zapis služi za tri stvari koje je tražio vlasnik:
@@ -79,3 +79,16 @@ Apps Script se ne može pokrenuti lokalno: backend logika ide u čiste funkcije 
 
 ## Prepušteno graditelju
 Tačna imena listova u arhivi, blok-veličina kopiranja, izgled trake arhive i dijaloga zatvaranja, redoslijed zamjene `openById` poziva.
+
+## Dopuna (2026-12-17): automatski export, odjeli kroz dvije godine
+Odluke vlasnika:
+- Mnogi odjeli se sijeku kroz **dvije godine**. Glavni folder odjela je **radni**: u njemu su samo odjeli koji se sijeku u tekućoj godini. Odjeli završeni prošle godine idu u folder `Odjeli <GODINA>` (npr. `Odjeli 2026`); odjel koji se nastavlja ostaje u radnom folderu sa redovima obje godine.
+- Podaci godine moraju biti **na jednom mjestu**, kao export, i to se radi **automatski prvi radni dan naredne godine** (unosi za 31.12. stižu tek tada).
+
+Šta to mijenja u dizajnu:
+- **Okidač:** dnevni Apps Script trigger u 22:00 (`ARHIVA_AUTO`). Radi samo ako je januar, danas je radni dan (pon–pet, nije praznik iz liste `NERADNI_DANI` u config.gs; default 1.1. i 2.1.) i prethodna godina još nije arhivirana. 22:00 jer se unosi za 31.12. ubacuju tokom prvog radnog dana. Za 2027. to je ponedjeljak 4.1.2027.
+- **Izvor exporta su fajlovi odjela, ne INDEKS:** čitaju se svi fajlovi iz radnog foldera **i** iz `Odjeli <GODINA>` i uzimaju se samo redovi te godine. Tako redoslijed (preseljenje odjela, rebuild INDEKS-a) ne može izgubiti podatke. INDEKS služi kao kontrola: zbirovi po mjesecima moraju se slagati, razlika se upisuje u `ARHIVA_INFO` i šalje upozorenje adminu umjesto da tiho prođe.
+- **Ponovni export:** admin može ručno pokrenuti "Ponovi export <GODINA>" (kasne ispravke). Novi export zamjenjuje stari u registru, stari fajl se preimenuje u `… (zamijenjeno <datum>)` i ostaje u folderu.
+- **Gdje:** folder `ARHIVA` pored baze; fajl `ARHIVA <GODINA>` (Google Sheets) + kopija `.xlsx` u istom folderu.
+- **Limit od 6 min:** export ide u koracima (fajl po fajl, nastavak preko jednokratnog triggera) sa stanjem u Script Properties.
+- **Preseljenje odjela ostaje ručno** (u Driveu), jer odjel koji se nastavlja ne mora imati unos u prvim danima januara. Kasnije može doći prijedlog liste "kandidati za preseljenje" u aplikaciji.

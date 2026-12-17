@@ -41,7 +41,7 @@ function doGet(e) {
     if (missingFunctions.length > 0) {
       Logger.log('GREŠKA: Nedostaju funkcije: ' + missingFunctions.join(', '));
       Logger.log('Provjerite da su svi .gs fajlovi dodani u Apps Script projekat:');
-      Logger.log('- main.gs, api-handlers.gs, authentication.gs, config.gs, services.gs, utils-triggers.gs');
+      Logger.log('- main.gs, api-handlers.gs, arhiva.gs, authentication.gs, config.gs, services.gs, utils-triggers.gs');
       return ContentService.createTextOutput(JSON.stringify({
         success: false,
         error: 'Nedostaju funkcije: ' + missingFunctions.join(', ') + '. Provjerite da su svi .gs fajlovi (api-handlers.gs, authentication.gs, config.gs, services.gs, utils-triggers.gs) dodani u Apps Script projekat.'
@@ -187,6 +187,12 @@ function doGet(e) {
       return handleGetSihtarica(e.parameter.tip, e.parameter.username, e.parameter.password);
     } else if (path === 'set-godisnji-dani') {
       return handleSetGodisnjiDani(e.parameter);
+    } else if (path === 'arhiva-godine') {
+      return handleArhivaGodine(e.parameter.username, e.parameter.password);
+    } else if (path === 'arhiva-export') {
+      return handleArhivaExport(e.parameter.year, e.parameter.username, e.parameter.password);
+    } else if (path === 'arhiva-status') {
+      return handleArhivaStatus(e.parameter.username, e.parameter.password);
     }
 
     Logger.log('Unknown path: ' + path);

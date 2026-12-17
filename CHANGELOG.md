@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.35
+- Arhiva godine, faza 1 (backend, zahtijeva deploy): novi `apps-script/arhiva.gs`. Prvog radnog dana u januaru u 22:00 automatski se pravi `ARHIVA <GODINA>` (Google Sheets + .xlsx) u folderu ARHIVA pored baze. Podaci se čitaju iz fajlova odjela u radnom folderu i u folderu `Odjeli <GODINA>` (samo redovi te godine, pa odjeli koji se sijeku kroz dvije godine daju samo svoj dio), porede sa INDEKS-om po mjesecima i rezultat šalje emailom. Admin može ponoviti export (stari se preimenuje u "zamijenjeno"). Novi API: `arhiva-godine`, `arhiva-export`, `arhiva-status`. Jednokratno u editoru: `setupArhivaTrigger()`; probni export prošle godine: `ARHIVA_PROBNI_EXPORT()`.
+
 ## 2.34
 - Početna (Tehnolog): uklonjen pozdrav "Dobro jutro/Dobar dan"; ostaje datum i vrijeme osvježavanja podataka.
 

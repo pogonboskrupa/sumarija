@@ -1,0 +1,525 @@
+// ========================================
+// 📦 ARHIVA GODINE — automatski export podataka godine na jedno mjesto
+// ========================================
+// Dizajn: docs/superpowers/specs/2026-11-19-arhiva-godine-design.md
+//
+// Ukratko:
+// - Prvog radnog dana u januaru u 22:00 (dnevni trigger ARH_autoProvjera) pravi se
+//   fajl "ARHIVA <GODINA>" u folderu ARHIVA pored BAZA PODATAKA, + .xlsx kopija.
+// - Izvor su FAJLOVI ODJELA iz radnog foldera i foldera "Odjeli <GODINA>" (samo redovi
+//   te godine) — zato preseljenje odjela ili rebuild INDEKS-a ne može izgubiti podatke.
+// - Listovi arhive se zovu isto kao u bazi (INDEKS_PRIMKA, INDEKS_OTPREMA, DINAMIKA,
+//   STANJE_ZALIHA) pa postojeći handleri kasnije mogu čitati arhivu bez posebnog koda.
+// - INDEKS je kontrola: zbirovi po mjesecima se porede, razlika se upisuje u ARHIVA_INFO.
+// - Rad u koracima (limit 6 min): stanje posla je u Script Property ARHIVA_JOB, nastavak
+//   preko jednokratnog triggera ARH_nastavi.
+//
+// Jednokratno podešavanje (iz Apps Script editora): pokreni setupArhivaTrigger().
+// Probni export prošle godine (npr. 2025): pokreni ARHIVA_PROBNI_EXPORT().
+
+const ARHIVA_CFG = {
+  REGISTAR_PROP: 'ARHIVE_GODINA',
+  JOB_PROP: 'ARHIVA_JOB',
+  FOLDER_NAZIV: 'ARHIVA',
+  SAT_OKIDACA: 22,
+  BUDZET_MS: 4.5 * 60 * 1000,      // ostavi rezervu do limita od 6 min
+  JOB_ZASTARIO_MS: 3 * 60 * 60 * 1000, // posao bez napretka 3 h = zaglavio
+  TOLERANCIJA: 0.01,               // m³, razlika zbog zaokruživanja
+  LISTOVI_KOPIJA: ['DINAMIKA', 'STANJE_ZALIHA', 'INFO'],
+  UKUPNO_PRIMKA: 25,               // PRIMKA_COL.UKUPNO
+  UKUPNO_OTPREMA: 26               // OTPREMA_COL.UKUPNO
+};
+
+// ---------- Čiste funkcije (bez Apps Script servisa — testiraju se u Nodeu) ----------
+
+/** Godina i mjesec (0–11) iz vrijednosti datuma u ćeliji: Date ili "dd.mm.yyyy" / "dd/mm/yyyy". */
+function ARH_datumReda(v) {
+  if (v instanceof Date) return isNaN(v.getTime()) ? null : { g: v.getFullYear(), m: v.getMonth() };
+  if (typeof v === 'string') {
+    const t = v.trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})\.?$/);
+    if (t) {
+      const m = parseInt(t[2], 10) - 1;
+      return m >= 0 && m <= 11 ? { g: parseInt(t[3], 10), m: m } : null;
+    }
+  }
+  return null;
+}
+
+function ARH_filtrirajGodinu(rows, godina) {
+  return rows.filter(function (r) { const d = ARH_datumReda(r[0]); return !!d && d.g === godina; });
+}
+
+function ARH_broj(v) {
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  const n = parseFloat(String(v || '').replace(',', '.'));
+  return isFinite(n) ? n : 0;
+}
+
+/** Zbir kolone UKUPNO po mjesecima (niz od 12). */
+function ARH_zbiroviPoMjesecima(rows, ukupnoIdx) {
+  const z = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  rows.forEach(function (r) {
+    const d = ARH_datumReda(r[0]);
+    if (d) z[d.m] += ARH_broj(r[ukupnoIdx]);
+  });
+  return z.map(function (x) { return Math.round(x * 100) / 100; });
+}
+
+/** Poređenje zbirova arhive i baze po mjesecima. */
+function ARH_uporediZbirove(arhiva, baza, tol) {
+  const t = tol == null ? ARHIVA_CFG.TOLERANCIJA : tol;
+  const razlike = [];
+  for (let m = 0; m < 12; m++) {
+    const r = Math.round((arhiva[m] - baza[m]) * 100) / 100;
+    if (Math.abs(r) > t) razlike.push({ mjesec: m + 1, arhiva: arhiva[m], baza: baza[m], razlika: r });
+  }
+  return { ok: razlike.length === 0, razlike: razlike };
+}
+
+/** neradni: lista "MM-DD" (npr. ['01-01','01-02']). */
+function ARH_jeRadniDan(d, neradni) {
+  const dan = d.getDay();
+  if (dan === 0 || dan === 6) return false;
+  const k = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return (neradni || []).indexOf(k) === -1;
+}
+
+function ARH_prviRadniDanJanuara(godina, neradni) {
+  const d = new Date(godina, 0, 1);
+  while (!ARH_jeRadniDan(d, neradni)) d.setDate(d.getDate() + 1);
+  return d;
+}
+
+/**
+ * Da li dnevni okidač treba pokrenuti automatski export prošle godine.
+ * Radi samo u januaru, na radni dan, ako prošla godina nije arhivirana i ne radi drugi posao.
+ * Ako prvi radni dan propadne (greška), pokušava se idući radni dan.
+ */
+function ARH_trebaAutoExport(sada, registar, neradni, jobRadi) {
+  const godina = sada.getFullYear() - 1;
+  if (sada.getMonth() !== 0) return { pokreni: false, godina: godina, razlog: 'nije januar' };
+  if (!ARH_jeRadniDan(sada, neradni)) return { pokreni: false, godina: godina, razlog: 'nije radni dan' };
+  if (registar && registar[String(godina)]) return { pokreni: false, godina: godina, razlog: 'već arhivirano' };
+  if (jobRadi) return { pokreni: false, godina: godina, razlog: 'export već radi' };
+  return { pokreni: true, godina: godina, razlog: 'prvi radni dan bez arhive' };
+}
+
+/** Prepoznaje folder "Odjeli 2026" / "ODJELI 2026" / "2026 ODJELI". */
+function ARH_jeFolderOdjelaGodine(naziv, godina) {
+  const n = String(naziv || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return n === 'odjeli ' + godina || n === godina + ' odjeli';
+}
+
+// ---------- Registar arhiva ----------
+
+function ARH_registar() {
+  try {
+    return JSON.parse(PropertiesService.getScriptProperties().getProperty(ARHIVA_CFG.REGISTAR_PROP) || '{}') || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function ARH_sacuvajRegistar_(r) {
+  PropertiesService.getScriptProperties().setProperty(ARHIVA_CFG.REGISTAR_PROP, JSON.stringify(r));
+}
+
+/** ID arhive za godinu ili null. Kasnije koristi getBazaSpreadsheet(year). */
+function getArhivaId(godina) {
+  const e = ARH_registar()[String(godina)];
+  if (!e) return null;
+  return typeof e === 'string' ? e : (e.id || null);
+}
+
+// ---------- Posao (job) ----------
+
+function ARH_ucitajJob_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(ARHIVA_CFG.JOB_PROP) || 'null'); }
+  catch (e) { return null; }
+}
+
+function ARH_sacuvajJob_(job) {
+  const p = PropertiesService.getScriptProperties();
+  if (job) p.setProperty(ARHIVA_CFG.JOB_PROP, JSON.stringify(job));
+  else p.deleteProperty(ARHIVA_CFG.JOB_PROP);
+}
+
+function ARH_jobRadi_(job) {
+  return !!job && (Date.now() - (job.zadnjiNapredak || job.start || 0)) < ARHIVA_CFG.JOB_ZASTARIO_MS;
+}
+
+function ARH_folderArhive_() {
+  const parents = DriveApp.getFileById(BAZA_PODATAKA_ID).getParents();
+  const parent = parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
+  const it = parent.getFoldersByName(ARHIVA_CFG.FOLDER_NAZIV);
+  return it.hasNext() ? it.next() : parent.createFolder(ARHIVA_CFG.FOLDER_NAZIV);
+}
+
+/** Fajlovi odjela: radni folder + "Odjeli <godina>" (kao podfolder radnog ili pored njega). */
+function ARH_fajloviOdjela_(godina) {
+  const radni = DriveApp.getFolderById(ODJELI_FOLDER_ID);
+  const folderi = [{ f: radni, naziv: radni.getName() }];
+  const kandidati = [radni];
+  const rp = radni.getParents();
+  while (rp.hasNext()) kandidati.push(rp.next());
+  kandidati.forEach(function (k) {
+    const sub = k.getFolders();
+    while (sub.hasNext()) {
+      const s = sub.next();
+      if (ARH_jeFolderOdjelaGodine(s.getName(), godina) && !folderi.some(function (x) { return x.f.getId() === s.getId(); })) {
+        folderi.push({ f: s, naziv: s.getName() });
+      }
+    }
+  });
+  const vidjeni = {};
+  const fajlovi = [];
+  folderi.forEach(function (x) {
+    const it = x.f.getFilesByType(MimeType.GOOGLE_SHEETS);
+    while (it.hasNext()) {
+      const file = it.next();
+      if (vidjeni[file.getId()]) continue;
+      vidjeni[file.getId()] = true;
+      fajlovi.push(file.getId());
+    }
+  });
+  return { fajlovi: fajlovi, folderi: folderi.map(function (x) { return x.naziv; }) };
+}
+
+function ARH_zaglavlje_(baza, naziv, rezervni) {
+  const sh = baza.getSheetByName(naziv);
+  if (sh && sh.getLastColumn() > 0) return sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  return rezervni;
+}
+
+/**
+ * Pokreće export godine. Vraća stanje posla. Ne čeka kraj: obrada ide u triggeru ARH_nastavi.
+ * pokrenuo: korisničko ime ili 'auto'.
+ */
+function ARH_pokreniExport(godina, pokrenuo) {
+  godina = parseInt(godina, 10);
+  const tekuca = new Date().getFullYear();
+  if (!godina || godina >= tekuca) throw new Error('Može se arhivirati samo završena godina (prije ' + tekuca + ').');
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Drugi proces radi, pokušaj ponovo za minut.');
+  try {
+    const stari = ARH_ucitajJob_();
+    if (ARH_jobRadi_(stari)) return { uToku: true, job: stari };
+    if (stari && stari.ssId) {
+      try { DriveApp.getFileById(stari.ssId).setTrashed(true); } catch (e) { /* zaglavljeni pokušaj */ }
+    }
+
+    const izvori = ARH_fajloviOdjela_(godina);
+    const baza = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = SpreadsheetApp.create('ARHIVA ' + godina + ' (u izradi)');
+    const file = DriveApp.getFileById(ss.getId());
+    file.moveTo(ARH_folderArhive_());
+
+    const shP = ss.getSheets()[0];
+    shP.setName('INDEKS_PRIMKA');
+    const hP = ARH_zaglavlje_(baza, 'INDEKS_PRIMKA', ['DATUM', 'PRIMAČ', 'ODJEL', 'RADILIŠTE', 'IZVOĐAČ', 'POSLOVOĐA'].concat(SORTIMENTI_NAZIVI));
+    shP.getRange(1, 1, 1, hP.length).setValues([hP]);
+    const shO = ss.insertSheet('INDEKS_OTPREMA');
+    const hO = ARH_zaglavlje_(baza, 'INDEKS_OTPREMA', ['DATUM', 'OTPREMAČ', 'KUPAC', 'ODJEL', 'RADILIŠTE', 'IZVOĐAČ', 'POSLOVOĐA'].concat(SORTIMENTI_NAZIVI));
+    shO.getRange(1, 1, 1, hO.length).setValues([hO]);
+
+    const job = {
+      godina: godina, ssId: ss.getId(), fajlovi: izvori.fajlovi, folderi: izvori.folderi,
+      idx: 0, redoviP: 0, redoviO: 0, odjeli: 0, greske: [],
+      pokrenuo: pokrenuo || 'nepoznato', start: Date.now(), zadnjiNapredak: Date.now()
+    };
+    ARH_sacuvajJob_(job);
+    ARH_zakaziNastavak_();
+    return { uToku: true, job: ARH_jobSazetak_(job) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function ARH_zakaziNastavak_() {
+  ARH_obrisiTriggere_('ARH_nastavi');
+  ScriptApp.newTrigger('ARH_nastavi').timeBased().after(30 * 1000).create();
+}
+
+function ARH_obrisiTriggere_(fn) {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === fn) ScriptApp.deleteTrigger(t);
+  });
+}
+
+function ARH_dodajRedove_(sheet, rows, sirina) {
+  if (!rows.length) return;
+  const norm = rows.map(function (r) {
+    if (r.length > sirina) return r.slice(0, sirina);
+    if (r.length < sirina) return r.concat(new Array(sirina - r.length).fill(''));
+    return r;
+  });
+  sheet.getRange(sheet.getLastRow() + 1, 1, norm.length, sirina).setValues(norm);
+}
+
+/** Trigger: obrađuje fajlove odjela dok ima vremena, pa zakaže nastavak ili završi. */
+function ARH_nastavi() {
+  const pocetak = Date.now();
+  ARH_obrisiTriggere_('ARH_nastavi');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) { ARH_zakaziNastavak_(); return; }
+  let job;
+  try {
+    job = ARH_ucitajJob_();
+    if (!job) return;
+    const ss = SpreadsheetApp.openById(job.ssId);
+    const shP = ss.getSheetByName('INDEKS_PRIMKA');
+    const shO = ss.getSheetByName('INDEKS_OTPREMA');
+    const wP = shP.getLastColumn(), wO = shO.getLastColumn();
+
+    while (job.idx < job.fajlovi.length) {
+      if (Date.now() - pocetak > ARHIVA_CFG.BUDZET_MS) {
+        ARH_sacuvajJob_(job);
+        ARH_zakaziNastavak_();
+        return;
+      }
+      const id = job.fajlovi[job.idx];
+      try {
+        const res = IDX_readOneFileBoth_(id);
+        const p = ARH_filtrirajGodinu(res.primka, job.godina);
+        const o = ARH_filtrirajGodinu(res.otprema, job.godina);
+        ARH_dodajRedove_(shP, p, wP);
+        ARH_dodajRedove_(shO, o, wO);
+        job.redoviP += p.length;
+        job.redoviO += o.length;
+        if (p.length || o.length) job.odjeli++;
+      } catch (e) {
+        job.greske.push(id + ': ' + String(e).slice(0, 150));
+      }
+      job.idx++;
+      job.zadnjiNapredak = Date.now();
+      ARH_sacuvajJob_(job);
+    }
+    ARH_zavrsi_(job, ss);
+  } catch (e) {
+    Logger.log('ARHIVA greška: ' + e);
+    if (job) { job.greske.push('Prekid: ' + String(e).slice(0, 200)); ARH_sacuvajJob_(job); }
+    // Pokušaj ponovo, ali ne vječno: posao bez napretka 3 h se napušta (auto okidač ga
+    // idući radni dan pokreće ispočetka, a ručni export čisti nedovršeni fajl).
+    if (job && ARH_jobRadi_(job)) ARH_zakaziNastavak_();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function ARH_kopirajListVrijednosti_(izvor, cilj, naziv) {
+  const sh = izvor.getSheetByName(naziv);
+  if (!sh || sh.getLastRow() < 1 || sh.getLastColumn() < 1) return false;
+  const vals = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
+  const t = cilj.insertSheet(naziv);
+  t.getRange(1, 1, vals.length, vals[0].length).setValues(vals);
+  return true;
+}
+
+function ARH_zbiroviLista_(sheet, godina, ukupnoIdx) {
+  if (!sheet || sheet.getLastRow() < 2) return [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
+  return ARH_zbiroviPoMjesecima(ARH_filtrirajGodinu(rows, godina), ukupnoIdx);
+}
+
+function ARH_zavrsi_(job, ss) {
+  const g = job.godina;
+  const baza = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const shP = ss.getSheetByName('INDEKS_PRIMKA');
+  const shO = ss.getSheetByName('INDEKS_OTPREMA');
+  [shP, shO].forEach(function (sh) {
+    if (sh.getLastRow() > 1) {
+      sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).sort({ column: 1, ascending: true });
+      sh.getRange(2, 1, sh.getLastRow() - 1, 1).setNumberFormat('dd.mm.yyyy');
+    }
+    sh.setFrozenRows(1);
+  });
+
+  const kopirani = ARHIVA_CFG.LISTOVI_KOPIJA.filter(function (n) { return ARH_kopirajListVrijednosti_(baza, ss, n); });
+
+  // Kontrola: zbirovi arhive (iz fajlova odjela) naspram INDEKS-a u bazi
+  const zP = ARH_zbiroviLista_(shP, g, ARHIVA_CFG.UKUPNO_PRIMKA);
+  const zO = ARH_zbiroviLista_(shO, g, ARHIVA_CFG.UKUPNO_OTPREMA);
+  const bP = ARH_zbiroviLista_(baza.getSheetByName('INDEKS_PRIMKA'), g, PRIMKA_COL.UKUPNO);
+  const bO = ARH_zbiroviLista_(baza.getSheetByName('INDEKS_OTPREMA'), g, OTPREMA_COL.UKUPNO);
+  const pP = ARH_uporediZbirove(zP, bP);
+  const pO = ARH_uporediZbirove(zO, bO);
+  const ok = pP.ok && pO.ok && job.greske.length === 0;
+  const suma = function (a) { return Math.round(a.reduce(function (s, x) { return s + x; }, 0) * 100) / 100; };
+  const sada = new Date();
+  const datumTxt = Utilities.formatDate(sada, 'Europe/Sarajevo', 'dd.MM.yyyy HH:mm');
+
+  const info = ss.insertSheet('ARHIVA_INFO', 0);
+  const red = [
+    ['ARHIVA GODINE', g],
+    ['Napravljeno', datumTxt],
+    ['Pokrenuo', job.pokrenuo],
+    ['Izvor', 'Fajlovi odjela: ' + job.folderi.join(', ')],
+    ['Fajlova pregledano', job.fajlovi.length],
+    ['Odjela sa podacima ' + g, job.odjeli],
+    ['Redova sječe (primka)', job.redoviP],
+    ['Redova otpreme', job.redoviO],
+    ['Ukupno sječa m³', suma(zP)],
+    ['Ukupno otprema m³', suma(zO)],
+    ['Kopirani listovi', kopirani.join(', ') || '—'],
+    ['Provjera sa INDEKS-om', ok ? 'OK — zbirovi se slažu' : 'UPOZORENJE — vidi ispod'],
+    ['', ''],
+    ['Mjesec', 'Sječa arhiva', 'Sječa INDEKS', 'Otprema arhiva', 'Otprema INDEKS']
+  ];
+  info.getRange(1, 1, red.length - 1, 2).setValues(red.slice(0, -1));
+  info.getRange(red.length, 1, 1, 5).setValues([red[red.length - 1]]);
+  const mj = [];
+  for (let m = 0; m < 12; m++) mj.push([m + 1, zP[m], bP[m], zO[m], bO[m]]);
+  info.getRange(red.length + 1, 1, 12, 5).setValues(mj);
+  if (job.greske.length) {
+    const r0 = red.length + 14;
+    info.getRange(r0, 1).setValue('Greške pri čitanju fajlova');
+    info.getRange(r0 + 1, 1, job.greske.length, 1).setValues(job.greske.map(function (x) { return [x]; }));
+  }
+  info.getRange(1, 1, red.length, 1).setFontWeight('bold');
+  info.autoResizeColumns(1, 5);
+
+  // Zaštita: u arhivi uređuje samo vlasnik
+  ss.getSheets().forEach(function (sh) {
+    try {
+      const p = sh.protect().setDescription('Arhiva ' + g + ' — samo za čitanje');
+      p.removeEditors(p.getEditors());
+      if (p.canDomainEdit()) p.setDomainEdit(false);
+    } catch (e) { Logger.log('Zaštita lista ' + sh.getName() + ': ' + e); }
+  });
+
+  const registar = ARH_registar();
+  const folder = ARH_folderArhive_();
+  const stariUnos = registar[String(g)];
+  const datumKratko = Utilities.formatDate(sada, 'Europe/Sarajevo', 'dd.MM.yyyy');
+  if (stariUnos) {
+    const staro = typeof stariUnos === 'string' ? { id: stariUnos } : stariUnos;
+    [staro.id, staro.xlsxId].forEach(function (id) {
+      if (!id) return;
+      try {
+        const f = DriveApp.getFileById(id);
+        f.setName(f.getName().replace(/(\.xlsx)?$/, ' (zamijenjeno ' + datumKratko + ')$1'));
+      } catch (e) { /* stari fajl obrisan ručno */ }
+    });
+  }
+  ss.rename('ARHIVA ' + g);
+  SpreadsheetApp.flush();
+
+  let xlsxId = null;
+  try {
+    const url = 'https://docs.google.com/spreadsheets/d/' + ss.getId() + '/export?format=xlsx';
+    const blob = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } })
+      .getBlob().setName('ARHIVA ' + g + '.xlsx');
+    xlsxId = folder.createFile(blob).getId();
+  } catch (e) {
+    job.greske.push('xlsx kopija nije napravljena: ' + String(e).slice(0, 150));
+  }
+
+  registar[String(g)] = {
+    id: ss.getId(), xlsxId: xlsxId, datum: datumTxt, pokrenuo: job.pokrenuo,
+    redoviP: job.redoviP, redoviO: job.redoviO, sjeca: suma(zP), otprema: suma(zO),
+    provjeraOk: ok, razlike: pP.razlike.length + pO.razlike.length, greske: job.greske.length
+  };
+  ARH_sacuvajRegistar_(registar);
+  ARH_sacuvajJob_(null);
+  try { invalidateAllCache(); } catch (e) { /* keš nije kritičan */ }
+
+  ARH_posaljiIzvjestaj_(g, registar[String(g)], pP, pO, job.greske, ss.getUrl());
+}
+
+function ARH_posaljiIzvjestaj_(g, unos, pP, pO, greske, url) {
+  try {
+    const email = PropertiesService.getScriptProperties().getProperty('ARHIVA_EMAIL') ||
+      DriveApp.getFileById(BAZA_PODATAKA_ID).getOwner().getEmail();
+    if (!email) return;
+    const linije = [
+      'Arhiva ' + g + ' je napravljena ' + unos.datum + ' (pokrenuo: ' + unos.pokrenuo + ').',
+      'Sječa: ' + unos.sjeca + ' m³ (' + unos.redoviP + ' redova), otprema: ' + unos.otprema + ' m³ (' + unos.redoviO + ' redova).',
+      unos.provjeraOk ? 'Provjera sa INDEKS-om: OK.' : 'UPOZORENJE: zbirovi se ne slažu sa INDEKS-om ili je bilo grešaka — vidi list ARHIVA_INFO.'
+    ];
+    pP.razlike.concat(pO.razlike).forEach(function (r) {
+      linije.push('  mjesec ' + r.mjesec + ': arhiva ' + r.arhiva + ', INDEKS ' + r.baza + ' (razlika ' + r.razlika + ')');
+    });
+    greske.forEach(function (x) { linije.push('  greška: ' + x); });
+    linije.push('', url);
+    MailApp.sendEmail(email, (unos.provjeraOk ? '✅' : '⚠️') + ' Arhiva ' + g + ' — Šumarija', linije.join('\n'));
+  } catch (e) {
+    Logger.log('ARHIVA email nije poslan: ' + e);
+  }
+}
+
+function ARH_jobSazetak_(job) {
+  if (!job) return null;
+  return {
+    godina: job.godina, obradjeno: job.idx, ukupno: job.fajlovi.length,
+    redoviP: job.redoviP, redoviO: job.redoviO, greske: job.greske.length,
+    pokrenuo: job.pokrenuo, start: job.start
+  };
+}
+
+// ---------- Okidači ----------
+
+/** Dnevni trigger u 22:00 — automatski export prošle godine prvog radnog dana u januaru. */
+function ARH_autoProvjera() {
+  const job = ARH_ucitajJob_();
+  const odluka = ARH_trebaAutoExport(new Date(), ARH_registar(), ARHIVA_NERADNI_DANI, ARH_jobRadi_(job));
+  Logger.log('ARHIVA auto: ' + JSON.stringify(odluka));
+  if (odluka.pokreni) ARH_pokreniExport(odluka.godina, 'auto');
+}
+
+/** Jednokratno pokrenuti iz Apps Script editora. */
+function setupArhivaTrigger() {
+  ARH_obrisiTriggere_('ARH_autoProvjera');
+  ScriptApp.newTrigger('ARH_autoProvjera').timeBased().atHour(ARHIVA_CFG.SAT_OKIDACA).everyDays(1)
+    .inTimezone('Europe/Sarajevo').create();
+  const g = new Date().getFullYear();
+  Logger.log('Arhiva: dnevni okidač u ' + ARHIVA_CFG.SAT_OKIDACA + ':00. Export ' + g + ' će se pokrenuti ' +
+    Utilities.formatDate(ARH_prviRadniDanJanuara(g + 1, ARHIVA_NERADNI_DANI), 'Europe/Sarajevo', 'dd.MM.yyyy'));
+}
+
+/** Probni export prošle godine (iz editora), npr. 2025 dok je tekuća 2026. */
+function ARHIVA_PROBNI_EXPORT() {
+  const r = ARH_pokreniExport(new Date().getFullYear() - 1, 'editor (probno)');
+  Logger.log(JSON.stringify(r));
+}
+
+// ---------- API ----------
+
+function handleArhivaGodine(username, password) {
+  const user = verifyUser(username, password);
+  if (!user) return createJsonResponse({ error: 'Invalid credentials' }, false);
+  const r = ARH_registar();
+  const lista = Object.keys(r).sort().reverse().map(function (g) {
+    const e = typeof r[g] === 'string' ? { id: r[g] } : r[g];
+    return {
+      godina: parseInt(g, 10), datum: e.datum || '', pokrenuo: e.pokrenuo || '',
+      redoviP: e.redoviP || 0, redoviO: e.redoviO || 0, sjeca: e.sjeca || 0, otprema: e.otprema || 0,
+      provjeraOk: e.provjeraOk !== false
+    };
+  });
+  return createJsonResponse({ success: true, arhive: lista, tekuca: new Date().getFullYear() }, true);
+}
+
+function ARH_jeAdmin_(username, password) {
+  const user = verifyUser(username, password);
+  return !!user && String(user.tip || '').toLowerCase() === 'admin';
+}
+
+function handleArhivaExport(year, username, password) {
+  if (!ARH_jeAdmin_(username, password)) return createJsonResponse({ error: 'Samo admin može pokrenuti arhiviranje' }, false);
+  try {
+    const r = ARH_pokreniExport(year, username);
+    return createJsonResponse({ success: true, uToku: r.uToku, job: ARH_jobSazetak_(r.job) || r.job }, true);
+  } catch (e) {
+    return createJsonResponse({ error: String(e.message || e) }, false);
+  }
+}
+
+function handleArhivaStatus(username, password) {
+  if (!ARH_jeAdmin_(username, password)) return createJsonResponse({ error: 'Samo admin' }, false);
+  const job = ARH_ucitajJob_();
+  return createJsonResponse({
+    success: true, job: ARH_jobSazetak_(job), radi: ARH_jobRadi_(job), registar: ARH_registar(),
+    autoExport: Utilities.formatDate(ARH_prviRadniDanJanuara(new Date().getFullYear() + 1, ARHIVA_NERADNI_DANI), 'Europe/Sarajevo', 'dd.MM.yyyy') + ' u ' + ARHIVA_CFG.SAT_OKIDACA + ':00'
+  }, true);
+}

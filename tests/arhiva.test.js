@@ -1,0 +1,261 @@
+/**
+ * Tests za arhivu godine (apps-script/arhiva.gs)
+ * Čiste funkcije se izvršavaju direktno iz .gs fajla; export se simulira lažnim
+ * Apps Script servisima (Drive/Sheets/Properties) da se provjeri cijeli tok.
+ */
+'use strict';
+
+const { test, describe } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'arhiva.gs'), 'utf8');
+
+function ucitaj(extra) {
+  const ctx = vm.createContext(Object.assign({ console, Date, Math, JSON, String, Number, Object, Array, isFinite, parseInt, parseFloat, isNaN }, extra || {}));
+  // const/let iz .gs nisu svojstva konteksta — izvezi ih eksplicitno
+  vm.runInContext(SRC + '\n;this.ARHIVA_CFG = ARHIVA_CFG;', ctx);
+  return ctx;
+}
+
+const A = ucitaj();
+const NERADNI = ['01-01', '01-02'];
+
+describe('ARH_datumReda', () => {
+  test('Date objekat', () => assert.deepEqual({ ...A.ARH_datumReda(new Date(2026, 11, 31)) }, { g: 2026, m: 11 }));
+  test('string dd.mm.yyyy', () => assert.deepEqual({ ...A.ARH_datumReda('05.03.2026') }, { g: 2026, m: 2 }));
+  test('string dd/mm/yyyy ne zamjenjuje dan i mjesec', () => assert.deepEqual({ ...A.ARH_datumReda('04/10/2025') }, { g: 2025, m: 9 }));
+  test('nevažeće vrijednosti', () => {
+    assert.equal(A.ARH_datumReda(''), null);
+    assert.equal(A.ARH_datumReda('DATUM'), null);
+    assert.equal(A.ARH_datumReda('01.13.2026'), null);
+    assert.equal(A.ARH_datumReda(new Date(NaN)), null);
+  });
+});
+
+describe('ARH_filtrirajGodinu i zbirovi', () => {
+  const rows = [
+    [new Date(2025, 11, 31), 'X', ...Array(23).fill(0), 10],
+    [new Date(2026, 0, 2), 'X', ...Array(23).fill(0), 5],
+    ['15.01.2026', 'X', ...Array(23).fill(0), '2,5'],
+    ['31.12.2026', 'X', ...Array(23).fill(0), 7.25],
+    [new Date(2027, 0, 4), 'X', ...Array(23).fill(0), 99]
+  ];
+  test('samo redovi tražene godine (odjel kroz dvije godine)', () => {
+    assert.equal(A.ARH_filtrirajGodinu(rows, 2026).length, 3);
+    assert.equal(A.ARH_filtrirajGodinu(rows, 2025).length, 1);
+  });
+  test('zbir UKUPNO po mjesecima', () => {
+    const z = A.ARH_zbiroviPoMjesecima(A.ARH_filtrirajGodinu(rows, 2026), 25);
+    assert.equal(z[0], 7.5);
+    assert.equal(z[11], 7.25);
+    assert.equal(z.length, 12);
+  });
+  test('poređenje zbirova', () => {
+    const a = [1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    assert.equal(A.ARH_uporediZbirove(a, a.slice()).ok, true);
+    const b = a.slice(); b[1] = 2.005;
+    assert.equal(A.ARH_uporediZbirove(a, b).ok, true, 'tolerancija zaokruživanja');
+    b[2] = 4;
+    const r = A.ARH_uporediZbirove(a, b);
+    assert.equal(r.ok, false);
+    assert.equal(r.razlike[0].mjesec, 3);
+    assert.equal(r.razlike[0].razlika, -1);
+  });
+});
+
+describe('radni dan i okidač', () => {
+  test('prvi radni dan januara 2027 je ponedjeljak 4.1.', () => {
+    const d = A.ARH_prviRadniDanJanuara(2027, NERADNI);
+    assert.equal(d.getDate(), 4);
+    assert.equal(d.getDay(), 1);
+  });
+  test('prvi radni dan januara 2026 je ponedjeljak 5.1. (1. i 2. praznik, vikend)', () => {
+    assert.equal(A.ARH_prviRadniDanJanuara(2026, NERADNI).getDate(), 5);
+  });
+  test('prvi radni dan januara 2025 je petak 3.1.', () => {
+    assert.equal(A.ARH_prviRadniDanJanuara(2025, NERADNI).getDate(), 3);
+  });
+  test('okidač ne radi prije prvog radnog dana', () => {
+    for (const dan of [1, 2, 3]) {
+      assert.equal(A.ARH_trebaAutoExport(new Date(2027, 0, dan, 22), {}, NERADNI, false).pokreni, false, 'dan ' + dan);
+    }
+  });
+  test('okidač pokreće export 2026 na 4.1.2027', () => {
+    const r = A.ARH_trebaAutoExport(new Date(2027, 0, 4, 22), {}, NERADNI, false);
+    assert.equal(r.pokreni, true);
+    assert.equal(r.godina, 2026);
+  });
+  test('ne ponavlja se kad arhiva postoji, ni dok posao radi', () => {
+    assert.equal(A.ARH_trebaAutoExport(new Date(2027, 0, 5, 22), { 2026: { id: 'x' } }, NERADNI, false).pokreni, false);
+    assert.equal(A.ARH_trebaAutoExport(new Date(2027, 0, 5, 22), {}, NERADNI, true).pokreni, false);
+  });
+  test('ako prvi dan propadne, pokušava idući radni dan', () => {
+    assert.equal(A.ARH_trebaAutoExport(new Date(2027, 0, 5, 22), {}, NERADNI, false).pokreni, true);
+  });
+  test('van januara ništa', () => {
+    assert.equal(A.ARH_trebaAutoExport(new Date(2027, 1, 1, 22), {}, NERADNI, false).pokreni, false);
+    assert.equal(A.ARH_trebaAutoExport(new Date(2026, 11, 31, 22), {}, NERADNI, false).pokreni, false);
+  });
+  test('naziv foldera "Odjeli 2026"', () => {
+    assert.equal(A.ARH_jeFolderOdjelaGodine('Odjeli 2026', 2026), true);
+    assert.equal(A.ARH_jeFolderOdjelaGodine('ODJELI  2026', 2026), true);
+    assert.equal(A.ARH_jeFolderOdjelaGodine('2026 ODJELI', 2026), true);
+    assert.equal(A.ARH_jeFolderOdjelaGodine('Odjeli 2025', 2026), false);
+    assert.equal(A.ARH_jeFolderOdjelaGodine('ODJELI', 2026), false);
+  });
+});
+
+// ---------- Simulacija cijelog exporta lažnim servisima ----------
+
+function lazniSheet(naziv, vals) {
+  const s = {
+    naziv, vals: vals ? vals.map(r => r.slice()) : [],
+    getName: () => s.naziv, setName: n => { s.naziv = n; return s; },
+    getLastRow: () => s.vals.length,
+    getLastColumn: () => s.vals.reduce((m, r) => Math.max(m, r.length), 0),
+    getRange(r, c, nr, nc) {
+      if (typeof r === 'string') return { getValue: () => '' };
+      nr = nr || 1; nc = nc || 1;
+      return {
+        getValues: () => s.vals.slice(r - 1, r - 1 + nr).map(row => { const x = row.slice(c - 1, c - 1 + nc); while (x.length < nc) x.push(''); return x; }),
+        setValues(v) { v.forEach((row, i) => { s.vals[r - 1 + i] = s.vals[r - 1 + i] || []; row.forEach((x, j) => { s.vals[r - 1 + i][c - 1 + j] = x; }); }); return this; },
+        setValue(x) { this.setValues([[x]]); return this; },
+        sort() { const body = s.vals.slice(r - 1, r - 1 + nr).sort((a, b) => +a[0] - +b[0]); s.vals.splice(r - 1, nr, ...body); return this; },
+        setNumberFormat() { return this; }, setFontWeight() { return this; }
+      };
+    },
+    getDataRange: () => ({ getValues: () => s.vals.map(r => r.slice()) }),
+    setFrozenRows() {}, autoResizeColumns() {},
+    protect: () => ({ setDescription() { return this; }, removeEditors() {}, getEditors: () => [], canDomainEdit: () => false })
+  };
+  return s;
+}
+
+function lazniSpreadsheet(id, ime, listovi) {
+  const ss = {
+    id, ime, listovi: listovi || [],
+    getId: () => ss.id, getName: () => ss.ime, rename: n => { ss.ime = n; }, getUrl: () => 'https://x/' + ss.id,
+    getSheets: () => ss.listovi,
+    getSheetByName: n => ss.listovi.find(s => s.naziv === n) || null,
+    insertSheet(n, idx) { const s = lazniSheet(n); if (idx === 0) ss.listovi.unshift(s); else ss.listovi.push(s); return s; }
+  };
+  return ss;
+}
+
+const hdrP = ['DATUM', 'PRIMAČ', 'ODJEL', 'RAD', 'IZV', 'POSL', ...Array(20).fill('S')];
+const hdrO = ['DATUM', 'OTPREMAČ', 'KUPAC', 'ODJEL', 'RAD', 'IZV', 'POSL', ...Array(20).fill('S')];
+const pRed = (d, kol) => [d, 'P', 'ODJ', 'R', 'I', 'PO', ...Array(19).fill(0), kol];
+const oRed = (d, kol) => [d, 'O', 'K', 'ODJ', 'R', 'I', 'PO', ...Array(19).fill(0), kol];
+
+function simulacija({ fajlovi, indeksP, indeksO, registar }) {
+  const props = { ARHIVE_GODINA: JSON.stringify(registar || {}) };
+  const baza = lazniSpreadsheet('BAZA', 'BAZA', [
+    lazniSheet('INDEKS_PRIMKA', [hdrP, ...indeksP]),
+    lazniSheet('INDEKS_OTPREMA', [hdrO, ...indeksO]),
+    lazniSheet('DINAMIKA', [['MJ', 'PLAN'], ['Januar', 100]])
+  ]);
+  const files = {};
+  const kreirani = [];
+  let triggeri = [];
+  const mail = [];
+  const mkFile = (id, ime) => { files[id] = { id, ime, getId: () => id, getName: () => files[id].ime, setName(n) { files[id].ime = n; }, moveTo() {}, setTrashed() { files[id].trash = true; }, getParents: () => it([folderBaze]), getOwner: () => ({ getEmail: () => 'owner@x' }) }; return files[id]; };
+  const it = arr => { let i = 0; return { hasNext: () => i < arr.length, next: () => arr[i++] }; };
+  const folder = (id, ime, fileIds, subs) => ({ getId: () => id, getName: () => ime, getFilesByType: () => it(fileIds.map(f => files[f] || mkFile(f, f))), getFolders: () => it(subs || []), getParents: () => it([folderBaze]), getFoldersByName: n => it(n === 'ARHIVA' ? [folderArhive] : []), createFolder: () => folderArhive, createFile: b => mkFile('XLSX', b.ime) });
+  const folderArhive = folder('ARH', 'ARHIVA', []);
+  const odjeli2026 = folder('O26', 'Odjeli ' + (new Date().getFullYear() - 1), fajlovi.filter(f => f.uStarom).map(f => f.id));
+  const radni = folder('RADNI', 'ODJELI', fajlovi.filter(f => !f.uStarom).map(f => f.id), [odjeli2026]);
+  const folderBaze = folder('ROOT', 'ŠUMARIJA', [], [radni]);
+  folderBaze.getFoldersByName = n => it(n === 'ARHIVA' ? [folderArhive] : []);
+  let ssBroj = 0;
+
+  const ctx = ucitaj({
+    BAZA_PODATAKA_ID: 'BAZA', ODJELI_FOLDER_ID: 'RADNI', ARHIVA_NERADNI_DANI: NERADNI,
+    SORTIMENTI_NAZIVI: Array(20).fill('S'), PRIMKA_COL: { UKUPNO: 25 }, OTPREMA_COL: { UKUPNO: 26 },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    DriveApp: { getFileById: id => files[id] || mkFile(id, id), getFolderById: id => ({ RADNI: radni }[id]), getRootFolder: () => folderBaze },
+    SpreadsheetApp: {
+      openById: id => id === 'BAZA' ? baza : kreirani.find(s => s.id === id),
+      create: ime => { const ss = lazniSpreadsheet('SS' + (++ssBroj), ime, [lazniSheet('Sheet1')]); kreirani.push(ss); mkFile(ss.id, ime); return ss; },
+      flush() {}
+    },
+    MimeType: { GOOGLE_SHEETS: 'gs' },
+    ScriptApp: {
+      getProjectTriggers: () => triggeri, deleteTrigger: t => { triggeri = triggeri.filter(x => x !== t); },
+      newTrigger: fn => ({ timeBased: () => ({ after: () => ({ create: () => { triggeri.push({ getHandlerFunction: () => fn }); } }) }) }),
+      getOAuthToken: () => 't'
+    },
+    UrlFetchApp: { fetch: () => ({ getBlob: () => ({ setName(n) { this.ime = n; return this; } }) }) },
+    Utilities: { formatDate: (d) => d.toISOString().slice(0, 10) },
+    MailApp: { sendEmail: (to, subj, body) => mail.push({ to, subj, body }) },
+    Logger: { log() {} },
+    invalidateAllCache() {},
+    IDX_readOneFileBoth_: id => { const f = fajlovi.find(x => x.id === id); return { primka: f.primka.map(r => r.slice()), otprema: f.otprema.map(r => r.slice()) }; }
+  });
+  return { ctx, props, kreirani, mail, files, triggeri: () => triggeri };
+}
+
+describe('export (simulacija)', () => {
+  // Arhivira se uvijek završena godina — testovi rade na prošloj godini od danas
+  const Y = new Date().getFullYear() - 1;
+  const fajlovi = [
+    // odjel kroz dvije godine: ostaje u radnom folderu, ima redove dvije godine
+    { id: 'F1', primka: [pRed(new Date(Y, 4, 10), 10), pRed(new Date(Y + 1, 0, 3), 50)], otprema: [oRed(new Date(Y, 11, 31), 4)] },
+    // završen odjel preseljen u "Odjeli Y"
+    { id: 'F2', uStarom: true, primka: [pRed('02.03.' + Y, 7), pRed(new Date(Y - 1, 5, 1), 99)], otprema: [] }
+  ];
+
+  test('arhiva sadrži samo redove tekuće iz oba foldera i slaže se sa INDEKS-om', () => {
+    const s = simulacija({
+      fajlovi,
+      indeksP: [pRed(new Date(Y, 4, 10), 10), pRed(new Date(Y, 2, 2), 7), pRed(new Date(Y - 1, 5, 1), 99)],
+      indeksO: [oRed(new Date(Y, 11, 31), 4)]
+    });
+    const r = s.ctx.ARH_pokreniExport(Y, 'test');
+    assert.equal(r.uToku, true);
+    assert.equal(s.triggeri().length, 1, 'zakazan nastavak');
+    s.ctx.ARH_nastavi();
+    const reg = JSON.parse(s.props.ARHIVE_GODINA);
+    assert.ok(reg[Y], 'upisano u registar');
+    assert.equal(reg[Y].redoviP, 2);
+    assert.equal(reg[Y].redoviO, 1);
+    assert.equal(reg[Y].sjeca, 17);
+    assert.equal(reg[Y].otprema, 4);
+    assert.equal(reg[Y].provjeraOk, true);
+    assert.equal(reg[Y].xlsxId, 'XLSX');
+    const ss = s.kreirani[0];
+    assert.equal(ss.ime, 'ARHIVA ' + Y);
+    assert.deepEqual(ss.listovi.map(l => l.naziv), ['ARHIVA_INFO', 'INDEKS_PRIMKA', 'INDEKS_OTPREMA', 'DINAMIKA']);
+    assert.equal(s.props.ARHIVA_JOB, undefined, 'posao očišćen');
+    assert.equal(s.mail.length, 1);
+    assert.match(s.mail[0].subj, /✅/);
+  });
+
+  test('razlika sa INDEKS-om se prijavljuje (npr. rebuild nakon preseljenja odjela)', () => {
+    const s = simulacija({ fajlovi, indeksP: [pRed(new Date(Y, 4, 10), 10)], indeksO: [oRed(new Date(Y, 11, 31), 4)] });
+    s.ctx.ARH_pokreniExport(Y, 'test');
+    s.ctx.ARH_nastavi();
+    const reg = JSON.parse(s.props.ARHIVE_GODINA);
+    assert.equal(reg[Y].provjeraOk, false);
+    assert.equal(reg[Y].sjeca, 17, 'arhiva ipak ima sve iz fajlova');
+    assert.match(s.mail[0].subj, /⚠️/);
+    assert.match(s.mail[0].body, /mjesec 3/);
+  });
+
+  test('ponovni export zamjenjuje stari i preimenuje ga', () => {
+    const s = simulacija({ fajlovi, indeksP: [], indeksO: [], registar: { [Y]: { id: 'STARI' } } });
+    s.ctx.ARH_pokreniExport(Y, 'admin');
+    s.ctx.ARH_nastavi();
+    assert.match(s.files.STARI.ime, /zamijenjeno/);
+    assert.notEqual(JSON.parse(s.props.ARHIVE_GODINA)[Y].id, 'STARI');
+  });
+
+  test('tekuća i buduća godina se ne mogu arhivirati', () => {
+    const s = simulacija({ fajlovi, indeksP: [], indeksO: [] });
+    const g = new Date().getFullYear();
+    assert.throws(() => s.ctx.ARH_pokreniExport(g, 'x'), /završena godina/);
+  });
+});
