@@ -523,3 +523,44 @@ function handleArhivaStatus(username, password) {
     autoExport: Utilities.formatDate(ARH_prviRadniDanJanuara(new Date().getFullYear() + 1, ARHIVA_NERADNI_DANI), 'Europe/Sarajevo', 'dd.MM.yyyy') + ' u ' + ARHIVA_CFG.SAT_OKIDACA + ':00'
   }, true);
 }
+
+// ---------- Čitanje arhive (faza 2) ----------
+// Aplikacija u "modu arhive" šalje parametar arhiva=<GODINA> uz svaki zahtjev.
+// doGet tada postavi ARH_ZAHTJEV_GODINA, a svi handleri dobiju arhivu preko
+// getBazaSpreadsheet() (listovi u arhivi se zovu isto kao u bazi). Dozvoljeni su
+// samo putevi koji čitaju — unosi, odobravanja i sinhronizacija se odbijaju.
+
+let ARH_ZAHTJEV_GODINA = null;
+
+const ARH_PUTANJE_ARHIVE = [
+  'login', 'stats', 'dashboard', 'sortimenti', 'primaci', 'otpremaci', 'kupci', 'odjeli',
+  'primac-detail', 'otpremac-detail', 'primac-odjeli', 'otpremac-odjeli', 'odjeli-all',
+  'primac-detail-admin', 'primac-odjeli-admin', 'get-odjeli-list', 'mjesecni-sortimenti',
+  'primaci-daily', 'otpremaci-daily', 'daily-chart', 'stanje-odjela', 'primaci-by-radiliste',
+  'otpremaci-by-radiliste', 'primaci-by-izvodjac', 'primaci-sortimenti-by-primac',
+  'otpremaci-sortimenti-by-otpremac', 'primke', 'otpreme', 'get_dinamika', 'stanje-zaliha',
+  'poslovodja-aktivnost', 'poslovodja-radilista', 'arhiva-godine', 'arhiva-status'
+];
+
+/** Vraća null ako je zahtjev u redu (i postavlja godinu arhive), inače poruku greške. */
+function ARH_pripremiZahtjev(path, arhivaParam) {
+  ARH_ZAHTJEV_GODINA = null;
+  if (arhivaParam == null || arhivaParam === '') return null;
+  const g = parseInt(arhivaParam, 10);
+  if (!g) return 'Neispravna godina arhive';
+  if (ARH_PUTANJE_ARHIVE.indexOf(path) === -1) return 'U arhivi ' + g + ' ovo nije dostupno (samo pregled)';
+  if (!getArhivaId(g)) return 'Arhiva ' + g + ' ne postoji';
+  ARH_ZAHTJEV_GODINA = g;
+  return null;
+}
+
+/** Baza za čitanje: arhiva izabrane godine ili živa baza. */
+function getBazaSpreadsheet() {
+  if (ARH_ZAHTJEV_GODINA) return SpreadsheetApp.openById(getArhivaId(ARH_ZAHTJEV_GODINA));
+  return SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+}
+
+/** Prefiks za server keš da se arhiva i živa godina ne miješaju. */
+function ARH_kesPrefiks() {
+  return ARH_ZAHTJEV_GODINA ? 'arh' + ARH_ZAHTJEV_GODINA + '_' : '';
+}

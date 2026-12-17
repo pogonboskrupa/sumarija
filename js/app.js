@@ -5,7 +5,7 @@
         // scripts/bump-version.sh [minor|major|patch|<verzija>] koja ažurira VERSION, ovu konstantu i
         // ?v=<verzija> uz svaki JS/CSS u index.html (cache-busting). Pravila: minor = novi prikaz/funkcija
         // ili veća izmjena, major = veliki skok, patch = sitna ispravka. Opis ide u CHANGELOG.md.
-        const APP_VERSION = '2.35';
+        const APP_VERSION = '2.36';
         const BUILD_COMMIT = 'pending';
         window.APP_VERSION = APP_VERSION; // dostupno za prikaz u meniju pored "Odjavi se"
 
@@ -313,6 +313,7 @@ try {
         }
 
         function startManifestChecker() {
+            if (window.ARHIVA_GODINA) return; // arhiva se ne mijenja — nema provjere novih podataka
             const now = new Date();
             const dayOfWeek = now.getDay(); // 0=Sunday, 6=Saturday
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
@@ -1528,6 +1529,8 @@ try {
             if (currentPassword) {
                 params.append('password', currentPassword);
             }
+            // Mod arhive (js/arhiva-mod.js): backend čita fajl ARHIVA <GODINA>
+            if (window.ARHIVA_GODINA) params.append('arhiva', window.ARHIVA_GODINA);
             // Add any additional parameters
             for (const [key, value] of Object.entries(additionalParams)) {
                 if (value !== null && value !== undefined) {

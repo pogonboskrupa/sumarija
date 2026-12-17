@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.36
+- Arhiva godine, faza 2 (zahtijeva deploy backenda): u korisničkom meniju "📦 Arhiva godina" — izbor žive godine ili arhive. Arhiva se otvara kao pregled kao na dan 31.12. te godine (svi tabovi rade sa podacima arhive), uz žutu traku i dugme za povratak. Sakriveni su unosi, šihtarice, kubikator, godišnji plan i karte; nema sinhronizacije ni auto-osvježavanja; offline keš arhive je odvojen od žive godine. Admin u istom prozoru vidi termin automatskog exporta i može pokrenuti/ponoviti export prošle godine. Backend: parametar `arhiva`, `getBazaSpreadsheet()` umjesto direktnog otvaranja baze, upis u arhivu se odbija.
+
 ## 2.35
 - Arhiva godine, faza 1 (backend, zahtijeva deploy): novi `apps-script/arhiva.gs`. Prvog radnog dana u januaru u 22:00 automatski se pravi `ARHIVA <GODINA>` (Google Sheets + .xlsx) u folderu ARHIVA pored baze. Podaci se čitaju iz fajlova odjela u radnom folderu i u folderu `Odjeli <GODINA>` (samo redovi te godine, pa odjeli koji se sijeku kroz dvije godine daju samo svoj dio), porede sa INDEKS-om po mjesecima i rezultat šalje emailom. Admin može ponoviti export (stari se preimenuje u "zamijenjeno"). Novi API: `arhiva-godine`, `arhiva-export`, `arhiva-status`. Jednokratno u editoru: `setupArhivaTrigger()`; probni export prošle godine: `ARHIVA_PROBNI_EXPORT()`.
 

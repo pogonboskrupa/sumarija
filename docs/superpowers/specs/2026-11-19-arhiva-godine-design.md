@@ -1,6 +1,6 @@
 # Arhiva godine — dizajn
 
-Datum: 2026-11-19 (dopuna 2026-12-17) · Status: odobreno 2026-12-17 · faza 1 (backend export) urađena u 2.35 · Odabrani pristup: **A** (arhiva kao zaseban Sheets fajl sa izvornim redovima)
+Datum: 2026-11-19 (dopuna 2026-12-17) · Status: odobreno 2026-12-17 · faza 1 (backend export) urađena u 2.35, faza 2 (pregled arhive) u 2.36 · Odabrani pristup: **A** (arhiva kao zaseban Sheets fajl sa izvornim redovima)
 
 ## Namjera i zašto
 Admin na kraju godine (npr. 31.12.) zatvara godinu i dobija trajan, zaključan zapis svih podataka te godine. Taj zapis služi za tri stvari koje je tražio vlasnik:
