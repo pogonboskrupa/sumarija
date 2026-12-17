@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.37
+- Arhiva se prikazuje kao stanje na dan 31.12.: natpisi "Stanje na dan 31.12.GGGG." umjesto vremena osvježavanja, a `STANJE_ZALIHA` u arhivi se pri exportu vraća sa dana exporta na 31.12. (oduzimaju se sječa i otprema iz nove godine, po odjelu i sortimentu; odjeli bez unosa iz nove godine ostaju isti). Zahtijeva deploy `arhiva.gs` i ponovni export (🔁 Ponovi export) da se postojeća arhiva 2025 osvježi.
+
 ## 2.36.1
 - Arhiva: ispravka greške "Cannot read properties of undefined (reading 'length')" pri kliku "Napravi arhivu" (export se pokretao, ali odgovor servera je padao). Zahtijeva deploy `arhiva.gs`.
 
