@@ -30,7 +30,7 @@ function handleDashboard(year, username, password) {
     return createJsonResponse(cached, true);
   }
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
   const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
@@ -162,7 +162,7 @@ function handleSortimenti(year, username, password) {
     return createJsonResponse({ error: "Unauthorized" }, false);
   }
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
   const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
@@ -302,7 +302,7 @@ function handlePrimaci(year, username, password) {
     return createJsonResponse(cached, true);
   }
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
 
   if (!primkaSheet) {
@@ -393,7 +393,7 @@ function handleOtpremaci(year, username, password) {
     return createJsonResponse(cached, true);
   }
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
   if (!otpremaSheet) {
@@ -477,7 +477,7 @@ function handleKupci(year, username, password) {
     return createJsonResponse(cached, true);
   }
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
   if (!otpremaSheet) {
@@ -650,7 +650,7 @@ function handleOdjeli(year, username, password) {
 
   try {
     // PRIMARNI IZVOR: Učitaj podatke iz INDEKS_PRIMKA, INDEKS_OTPREMA i STANJE_ZALIHA
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
     const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
     const stanjeSheet = ss.getSheetByName("STANJE_ZALIHA");
@@ -870,7 +870,7 @@ function handlePrimacDetail(year, username, password) {
   Logger.log('User: ' + userFullName);
   Logger.log('Year: ' + year);
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
 
   if (!primkaSheet) {
@@ -962,7 +962,7 @@ function handleOtpremacDetail(year, username, password) {
   Logger.log('User: ' + userFullName);
   Logger.log('Year: ' + year);
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
   if (!otpremaSheet) {
@@ -1059,7 +1059,7 @@ function handlePrimacOdjeli(year, username, password, limit) {
   Logger.log('User: ' + userFullName);
   Logger.log('Limit: ' + odjeliLimit);
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
 
   if (!primkaSheet) {
@@ -1195,7 +1195,7 @@ function handlePrimacDetailAdmin(year, username, password, primacName) {
   Logger.log('Primac: ' + primacName);
   Logger.log('Year: ' + year);
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
 
   if (!primkaSheet) {
@@ -1288,7 +1288,7 @@ function handlePrimacOdjeliAdmin(year, username, password, primacName, limit) {
   Logger.log('Primac: ' + primacName);
   Logger.log('Limit: ' + odjeliLimit);
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
 
   if (!primkaSheet) {
@@ -1394,7 +1394,7 @@ function handleOtpremacOdjeli(year, username, password, limit) {
   Logger.log('User: ' + userFullName);
   Logger.log('Limit: ' + odjeliLimit);
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
   if (!otpremaSheet) {
@@ -1538,7 +1538,7 @@ function handleAddSjeca(params) {
     Logger.log('Datum: ' + params.datum);
     Logger.log('ImageUrl: ' + (params.imageUrl || 'NONE'));
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     let unosSheet = ss.getSheetByName("PRIMAČ_UNOS");
 
     // Kreiraj PRIMAČ_UNOS sheet ako ne postoji
@@ -1642,7 +1642,7 @@ function handleAddOtprema(params) {
     Logger.log('Datum: ' + params.datum);
     Logger.log('Kupac: ' + params.kupac);
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     let unosSheet = ss.getSheetByName("OTPREMAČ_UNOS");
 
     // Kreiraj OTPREMAČ_UNOS sheet ako ne postoji
@@ -1734,7 +1734,7 @@ function deleteOldPendingUnosi() {
     const cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - DAYS);
 
-    const ss     = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss     = getBazaSpreadsheet();
     const sheets = ['PRIMAČ_UNOS', 'OTPREMAČ_UNOS'];
     let   deleted = 0;
 
@@ -1786,7 +1786,7 @@ function handlePendingUnosi(year, username, password) {
     Logger.log('User: ' + loginResult.fullName);
     Logger.log('Year: ' + year);
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
 
     const primacUnosSheet = ss.getSheetByName("PRIMAČ_UNOS");
     const otpremacUnosSheet = ss.getSheetByName("OTPREMAČ_UNOS");
@@ -1957,7 +1957,7 @@ function handleMyPending(username, password, tip) {
       return createJsonResponse({ error: 'Neispravno korisničko ime ili lozinka' }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const sheetName = tip === 'sjeca' ? 'PRIMAČ_UNOS' : 'OTPREMAČ_UNOS';
     const sheet = ss.getSheetByName(sheetName);
 
@@ -2049,7 +2049,7 @@ function handleUpdatePending(params) {
       return createJsonResponse({ error: 'Neispravno korisničko ime ili lozinka' }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const sheetName = tip === 'sjeca' ? 'PRIMAČ_UNOS' : 'OTPREMAČ_UNOS';
     const sheet = ss.getSheetByName(sheetName);
 
@@ -2167,7 +2167,7 @@ function handleDeletePending(params) {
       return createJsonResponse({ error: 'Neispravno korisničko ime ili lozinka' }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const sheetName = tip === 'sjeca' ? 'PRIMAČ_UNOS' : 'OTPREMAČ_UNOS';
     const sheet = ss.getSheetByName(sheetName);
 
@@ -2223,7 +2223,7 @@ function handleDeleteAllPending(params) {
       return createJsonResponse({ error: 'Nemate pravo za ovu akciju' }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     var deleted = 0;
     ['PRIMAČ_UNOS', 'OTPREMAČ_UNOS'].forEach(function(sheetName) {
       const sheet = ss.getSheetByName(sheetName);
@@ -2302,7 +2302,7 @@ function handleMjesecniSortimenti(year, username, password) {
     Logger.log('=== HANDLE MJESECNI SORTIMENTI START ===');
     Logger.log('Year: ' + year);
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
     const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
@@ -2407,7 +2407,7 @@ function handlePrimaciDaily(year, month, username, password) {
       return createJsonResponse({ error: "Unauthorized" }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
 
     if (!primkaSheet) {
@@ -2475,7 +2475,7 @@ function handleOtremaciDaily(year, month, username, password) {
       return createJsonResponse({ error: "Unauthorized" }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
     if (!otpremaSheet) {
@@ -2546,7 +2546,7 @@ function handleDailyChart(year, month, username, password) {
       return createJsonResponse({ error: "Unauthorized" }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
     const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
@@ -2666,7 +2666,7 @@ function handleStanjeOdjela(username, password) {
     ];
 
     // Otvori cache sheet iz BAZA_PODATAKA
-    const bazaPodataka = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const bazaPodataka = getBazaSpreadsheet();
     const cacheSheet = bazaPodataka.getSheetByName('STANJE_ODJELA_CACHE');
 
     if (!cacheSheet) {
@@ -2863,7 +2863,7 @@ function handlePrimaciByRadiliste(year, username, password) {
 
   try {
     // Učitaj podatke direktno iz BAZA_PODATAKA - radilište je sada u koloni D
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
 
     if (!primkaSheet) {
@@ -2949,7 +2949,7 @@ function handleOtpremaciByRadiliste(year, username, password) {
   Logger.log('Year: ' + year);
 
   try {
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
     if (!otpremaSheet) {
@@ -3031,7 +3031,7 @@ function handlePrimaciByIzvodjac(year, username, password) {
 
   try {
     // Učitaj podatke direktno iz BAZA_PODATAKA - izvođač je sada u koloni E
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
 
     if (!primkaSheet) {
@@ -3118,7 +3118,7 @@ function handleOdjeliAll(year, username, password) {
 
     Logger.log('=== HANDLE ODJELI ALL START ===');
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
 
     if (!primkaSheet) {
@@ -3237,7 +3237,7 @@ function handlePrimke(username, password) {
 
     Logger.log('=== HANDLE PRIMKE START ===');
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const indexSheet = ss.getSheetByName("INDEKS_PRIMKA");
 
     const primke = [];
@@ -3307,7 +3307,7 @@ function handleOtpreme(username, password) {
 
     Logger.log('=== HANDLE OTPREME START ===');
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const indexSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
     const otpreme = [];
@@ -3381,7 +3381,7 @@ function handleGetDinamika(year, username, password) {
     Logger.log('=== HANDLE GET DINAMIKA START ===');
     Logger.log('Year: ' + year);
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     let dinamikaSheet = ss.getSheetByName("DINAMIKA");
 
     if (!dinamikaSheet) {
@@ -3428,7 +3428,7 @@ function handleSaveDinamika(username, password, godina, mjeseciParam) {
       return createJsonResponse({ error: "Only admin can add dinamika" }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     let dinamikaSheet = ss.getSheetByName("DINAMIKA");
 
     // List DINAMIKA ima raspored "redovi = mjeseci" (plan se uređuje direktno u Google Sheetu).
@@ -3524,7 +3524,7 @@ function handleManifest() {
     Logger.log('Manifest endpoint called');
 
     // Otvori BAZA_PODATAKA spreadsheet
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
 
     // Dohvati sheet-ove
     const primkaSheet = ss.getSheetByName('INDEKS_PRIMKA');
@@ -3575,7 +3575,7 @@ function handleManifestData(username, password) {
     }
 
     // Otvori BAZA_PODATAKA spreadsheet
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
 
     // Dohvati sheet-ove
     const primkaSheet = ss.getSheetByName('INDEKS_PRIMKA');
@@ -3624,7 +3624,7 @@ function handleDeltaPrimka(username, password, fromRow, toRow) {
     }
 
     // Otvori BAZA_PODATAKA spreadsheet
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const primkaSheet = ss.getSheetByName('INDEKS_PRIMKA');
 
     if (!primkaSheet) {
@@ -3688,7 +3688,7 @@ function handleDeltaOtprema(username, password, fromRow, toRow) {
     }
 
     // Otvori BAZA_PODATAKA spreadsheet
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const otpremaSheet = ss.getSheetByName('INDEKS_OTPREMA');
 
     if (!otpremaSheet) {
@@ -3749,7 +3749,7 @@ function handlePoslovodjaAktivnost(username, password, radiliste) {
     Logger.log('=== HANDLE POSLOVODJA AKTIVNOST START ===');
     Logger.log('Radiliste filter: ' + (radiliste || 'NONE'));
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const primkaSheet = ss.getSheetByName("INDEKS_PRIMKA");
     const otpremaSheet = ss.getSheetByName("INDEKS_OTPREMA");
 
@@ -3985,7 +3985,7 @@ function handlePoslovodjaRadilista(username, password, poslovodja) {
       return createJsonResponse({ error: "Unauthorized" }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const poslovodjaName = (poslovodja || '').toUpperCase().trim();
     const radilista = getPoslovodjaRadilistaFromInfo(ss, poslovodjaName);
 
@@ -4014,7 +4014,7 @@ function handleStanjeZaliha(username, password, poslovodja) {
     Logger.log('=== HANDLE STANJE ZALIHA START ===');
     Logger.log('Poslovodja filter: ' + (poslovodja || 'NONE'));
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const stanjeSheet = ss.getSheetByName("STANJE_ZALIHA");
 
     if (!stanjeSheet) {
@@ -4335,7 +4335,7 @@ function handleUploadImage(username, password, type, imageData) {
  */
 function storeImageMetadata(fileId, filename, type, userName) {
   try {
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     let sheet = ss.getSheetByName('TEMP_IMAGES');
 
     // Create sheet if doesn't exist
@@ -4381,7 +4381,7 @@ function handleGetImages(username, password) {
       return createJsonResponse({ error: 'Samo administrator može vidjeti slike' }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const sheet = ss.getSheetByName('TEMP_IMAGES');
 
     if (!sheet) {
@@ -4427,7 +4427,7 @@ function cleanupExpiredImages() {
   Logger.log('=== CLEANUP EXPIRED IMAGES ===');
 
   try {
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const sheet = ss.getSheetByName('TEMP_IMAGES');
 
     if (!sheet) {
@@ -4509,7 +4509,7 @@ function handlePrimaciSortimentiByPrimac(year, month, username, password) {
   Logger.log('Year: ' + year + ', Month: ' + month);
 
   try {
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const sheet = ss.getSheetByName("INDEKS_PRIMKA");
     if (!sheet) return createJsonResponse({ error: "INDEKS_PRIMKA sheet not found" }, false);
 
@@ -4576,7 +4576,7 @@ function handleOtremaciSortimentiByOtpremac(year, month, username, password) {
   Logger.log('Year: ' + year + ', Month: ' + month);
 
   try {
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const sheet = ss.getSheetByName("INDEKS_OTPREMA");
     if (!sheet) return createJsonResponse({ error: "INDEKS_OTPREMA sheet not found" }, false);
 
@@ -4662,7 +4662,7 @@ function handleAddPreklasiranje(params) {
       return createJsonResponse({ error: "Količina mora biti pozitivan broj" }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     let sheet = ss.getSheetByName("PREKLASIRANJE");
     if (!sheet) {
       sheet = ss.insertSheet("PREKLASIRANJE");
@@ -4693,7 +4693,7 @@ function handleGetPreklasiranja(username, password, odjel) {
       return createJsonResponse({ error: "Unauthorized" }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const sheet = ss.getSheetByName("PREKLASIRANJE");
     if (!sheet) {
       return createJsonResponse({ success: true, preklasiranja: [] }, true);
@@ -4744,7 +4744,7 @@ function handleDeletePreklasiranje(params) {
       return createJsonResponse({ error: "Neispravan rowIndex" }, false);
     }
 
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const sheet = ss.getSheetByName("PREKLASIRANJE");
     if (!sheet) {
       return createJsonResponse({ error: "PREKLASIRANJE sheet ne postoji" }, false);
@@ -4789,7 +4789,7 @@ function handleAddSihtaricaPrimac(params) {
     if (!loginResult.success) return createJsonResponse({ error: 'Unauthorized' }, false);
     if (loginResult.type !== 'primac') return createJsonResponse({ error: 'Samo primači mogu unositi šihtaricu' }, false);
 
-    var ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    var ss = getBazaSpreadsheet();
     var headers = ['DATUM', 'RADNIK', 'TIP_DANA', 'ODJEL', 'GJ', 'BROJ_LINIJE', 'SJEKAĆKA_PARTIJA', 'NAPOMENA', 'TIMESTAMP'];
     var sheet = getOrCreateSihtaricaSheet(ss, 'ŠIHTARICA_PRIMAC', headers);
 
@@ -4849,7 +4849,7 @@ function handleAddSihtaricaOtpremac(params) {
     if (!loginResult.success) return createJsonResponse({ error: 'Unauthorized' }, false);
     if (loginResult.type !== 'otpremac') return createJsonResponse({ error: 'Samo otpremači mogu unositi šihtaricu' }, false);
 
-    var ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    var ss = getBazaSpreadsheet();
     var headers = ['DATUM', 'OTPREMAC', 'TIP_DANA', 'ODJEL', 'GJ', 'BROJ_KAMIONA', 'NAPOMENA', 'TIMESTAMP'];
     var sheet = getOrCreateSihtaricaSheet(ss, 'ŠIHTARICA_OTPREMAC', headers);
 
@@ -4907,7 +4907,7 @@ function handleGetSihtarica(tip, username, password) {
     var loginResult = JSON.parse(handleLogin(username, password).getContent());
     if (!loginResult.success) return createJsonResponse({ error: 'Unauthorized' }, false);
 
-    var ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    var ss = getBazaSpreadsheet();
     var sheetName = tip === 'primac' ? 'ŠIHTARICA_PRIMAC' : 'ŠIHTARICA_OTPREMAC';
     var sheet = ss.getSheetByName(sheetName);
     var tz = Session.getScriptTimeZone();
@@ -4998,7 +4998,7 @@ function handleSetGodisnjiDani(params) {
     var dani = parseInt(params.dani);
     if (isNaN(dani) || dani < 0) return createJsonResponse({ error: 'Neispravan broj dana' }, false);
 
-    var ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    var ss = getBazaSpreadsheet();
     var headers = ['USERNAME', 'FULLNAME', 'TIP', 'UGOVORENI_DANI', 'POSTAVIO', 'DATUM_POSTAVLJANJA'];
     var sheet = getOrCreateSihtaricaSheet(ss, 'ŠIHTARICA_GODISNJI_DANI', headers);
 

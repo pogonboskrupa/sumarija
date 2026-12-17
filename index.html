@@ -46,6 +46,7 @@
         document.addEventListener('DOMContentLoaded', function () { window.postaviTemu(t); });
     })();
     </script>
+    <script src="js/arhiva-mod.js?v=2.35"></script>
     <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.35">
     <link rel="stylesheet" href="css/tema.css?v=2.35">
 
@@ -265,7 +266,7 @@
                                 🔔 Notifikacije
                                 <span id="notif-status-badge" style="font-size: 11px; margin-left: 6px; padding: 2px 6px; border-radius: 10px; background: #e5e7eb; color: #4b5563;">OFF</span>
                             </div>
-                            <div class="user-menu-item" onclick="event.stopPropagation(); clearAllCache()">🔄 Ažuriraj podatke</div>
+                            <div class="user-menu-item arhiva-skrij" onclick="event.stopPropagation(); clearAllCache()">🔄 Ažuriraj podatke</div>
                             <!-- Izbor prikaza — nekad dva dugmeta u zaglavlju, sad ovdje
                                  (na njihovo mjesto je došlo ime radnika). Id-evi su
                                  zadržani jer ih toggleDesktopView/toggleAndroidView
@@ -275,6 +276,7 @@
                                  onclick="event.stopPropagation(); closeUserMenu(); toggleDesktopView();">🖥️ Desktop prikaz</div>
                             <div class="user-menu-item view-toggle-item" id="android-view-btn" title="Prebaci na Android prikaz"
                                  onclick="event.stopPropagation(); closeUserMenu(); toggleAndroidView();">📱 Android prikaz</div>
+                            <div class="user-menu-item" id="arhiva-menu-item" onclick="event.stopPropagation(); otvoriArhivuGodina();">📦 Arhiva godina</div>
                             <div class="user-menu-item tema-item" data-tema="svijetla" onclick="event.stopPropagation(); postaviTemu('svijetla');">☀️ Svijetli prikaz</div>
                             <div class="user-menu-item tema-item" data-tema="zeleni" onclick="event.stopPropagation(); postaviTemu('zeleni');">🌿 Sivkasto zeleni prikaz</div>
                             <div class="user-menu-item" id="switch-profile-btn" style="display:none;" onclick="event.stopPropagation(); otvoriPromjenuProfila();">👥 Promijeni profil</div>

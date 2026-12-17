@@ -305,6 +305,8 @@
     setupCollapsible(box);
     renderAlerts(state);
 
+    // U arhivi nema živih podataka (unosi na čekanju, dispozicije) — samo stanje godine
+    if (window.ARHIVA_GODINA) { state.dispLoading = false; renderAlerts(state); return; }
     pendingCount().then(n => { state.pending = n; renderAlerts(state); });
     dispAlert()
       .then(h => { state.disp = h; })

@@ -342,6 +342,9 @@
                 return;
             }
 
+            // Mod arhive: bez tabova za unos i živih karata (js/arhiva-mod.js)
+            if (typeof window.arhivaFiltrirajTabove === 'function') tabsConfig = window.arhivaFiltrirajTabove(tabsConfig);
+
             // OPERATERI: sakrij CIJELI podmeni unutar SJEČA/OTPREMA — ta uloga
             // ima samo "po danima" prikaz, pa podmeni sa jednim dugmetom nema
             // svrhu. Podmeni je statičan HTML dijeljen sa svim ulogama (živi
@@ -386,7 +389,7 @@
             }
 
             // Initialize Delta Sync System
-            if (window.DataSync) {
+            if (window.DataSync && !window.ARHIVA_GODINA) {
                 DataSync.initSyncConfig(API_URL, currentUser.username, currentPassword);
                 DataSync.startSmartSync();
                 console.log('[APP] Delta Sync initialized and started');
@@ -407,8 +410,8 @@
             // Setup auto-refresh listener for all panels
             setupAutoRefreshListeners();
 
-            // Setup scheduled refresh for weekdays at 09:00
-            setupScheduledRefresh();
+            // Setup scheduled refresh for weekdays at 09:00 (ne u arhivi — podaci se ne mijenjaju)
+            if (!window.ARHIVA_GODINA) setupScheduledRefresh();
         }
 
         // Auto-refresh listeners - slusa "app-data-synced" event i osvjezava trenutni panel

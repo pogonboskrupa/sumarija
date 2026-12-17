@@ -104,7 +104,7 @@ function readDinamikaPlan(dinamikaSheet, diag) {
  */
 function getDinamikaForYear(year) {
   try {
-    const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+    const ss = getBazaSpreadsheet();
     const dinamikaSheet = ss.getSheetByName("DINAMIKA");
 
     if (!dinamikaSheet) {
@@ -148,7 +148,7 @@ function handleStats(year, username, password) {
     return createJsonResponse({ error: 'Unauthorized' }, false);
   }
 
-  const ss = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const ss = getBazaSpreadsheet();
   const primkaSheet = ss.getSheetByName('INDEKS_PRIMKA');
   const otpremaSheet = ss.getSheetByName('INDEKS_OTPREMA');
 
@@ -335,6 +335,7 @@ function processOdjeliDetails(primkaSheet, stats) {
 function getCachedData(key) {
   try {
     const cache = CacheService.getScriptCache();
+    key = ARH_kesPrefiks() + key;
     const cached = cache.get(key);
 
     if (cached) {
@@ -353,6 +354,7 @@ function getCachedData(key) {
 function setCachedData(key, data, ttl = CACHE_TTL) {
   try {
     const cache = CacheService.getScriptCache();
+    key = ARH_kesPrefiks() + key;
     cache.put(key, JSON.stringify(data), ttl);
     Logger.log(`[CACHE] SET: ${key} (TTL: ${ttl}s)`);
     return true;

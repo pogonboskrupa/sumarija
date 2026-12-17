@@ -259,3 +259,24 @@ describe('export (simulacija)', () => {
     assert.throws(() => s.ctx.ARH_pokreniExport(g, 'x'), /završena godina/);
   });
 });
+
+describe('mod arhive — zahtjevi', () => {
+  const props = { ARHIVE_GODINA: JSON.stringify({ 2025: { id: 'ARH25' } }) };
+  const C = ucitaj({ PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null }) } });
+  test('bez parametra arhiva: živa baza', () => {
+    assert.equal(C.ARH_pripremiZahtjev('dashboard', undefined), null);
+    assert.equal(C.ARH_kesPrefiks(), '');
+  });
+  test('čitanje arhivirane godine je dozvoljeno i keš dobija prefiks', () => {
+    assert.equal(C.ARH_pripremiZahtjev('dashboard', '2025'), null);
+    assert.equal(C.ARH_kesPrefiks(), 'arh2025_');
+  });
+  test('upis u arhivu se odbija', () => {
+    assert.match(C.ARH_pripremiZahtjev('add-sjeca', '2025'), /samo pregled/);
+    assert.match(C.ARH_pripremiZahtjev('sync-index', '2025'), /samo pregled/);
+    assert.equal(C.ARH_kesPrefiks(), '', 'odbijen zahtjev ne ostavlja mod arhive');
+  });
+  test('nepostojeća arhiva', () => {
+    assert.match(C.ARH_pripremiZahtjev('dashboard', '2019'), /ne postoji/);
+  });
+});

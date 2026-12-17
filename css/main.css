@@ -5053,3 +5053,26 @@ table.ot-sortimenti th.grp-end, table.ot-sortimenti td.grp-end { border-right: 3
   .pv2-od .mu{display:none}
 }
 .pv2-chart-slot .chart-container{height:340px}
+
+/* ============ ARHIVA GODINE (v2.36) ============ */
+.arhiva-traka{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;background:#fde68a;color:#78350f;border-bottom:2px solid #f59e0b;padding:8px 14px;font-size:14px}
+.arhiva-traka button{background:#78350f;color:#fff;border:0;border-radius:99px;padding:6px 14px;font-weight:700;font-size:13px;cursor:pointer}
+body.arhiva-mod .arhiva-skrij,body.arhiva-mod #check-data-btn{display:none!important}
+.arhiva-modal{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 16px;overflow:auto}
+.arhiva-box{position:relative;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:100%;max-width:520px;padding:20px 20px 18px}
+.arhiva-box h3{margin:0 0 4px;font-size:19px;color:#0f172a}
+.arhiva-box h4{margin:0 0 6px;font-size:14px;color:#334155}
+.arhiva-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:20px;cursor:pointer;color:#64748b}
+.arhiva-sub{font-size:13px;color:#64748b;margin:0 0 12px}
+.arhiva-lista{display:flex;flex-direction:column;gap:8px}
+.arhiva-red{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;font-size:15px}
+.arhiva-red.on{border-color:#10b981;background:#ecfdf5}
+.arhiva-red button,.arhiva-exp{background:#065f46;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px}
+.arhiva-exp:disabled{opacity:.7;cursor:default}
+.arhiva-meta{font-size:12px;color:#64748b;margin-top:2px}
+.arhiva-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:#f1f5f9;color:#475569}
+.arhiva-tag.zivo{background:#dcfce7;color:#166534}
+.arhiva-tag.upoz{background:#fef3c7;color:#92400e}
+.arhiva-admin{margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:13px}
+html[data-tema="zeleni"] .arhiva-box{background:#e8eeea}
+html[data-tema="zeleni"] .arhiva-red{border-color:#9fb1a5}

@@ -65,6 +65,10 @@ function doGet(e) {
         .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
     }
 
+    // Mod arhive: samo čitanje, iz fajla ARHIVA <GODINA> (apps-script/arhiva.gs)
+    const arhivaGreska = ARH_pripremiZahtjev(path, e.parameter.arhiva);
+    if (arhivaGreska) return createJsonResponse({ error: arhivaGreska, arhiva: true }, false);
+
     if (path === 'login') {
       return handleLogin(e.parameter.username, e.parameter.password, true); // true = zabilježi zadnji login
     } else if (path === 'stats') {
@@ -248,6 +252,7 @@ function doOptions(e) {
 function doPost(e) {
   try {
     const path = e.parameter.path;
+    if (e.parameter.arhiva) return createJsonResponse({ error: 'Arhiva je samo za pregled', arhiva: true }, false);
     const postData = JSON.parse(e.postData.contents);
 
     if (path === 'save_dinamika') {

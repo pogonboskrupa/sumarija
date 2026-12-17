@@ -313,6 +313,7 @@ try {
         }
 
         function startManifestChecker() {
+            if (window.ARHIVA_GODINA) return; // arhiva se ne mijenja — nema provjere novih podataka
             const now = new Date();
             const dayOfWeek = now.getDay(); // 0=Sunday, 6=Saturday
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
@@ -1528,6 +1529,8 @@ try {
             if (currentPassword) {
                 params.append('password', currentPassword);
             }
+            // Mod arhive (js/arhiva-mod.js): backend čita fajl ARHIVA <GODINA>
+            if (window.ARHIVA_GODINA) params.append('arhiva', window.ARHIVA_GODINA);
             // Add any additional parameters
             for (const [key, value] of Object.entries(additionalParams)) {
                 if (value !== null && value !== undefined) {
