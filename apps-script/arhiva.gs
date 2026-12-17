@@ -230,7 +230,7 @@ function ARH_pokreniExport(godina, pokrenuo) {
     };
     ARH_sacuvajJob_(job);
     ARH_zakaziNastavak_();
-    return { uToku: true, job: ARH_jobSazetak_(job) };
+    return { uToku: true, job: job };
   } finally {
     lock.releaseLock();
   }
@@ -450,6 +450,7 @@ function ARH_posaljiIzvjestaj_(g, unos, pP, pO, greske, url) {
 
 function ARH_jobSazetak_(job) {
   if (!job) return null;
+  if (!job.fajlovi) return job; // već sažetak
   return {
     godina: job.godina, obradjeno: job.idx, ukupno: job.fajlovi.length,
     redoviP: job.redoviP, redoviO: job.redoviO, greske: job.greske.length,
@@ -509,7 +510,7 @@ function handleArhivaExport(year, username, password) {
   if (!ARH_jeAdmin_(username, password)) return createJsonResponse({ error: 'Samo admin može pokrenuti arhiviranje' }, false);
   try {
     const r = ARH_pokreniExport(year, username);
-    return createJsonResponse({ success: true, uToku: r.uToku, job: ARH_jobSazetak_(r.job) || r.job }, true);
+    return createJsonResponse({ success: true, uToku: r.uToku, job: ARH_jobSazetak_(r.job) }, true);
   } catch (e) {
     return createJsonResponse({ error: String(e.message || e) }, false);
   }

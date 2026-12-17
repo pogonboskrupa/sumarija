@@ -280,3 +280,21 @@ describe('mod arhive — zahtjevi', () => {
     assert.match(C.ARH_pripremiZahtjev('dashboard', '2019'), /ne postoji/);
   });
 });
+
+describe('API arhiva-export', () => {
+  test('pokretanje exporta vraća sažetak posla (bez greške "length")', () => {
+    const Y = new Date().getFullYear() - 1;
+    const s = simulacija({ fajlovi: [{ id: 'F1', primka: [pRed(new Date(Y, 1, 1), 3)], otprema: [] }], indeksP: [], indeksO: [] });
+    let odg = null;
+    s.ctx.verifyUser = () => ({ tip: 'admin' });
+    s.ctx.createJsonResponse = (d, ok) => { odg = { d, ok }; return odg; };
+    s.ctx.handleArhivaExport(String(Y), 'admin', 'x');
+    assert.equal(odg.ok, true, JSON.stringify(odg.d));
+    assert.equal(odg.d.job.godina, Y);
+    assert.equal(odg.d.job.ukupno, 1);
+    // drugi klik dok posao radi: isti odgovor, bez novog fajla
+    s.ctx.handleArhivaExport(String(Y), 'admin', 'x');
+    assert.equal(odg.ok, true, JSON.stringify(odg.d));
+    assert.equal(s.kreirani.length, 1);
+  });
+});
