@@ -17,7 +17,9 @@ const ARHIVA_NERADNI_DANI = ['01-01', '01-02'];
 
 // Admin credentials
 const ADMIN_USERNAME = 'admin';
-const ADMIN_PASSWORD = 'admin';
+// Lozinka ugrađenog admina se NE piše u kod: Project Settings → Script Properties →
+// ADMIN_PASSWORD. Dok nije postavljena, ugrađeni nalog je isključen (admini iz lista
+// Korisnici rade normalno).
 
 // Cache TTL (Time To Live) - vrijeme zadržavanja podataka u kešu
 const CACHE_TTL = 180; // 3 minute cache (180 seconds)

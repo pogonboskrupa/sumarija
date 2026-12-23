@@ -21,7 +21,7 @@
                     const cacheKeys = [];
                     for (let i = 0; i < localStorage.length; i++) {
                         const k = localStorage.key(i);
-                        if (k && k.startsWith('cache_')) cacheKeys.push(k);
+                        if (k && /^(arh\d{4}:)?cache_/.test(k)) cacheKeys.push(k); // i keš arhiva
                     }
                     cacheKeys.forEach(k => localStorage.removeItem(k));
                     localStorage.removeItem('sumarija_offline_auth');
@@ -39,7 +39,12 @@
             const idb = window.IDBHelper;
             if (!idb) return;
             const S = idb.STORES;
+            const arhive = [];
+            for (let g = 2024; g < new Date().getFullYear(); g++) {
+                arhive.push(idb.setMeta(`arh${g}:blob_cache_primke_sjeca`, null), idb.setMeta(`arh${g}:blob_cache_otpreme_tab`, null));
+            }
             Promise.all([
+                ...arhive,
                 idb.clearStore(S.PRIMKA),
                 idb.clearStore(S.OTPREMA),
                 idb.setMeta('blob_cache_primke_sjeca', null),
@@ -618,6 +623,9 @@
 
             document.getElementById('loading-screen').classList.remove('hidden');
             if (typeof renderBrzaPrijava === 'function') renderBrzaPrijava();
+
+            // Odjava iz arhive vraća na živu godinu — sljedeći korisnik ne smije naslijediti mod arhive
+            if (window.ARHIVA_GODINA) window.arhivaPostavi(null);
         }
 
         // Load initial data based on user type (OPTIMIZED - lazy loading)
@@ -643,7 +651,7 @@
                 return loadPoslovodjaSjeca();
             } else if (userType === 'operateri') {
                 return loadKupci();
-            } else if (userType === 'admin') {
+            } else if (userType === 'admin' || userType === 'operativa') {
                 return loadDashboard();
             } else {
                 // Odbrana u dubinu — showApp() bi za neprepoznatu ulogu već trebao

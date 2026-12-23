@@ -17,7 +17,8 @@ function verifyUser(username, password) {
   const data = usersSheet.getDataRange().getValues();
 
   // Check if admin
-  if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+  const adminLozinka = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
+  if (adminLozinka && username === ADMIN_USERNAME && password === adminLozinka) {
     return {
       username: username,
       ime: 'Administrator',

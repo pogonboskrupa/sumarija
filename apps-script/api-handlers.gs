@@ -239,8 +239,8 @@ function handleSortimenti(year, username, password) {
     const otpremaRed = { mjesec: mjeseci[mjesec] };
 
     for (let j = 0; j < 20; j++) {
-      primkaRed[sortimentiNazivi[j]] = primkaSortimenti[mjesec][j];
-      otpremaRed[sortimentiNazivi[j]] = otpremaSortimenti[mjesec][j];
+      primkaRed[SORTIMENTI_NAZIVI[j]] = primkaSortimenti[mjesec][j];
+      otpremaRed[SORTIMENTI_NAZIVI[j]] = otpremaSortimenti[mjesec][j];
     }
 
     primkaRedovi.push(primkaRed);
@@ -252,8 +252,8 @@ function handleSortimenti(year, username, password) {
   const otpremaUkupnoRed = { mjesec: "UKUPNO" };
   
   for (let j = 0; j < 20; j++) {
-    primkaUkupnoRed[sortimentiNazivi[j]] = primkaUkupno[j];
-    otpremaUkupnoRed[sortimentiNazivi[j]] = otpremaUkupno[j];
+    primkaUkupnoRed[SORTIMENTI_NAZIVI[j]] = primkaUkupno[j];
+    otpremaUkupnoRed[SORTIMENTI_NAZIVI[j]] = otpremaUkupno[j];
   }
 
   primkaRedovi.push(primkaUkupnoRed);
@@ -267,15 +267,15 @@ function handleSortimenti(year, username, password) {
   const otpremaSveukupno = otpremaUkupno[19];
 
   for (let j = 0; j < 20; j++) {
-    primkaUdioRed[sortimentiNazivi[j]] = primkaSveukupno > 0 ? (primkaUkupno[j] / primkaSveukupno) : 0;
-    otpremaUdioRed[sortimentiNazivi[j]] = otpremaSveukupno > 0 ? (otpremaUkupno[j] / otpremaSveukupno) : 0;
+    primkaUdioRed[SORTIMENTI_NAZIVI[j]] = primkaSveukupno > 0 ? (primkaUkupno[j] / primkaSveukupno) : 0;
+    otpremaUdioRed[SORTIMENTI_NAZIVI[j]] = otpremaSveukupno > 0 ? (otpremaUkupno[j] / otpremaSveukupno) : 0;
   }
 
   primkaRedovi.push(primkaUdioRed);
   otpremaRedovi.push(otpremaUdioRed);
 
   return createJsonResponse({
-    sortimentiNazivi: sortimentiNazivi,
+    sortimentiNazivi: SORTIMENTI_NAZIVI,
     primka: primkaRedovi,
     otprema: otpremaRedovi
   }, true);

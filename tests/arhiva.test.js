@@ -122,6 +122,7 @@ function lazniSheet(naziv, vals) {
       return {
         getValues: () => s.vals.slice(r - 1, r - 1 + nr).map(row => { const x = row.slice(c - 1, c - 1 + nc); while (x.length < nc) x.push(''); return x; }),
         setValues(v) { v.forEach((row, i) => { s.vals[r - 1 + i] = s.vals[r - 1 + i] || []; row.forEach((x, j) => { s.vals[r - 1 + i][c - 1 + j] = x; }); }); return this; },
+        clearContent() { for (let i = 0; i < nr; i++) if (s.vals[r - 1 + i]) for (let j = 0; j < nc; j++) s.vals[r - 1 + i][c - 1 + j] = ''; while (s.vals.length && s.vals[s.vals.length - 1].every(x => x === '')) s.vals.pop(); return this; },
         setValue(x) { this.setValues([[x]]); return this; },
         sort() { const body = s.vals.slice(r - 1, r - 1 + nr).sort((a, b) => +a[0] - +b[0]); s.vals.splice(r - 1, nr, ...body); return this; },
         setNumberFormat() { return this; }, setFontWeight() { return this; }
@@ -140,7 +141,8 @@ function lazniSpreadsheet(id, ime, listovi) {
     getId: () => ss.id, getName: () => ss.ime, rename: n => { ss.ime = n; }, getUrl: () => 'https://x/' + ss.id,
     getSheets: () => ss.listovi,
     getSheetByName: n => ss.listovi.find(s => s.naziv === n) || null,
-    insertSheet(n, idx) { const s = lazniSheet(n); if (idx === 0) ss.listovi.unshift(s); else ss.listovi.push(s); return s; }
+    deleteSheet: s => { ss.listovi = ss.listovi.filter(x => x !== s); },
+    insertSheet(n, idx) { if (ss.getSheetByName(n)) throw new Error('List već postoji: ' + n); const s = lazniSheet(n); if (idx === 0) ss.listovi.unshift(s); else ss.listovi.push(s); return s; }
   };
   return ss;
 }
@@ -150,12 +152,13 @@ const hdrO = ['DATUM', 'OTPREMAČ', 'KUPAC', 'ODJEL', 'RAD', 'IZV', 'POSL', ...A
 const pRed = (d, kol) => [d, 'P', 'ODJ', 'R', 'I', 'PO', ...Array(19).fill(0), kol];
 const oRed = (d, kol) => [d, 'O', 'K', 'ODJ', 'R', 'I', 'PO', ...Array(19).fill(0), kol];
 
-function simulacija({ fajlovi, indeksP, indeksO, registar }) {
+function simulacija({ fajlovi, indeksP, indeksO, registar, bazaListovi }) {
   const props = { ARHIVE_GODINA: JSON.stringify(registar || {}) };
   const baza = lazniSpreadsheet('BAZA', 'BAZA', [
     lazniSheet('INDEKS_PRIMKA', [hdrP, ...indeksP]),
     lazniSheet('INDEKS_OTPREMA', [hdrO, ...indeksO]),
-    lazniSheet('DINAMIKA', [['MJ', 'PLAN'], ['Januar', 100]])
+    lazniSheet('DINAMIKA', [['DINAMIKA ' + (new Date().getFullYear() - 1), 'PLAN'], ['Januar', 100]]),
+    ...(bazaListovi || [])
   ]);
   const files = {};
   const kreirani = [];
@@ -174,7 +177,7 @@ function simulacija({ fajlovi, indeksP, indeksO, registar }) {
   const ctx = ucitaj({
     BAZA_PODATAKA_ID: 'BAZA', ODJELI_FOLDER_ID: 'RADNI', ARHIVA_NERADNI_DANI: NERADNI,
     SORTIMENTI_NAZIVI: Array(20).fill('S'), PRIMKA_COL: { UKUPNO: 25 }, OTPREMA_COL: { UKUPNO: 26 },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { if (Buffer.byteLength(v) > 9216) throw new Error('Argument too large: value'); props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     DriveApp: { getFileById: id => files[id] || mkFile(id, id), getFolderById: id => ({ RADNI: radni }[id]), getRootFolder: () => folderBaze },
     SpreadsheetApp: {
@@ -195,7 +198,7 @@ function simulacija({ fajlovi, indeksP, indeksO, registar }) {
     invalidateAllCache() {},
     IDX_readOneFileBoth_: id => { const f = fajlovi.find(x => x.id === id); return { primka: f.primka.map(r => r.slice()), otprema: f.otprema.map(r => r.slice()) }; }
   });
-  return { ctx, props, kreirani, mail, files, triggeri: () => triggeri };
+  return { ctx, props, baza, kreirani, mail, files, triggeri: () => triggeri };
 }
 
 describe('export (simulacija)', () => {
@@ -334,5 +337,77 @@ describe('stanje zaliha na dan 31.12.', () => {
     const v = vals();
     assert.equal(A.ARH_korigujStanje(v, {}, {}), 0);
     assert.equal(v[4][3], 20);
+  });
+});
+
+describe('export — otpornost', () => {
+  const Y = new Date().getFullYear() - 1;
+  const od = i => 'RISOVAC KRUPA ' + i;
+  const v20 = k => { const a = Array(20).fill(12.34); a[19] = k; return a; };
+  const veliki = n => Array.from({ length: n }, (_, i) => ({
+    id: String(i).padStart(44, 'a'),
+    primka: [[new Date(Y, 5, 1), 'P', od(i), 'R', 'I', 'PO', ...v20(10)], [new Date(Y + 1, 0, 2), 'P', od(i), 'R', 'I', 'PO', ...v20(3)]],
+    otprema: [[new Date(Y + 1, 0, 2), 'O', 'K', od(i), 'R', 'I', 'PO', ...v20(1)]]
+  }));
+  const stanje = n => lazniSheet('STANJE_ZALIHA', Array.from({ length: n }, (_, i) => [
+    ['ODJEL', od(i), 'OPIS', ...Array(20).fill('S')], ['', '', 'PROJEKAT', ...Array(20).fill(100)],
+    ['', '', 'SJEČA', ...Array(20).fill(50)], ['', '', 'OTPREMA', ...Array(20).fill(30)], ['', '', 'ZALIHA', ...Array(20).fill(20)], ['', '', '', ...Array(20).fill('')]
+  ]).flat());
+
+  test('200 odjela sa unosima iz nove godine staje u limit od 9 KB i stanje je na 31.12.', () => {
+    const s = simulacija({ fajlovi: veliki(200), indeksP: [], indeksO: [], bazaListovi: [stanje(200)] });
+    s.ctx.ARH_pokreniExport(Y, 'test');
+    s.ctx.ARH_nastavi();
+    const reg = JSON.parse(s.props.ARHIVE_GODINA)[Y];
+    assert.equal(reg.redoviP, 200);
+    const ss = s.kreirani[0];
+    const st = ss.getSheetByName('STANJE_ZALIHA').vals;
+    assert.deepEqual([st[2][22], st[3][22], st[4][22]], [47, 29, 18]);
+    assert.ok(!ss.listovi.some(l => l.naziv.startsWith('_')), 'radni listovi obrisani');
+  });
+
+  test('prekid usred fajla ne pravi duple redove', () => {
+    const s = simulacija({ fajlovi: veliki(3), indeksP: [], indeksO: [], bazaListovi: [stanje(3)] });
+    s.ctx.ARH_pokreniExport(Y, 'test');
+    const orig = s.ctx.ARH_sacuvajJob_; let n = 0;
+    s.ctx.ARH_sacuvajJob_ = j => { if (j && ++n === 2) throw new Error('prekid'); orig(j); };
+    s.ctx.ARH_nastavi();
+    assert.equal(s.triggeri().length, 1, 'zakazan nastavak');
+    s.ctx.ARH_nastavi();
+    assert.equal(s.kreirani[0].getSheetByName('INDEKS_PRIMKA').getLastRow(), 4);
+    assert.equal(s.kreirani[0].getSheetByName('STANJE_ZALIHA').vals[2][22], 47);
+  });
+
+  test('prekid pri završetku: ponovni pokušaj uspijeva i ne korigira stanje dvaput', () => {
+    const s = simulacija({ fajlovi: veliki(2), indeksP: [], indeksO: [], bazaListovi: [stanje(2)] });
+    s.ctx.ARH_pokreniExport(Y, 'test');
+    const ss = s.kreirani[0]; const ren = ss.rename; let puklo = false;
+    ss.rename = n => { if (!puklo) { puklo = true; throw new Error('Service unavailable'); } ren(n); };
+    s.ctx.ARH_nastavi();
+    assert.equal(JSON.parse(s.props.ARHIVE_GODINA)[Y], undefined);
+    s.ctx.ARH_nastavi();
+    assert.ok(JSON.parse(s.props.ARHIVE_GODINA)[Y]);
+    assert.equal(ss.getSheetByName('STANJE_ZALIHA').vals[2][22], 47);
+  });
+
+  test('zaglavljen posao iz stare verzije ne blokira novi export', () => {
+    const s = simulacija({ fajlovi: veliki(1), indeksP: [], indeksO: [] });
+    s.props.ARHIVA_JOB = JSON.stringify({ godina: Y, ssId: 'STARI', fajlovi: ['a'], idx: 0, greske: [], zadnjiNapredak: Date.now() });
+    s.ctx.ARH_pokreniExport(Y, 'test');
+    assert.equal(JSON.parse(s.props.ARHIVA_JOB).v, 2);
+    assert.equal(s.files.STARI.trash, true);
+  });
+});
+
+describe('plan (dinamika) po godini', () => {
+  const izbor = (...a) => ({ ...A.ARH_izborDinamike(...a) });
+  test('poseban list godine ima prednost', () => assert.deepEqual(izbor(true, [['DINAMIKA 2027']], 2026, new Date(2027, 0, 4)), { list: 'DINAMIKA 2026', sigurno: true }));
+  test('naslov sa godinom odlučuje', () => {
+    assert.equal(izbor(false, [['DINAMIKA 2026']], 2026, new Date(2027, 0, 4)).list, 'DINAMIKA');
+    assert.equal(izbor(false, [['DINAMIKA 2026']], 2025, new Date(2026, 11, 23)).list, null);
+  });
+  test('bez godine u naslovu: samo januar naredne godine, uz upozorenje', () => {
+    assert.deepEqual(izbor(false, [['DINAMIKA']], 2026, new Date(2027, 0, 4)), { list: 'DINAMIKA', sigurno: false });
+    assert.equal(izbor(false, [['DINAMIKA']], 2025, new Date(2026, 11, 23)).list, null);
   });
 });
