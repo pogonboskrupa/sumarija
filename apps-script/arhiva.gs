@@ -25,7 +25,10 @@ const ARHIVA_CFG = {
   BUDZET_MS: 4.5 * 60 * 1000,      // ostavi rezervu do limita od 6 min
   JOB_ZASTARIO_MS: 3 * 60 * 60 * 1000, // posao bez napretka 3 h = zaglavio
   TOLERANCIJA: 0.01,               // m³, razlika zbog zaokruživanja
-  LISTOVI_KOPIJA: ['DINAMIKA', 'STANJE_ZALIHA', 'INFO'],
+  LISTOVI_KOPIJA: ['STANJE_ZALIHA', 'INFO'], // DINAMIKA ide posebno (plan po godini)
+  LIST_RAD: '_RAD',                // privremeno: fajlovi odjela za obradu
+  LIST_KASNIJE: '_KASNIJE',        // privremeno: zbirovi unosa iz nove godine po odjelu
+  MAX_GRESAKA: 20,                 // Script Property prima najviše 9 KB
   UKUPNO_PRIMKA: 25,               // PRIMKA_COL.UKUPNO
   UKUPNO_OTPREMA: 26               // OTPREMA_COL.UKUPNO
 };
@@ -116,6 +119,28 @@ function ARH_korigujStanje(vals, kasnijeS, kasnijeO) {
   return n;
 }
 
+/**
+ * Koji list nosi plan (dinamiku) za godinu. List DINAMIKA nema kolonu godine, pa vrijedi:
+ * 1) "DINAMIKA <GODINA>" ako postoji; 2) DINAMIKA ako joj naslov (prva 2 reda) sadrži tu godinu;
+ * 3) DINAMIKA bez godine u naslovu samo u januaru naredne godine (nesigurno — upisuje se napomena).
+ * Inače nema plana: bolje prazno nego plan pogrešne godine.
+ */
+function ARH_izborDinamike(imaListGodine, naslovniRedovi, godina, sada) {
+  if (imaListGodine) return { list: 'DINAMIKA ' + godina, sigurno: true };
+  if (!naslovniRedovi) return { list: null, sigurno: true };
+  const godine = (naslovniRedovi.map(function (r) { return r.join(' '); }).join(' ').match(/\b20\d\d\b/g) || []).map(Number);
+  if (godine.length) return { list: godine.indexOf(godina) !== -1 ? 'DINAMIKA' : null, sigurno: true };
+  const januarNaredne = sada.getFullYear() === godina + 1 && sada.getMonth() === 0;
+  return { list: januarNaredne ? 'DINAMIKA' : null, sigurno: !januarNaredne };
+}
+
+/** Dodaje grešku u posao bez ponavljanja i bez prekoračenja limita zapisa. */
+function ARH_dodajGresku(job, poruka) {
+  if (job.greske.indexOf(poruka) !== -1) return;
+  job.brojGresaka = (job.brojGresaka || 0) + 1;
+  if (job.greske.length < ARHIVA_CFG.MAX_GRESAKA) job.greske.push(poruka);
+}
+
 /** neradni: lista "MM-DD" (npr. ['01-01','01-02']). */
 function ARH_jeRadniDan(d, neradni) {
   const dan = d.getDay();
@@ -185,7 +210,8 @@ function ARH_sacuvajJob_(job) {
 }
 
 function ARH_jobRadi_(job) {
-  return !!job && (Date.now() - (job.zadnjiNapredak || job.start || 0)) < ARHIVA_CFG.JOB_ZASTARIO_MS;
+  // v2: posao iz starije verzije (zaglavljen na limitu od 9 KB) se ne nastavlja
+  return !!job && job.v === 2 && (Date.now() - (job.zadnjiNapredak || job.start || 0)) < ARHIVA_CFG.JOB_ZASTARIO_MS;
 }
 
 function ARH_folderArhive_() {
@@ -263,9 +289,17 @@ function ARH_pokreniExport(godina, pokrenuo) {
     const hO = ARH_zaglavlje_(baza, 'INDEKS_OTPREMA', ['DATUM', 'OTPREMAČ', 'KUPAC', 'ODJEL', 'RADILIŠTE', 'IZVOĐAČ', 'POSLOVOĐA'].concat(SORTIMENTI_NAZIVI));
     shO.getRange(1, 1, 1, hO.length).setValues([hO]);
 
+    // Lista fajlova i međuzbirovi žive u samom fajlu arhive, ne u Script Property (limit 9 KB)
+    const rad = ss.insertSheet(ARHIVA_CFG.LIST_RAD);
+    if (izvori.fajlovi.length) {
+      rad.getRange(1, 1, izvori.fajlovi.length, 1).setValues(izvori.fajlovi.map(function (id) { return [id]; }));
+    }
+    ss.insertSheet(ARHIVA_CFG.LIST_KASNIJE);
+    SpreadsheetApp.flush();
+
     const job = {
-      godina: godina, ssId: ss.getId(), fajlovi: izvori.fajlovi, folderi: izvori.folderi,
-      idx: 0, redoviP: 0, redoviO: 0, odjeli: 0, greske: [], kasnijeS: {}, kasnijeO: {},
+      v: 2, godina: godina, ssId: ss.getId(), ukupno: izvori.fajlovi.length, folderi: izvori.folderi,
+      idx: 0, redoviP: 0, redoviO: 0, redoviK: 0, odjeli: 0, greske: [], brojGresaka: 0,
       pokrenuo: pokrenuo || 'nepoznato', start: Date.now(), zadnjiNapredak: Date.now()
     };
     ARH_sacuvajJob_(job);
@@ -297,6 +331,29 @@ function ARH_dodajRedove_(sheet, rows, sirina) {
   sheet.getRange(sheet.getLastRow() + 1, 1, norm.length, sirina).setValues(norm);
 }
 
+/** Briše redove upisane poslije zadnjeg sačuvanog napretka (prekid usred fajla) — bez duplikata. */
+function ARH_odsijeci_(sheet, zadnjiRed) {
+  const n = sheet.getLastRow();
+  if (n > zadnjiRed) sheet.getRange(zadnjiRed + 1, 1, n - zadnjiRed, sheet.getLastColumn()).clearContent();
+}
+
+/** Redovi za list _KASNIJE: [tip, odjel, 20 sortimenata]. */
+function ARH_kasnijeURedove(tip, mapa) {
+  return Object.keys(mapa).map(function (naziv) {
+    return [tip, naziv].concat(mapa[naziv].map(function (x) { return Math.round(x * 100) / 100; }));
+  });
+}
+
+function ARH_kasnijeIzRedova(redovi, tip) {
+  const mapa = {};
+  redovi.forEach(function (r) {
+    if (r[0] !== tip) return;
+    const v = mapa[r[1]] || (mapa[r[1]] = new Array(20).fill(0));
+    for (let i = 0; i < 20; i++) v[i] += ARH_broj(r[2 + i]);
+  });
+  return mapa;
+}
+
 /** Trigger: obrađuje fajlove odjela dok ima vremena, pa zakaže nastavak ili završi. */
 function ARH_nastavi() {
   const pocetak = Date.now();
@@ -306,32 +363,49 @@ function ARH_nastavi() {
   let job;
   try {
     job = ARH_ucitajJob_();
-    if (!job) return;
+    if (!job || job.v !== 2) return;
     const ss = SpreadsheetApp.openById(job.ssId);
     const shP = ss.getSheetByName('INDEKS_PRIMKA');
     const shO = ss.getSheetByName('INDEKS_OTPREMA');
+    const shK = ss.getSheetByName(ARHIVA_CFG.LIST_KASNIJE);
     const wP = shP.getLastColumn(), wO = shO.getLastColumn();
+    const fajlovi = job.idx < job.ukupno
+      ? ss.getSheetByName(ARHIVA_CFG.LIST_RAD).getRange(1, 1, job.ukupno, 1).getValues().map(function (r) { return String(r[0]); })
+      : [];
+    if (job.idx < job.ukupno) {
+      ARH_odsijeci_(shP, job.redoviP + 1);
+      ARH_odsijeci_(shO, job.redoviO + 1);
+      ARH_odsijeci_(shK, job.redoviK);
+    }
 
-    while (job.idx < job.fajlovi.length) {
+    while (job.idx < job.ukupno) {
       if (Date.now() - pocetak > ARHIVA_CFG.BUDZET_MS) {
         ARH_sacuvajJob_(job);
         ARH_zakaziNastavak_();
         return;
       }
-      const id = job.fajlovi[job.idx];
+      const id = fajlovi[job.idx];
+      let res = null;
       try {
-        const res = IDX_readOneFileBoth_(id);
-        ARH_kasnijeDodaj(job.kasnijeS, res.primka, 2, 6, job.godina);
-        ARH_kasnijeDodaj(job.kasnijeO, res.otprema, 3, 7, job.godina);
+        res = IDX_readOneFileBoth_(id);
+      } catch (e) {
+        ARH_dodajGresku(job, id + ': ' + String(e).slice(0, 150));
+      }
+      if (res) {
+        const ks = {}, ko = {};
+        ARH_kasnijeDodaj(ks, res.primka, 2, 6, job.godina);
+        ARH_kasnijeDodaj(ko, res.otprema, 3, 7, job.godina);
+        const k = ARH_kasnijeURedove('S', ks).concat(ARH_kasnijeURedove('O', ko));
         const p = ARH_filtrirajGodinu(res.primka, job.godina);
         const o = ARH_filtrirajGodinu(res.otprema, job.godina);
         ARH_dodajRedove_(shP, p, wP);
         ARH_dodajRedove_(shO, o, wO);
+        ARH_dodajRedove_(shK, k, 22);
+        SpreadsheetApp.flush();
+        job.redoviK += k.length;
         job.redoviP += p.length;
         job.redoviO += o.length;
         if (p.length || o.length) job.odjeli++;
-      } catch (e) {
-        job.greske.push(id + ': ' + String(e).slice(0, 150));
       }
       job.idx++;
       job.zadnjiNapredak = Date.now();
@@ -340,7 +414,7 @@ function ARH_nastavi() {
     ARH_zavrsi_(job, ss);
   } catch (e) {
     Logger.log('ARHIVA greška: ' + e);
-    if (job) { job.greske.push('Prekid: ' + String(e).slice(0, 200)); ARH_sacuvajJob_(job); }
+    if (job) { ARH_dodajGresku(job, 'Prekid: ' + String(e).slice(0, 200)); ARH_sacuvajJob_(job); }
     // Pokušaj ponovo, ali ne vječno: posao bez napretka 3 h se napušta (auto okidač ga
     // idući radni dan pokreće ispočetka, a ručni export čisti nedovršeni fajl).
     if (job && ARH_jobRadi_(job)) ARH_zakaziNastavak_();
@@ -349,11 +423,18 @@ function ARH_nastavi() {
   }
 }
 
-function ARH_kopirajListVrijednosti_(izvor, cilj, naziv) {
+/** Nov prazan list; postojeći istog imena (prekinut raniji pokušaj) se zamjenjuje. */
+function ARH_noviList_(ss, naziv, pozicija) {
+  const stari = ss.getSheetByName(naziv);
+  if (stari) ss.deleteSheet(stari);
+  return pozicija == null ? ss.insertSheet(naziv) : ss.insertSheet(naziv, pozicija);
+}
+
+function ARH_kopirajListVrijednosti_(izvor, cilj, naziv, noviNaziv) {
   const sh = izvor.getSheetByName(naziv);
   if (!sh || sh.getLastRow() < 1 || sh.getLastColumn() < 1) return false;
   const vals = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
-  const t = cilj.insertSheet(naziv);
+  const t = ARH_noviList_(cilj, noviNaziv || naziv);
   t.getRange(1, 1, vals.length, vals[0].length).setValues(vals);
   return true;
 }
@@ -377,15 +458,30 @@ function ARH_zavrsi_(job, ss) {
     sh.setFrozenRows(1);
   });
 
-  const kopirani = ARHIVA_CFG.LISTOVI_KOPIJA.filter(function (n) { return ARH_kopirajListVrijednosti_(baza, ss, n); });
+  // Ponovljen pokušaj poslije brisanja radnih listova: već korigovano stanje se ne kopira ponovo
+  const kopirani = ARHIVA_CFG.LISTOVI_KOPIJA.filter(function (n) {
+    if (job.stanjeGotovo && ss.getSheetByName(n)) return true;
+    return ARH_kopirajListVrijednosti_(baza, ss, n);
+  });
+
+  const shD = baza.getSheetByName('DINAMIKA');
+  const naslov = shD && shD.getLastRow() > 0
+    ? shD.getRange(1, 1, Math.min(2, shD.getLastRow()), shD.getLastColumn()).getValues() : null;
+  const din = ARH_izborDinamike(!!baza.getSheetByName('DINAMIKA ' + g), naslov, g, new Date());
+  const imaPlan = !!din.list && ARH_kopirajListVrijednosti_(baza, ss, din.list, 'DINAMIKA');
+  if (imaPlan) kopirani.push('DINAMIKA');
+  const planTxt = !imaPlan ? 'NEMA — dodajte u bazu list "DINAMIKA ' + g + '" i ponovite export'
+    : 'iz lista ' + din.list + (din.sigurno ? '' : ' — PROVJERITE da je to plan za ' + g);
 
   // Stanje zaliha je snimak na dan exporta; vraćamo ga na 31.12. (oduzimamo unose iz nove godine)
-  let korigovano = 0;
-  if (kopirani.indexOf('STANJE_ZALIHA') !== -1) {
+  let korigovano = job.korigovano || 0;
+  if (!job.stanjeGotovo && kopirani.indexOf('STANJE_ZALIHA') !== -1) {
     const shS = ss.getSheetByName('STANJE_ZALIHA');
     if (shS && shS.getLastRow() > 0) {
       const sv = shS.getRange(1, 1, shS.getLastRow(), shS.getLastColumn()).getValues();
-      korigovano = ARH_korigujStanje(sv, job.kasnijeS || {}, job.kasnijeO || {});
+      const shK = ss.getSheetByName(ARHIVA_CFG.LIST_KASNIJE);
+      const kr = shK && job.redoviK ? shK.getRange(1, 1, job.redoviK, 22).getValues() : [];
+      korigovano = ARH_korigujStanje(sv, ARH_kasnijeIzRedova(kr, 'S'), ARH_kasnijeIzRedova(kr, 'O'));
       if (korigovano) shS.getRange(1, 1, sv.length, sv[0].length).setValues(sv);
     }
   }
@@ -402,19 +498,20 @@ function ARH_zavrsi_(job, ss) {
   const sada = new Date();
   const datumTxt = Utilities.formatDate(sada, 'Europe/Sarajevo', 'dd.MM.yyyy HH:mm');
 
-  const info = ss.insertSheet('ARHIVA_INFO', 0);
+  const info = ARH_noviList_(ss, 'ARHIVA_INFO', 0);
   const red = [
     ['ARHIVA GODINE', g],
     ['Napravljeno', datumTxt],
     ['Pokrenuo', job.pokrenuo],
     ['Izvor', 'Fajlovi odjela: ' + job.folderi.join(', ')],
-    ['Fajlova pregledano', job.fajlovi.length],
+    ['Fajlova pregledano', job.ukupno],
     ['Odjela sa podacima ' + g, job.odjeli],
     ['Redova sječe (primka)', job.redoviP],
     ['Redova otpreme', job.redoviO],
     ['Ukupno sječa m³', suma(zP)],
     ['Ukupno otprema m³', suma(zO)],
     ['Kopirani listovi', kopirani.join(', ') || '—'],
+    ['Plan (dinamika)', planTxt],
     ['Stanje zaliha na dan 31.12.' + g, korigovano ? 'korigovano za ' + korigovano + ' odjela (oduzeti unosi iz nove godine)' : 'snimak na dan exporta (nema unosa iz nove godine)'],
     ['Provjera sa INDEKS-om', ok ? 'OK — zbirovi se slažu' : 'UPOZORENJE — vidi ispod'],
     ['', ''],
@@ -436,6 +533,7 @@ function ARH_zavrsi_(job, ss) {
   // Zaštita: u arhivi uređuje samo vlasnik
   ss.getSheets().forEach(function (sh) {
     try {
+      if (sh.getName().charAt(0) === '_') return; // radni listovi se brišu na kraju
       const p = sh.protect().setDescription('Arhiva ' + g + ' — samo za čitanje');
       p.removeEditors(p.getEditors());
       if (p.canDomainEdit()) p.setDomainEdit(false);
@@ -452,10 +550,19 @@ function ARH_zavrsi_(job, ss) {
       if (!id) return;
       try {
         const f = DriveApp.getFileById(id);
+        if (f.getName().indexOf('zamijenjeno') !== -1) return;
         f.setName(f.getName().replace(/(\.xlsx)?$/, ' (zamijenjeno ' + datumKratko + ')$1'));
       } catch (e) { /* stari fajl obrisan ručno */ }
     });
   }
+  SpreadsheetApp.flush();
+  job.stanjeGotovo = true;
+  job.korigovano = korigovano;
+  ARH_sacuvajJob_(job);
+  [ARHIVA_CFG.LIST_RAD, ARHIVA_CFG.LIST_KASNIJE].forEach(function (n) {
+    const r = ss.getSheetByName(n);
+    if (r) ss.deleteSheet(r);
+  });
   ss.rename('ARHIVA ' + g);
   SpreadsheetApp.flush();
 
@@ -466,13 +573,13 @@ function ARH_zavrsi_(job, ss) {
       .getBlob().setName('ARHIVA ' + g + '.xlsx');
     xlsxId = folder.createFile(blob).getId();
   } catch (e) {
-    job.greske.push('xlsx kopija nije napravljena: ' + String(e).slice(0, 150));
+    ARH_dodajGresku(job, 'xlsx kopija nije napravljena: ' + String(e).slice(0, 150));
   }
 
   registar[String(g)] = {
     id: ss.getId(), xlsxId: xlsxId, datum: datumTxt, pokrenuo: job.pokrenuo,
     redoviP: job.redoviP, redoviO: job.redoviO, sjeca: suma(zP), otprema: suma(zO),
-    provjeraOk: ok, razlike: pP.razlike.length + pO.razlike.length, greske: job.greske.length
+    provjeraOk: ok, razlike: pP.razlike.length + pO.razlike.length, greske: job.brojGresaka, plan: imaPlan
   };
   ARH_sacuvajRegistar_(registar);
   ARH_sacuvajJob_(null);
@@ -504,9 +611,8 @@ function ARH_posaljiIzvjestaj_(g, unos, pP, pO, greske, url) {
 
 function ARH_jobSazetak_(job) {
   if (!job) return null;
-  if (!job.fajlovi) return job; // već sažetak
   return {
-    godina: job.godina, obradjeno: job.idx, ukupno: job.fajlovi.length,
+    godina: job.godina, obradjeno: job.idx, ukupno: job.ukupno || 0,
     redoviP: job.redoviP, redoviO: job.redoviO, greske: job.greske.length,
     pokrenuo: job.pokrenuo, start: job.start
   };
@@ -514,8 +620,26 @@ function ARH_jobSazetak_(job) {
 
 // ---------- Okidači ----------
 
+/**
+ * U decembru jednom sačuva plan tekuće godine u list "DINAMIKA <GODINA>", da ga unos plana za
+ * narednu godinu ne prepiše prije exporta arhive. Postojeći list se nikad ne mijenja.
+ */
+function ARH_sacuvajDinamiku_() {
+  const sada = new Date();
+  if (sada.getMonth() !== 11) return false;
+  const g = sada.getFullYear();
+  const baza = SpreadsheetApp.openById(BAZA_PODATAKA_ID);
+  const shD = baza.getSheetByName('DINAMIKA');
+  if (!shD || shD.getLastRow() < 1 || baza.getSheetByName('DINAMIKA ' + g)) return false;
+  const naslov = shD.getRange(1, 1, Math.min(2, shD.getLastRow()), shD.getLastColumn()).getValues();
+  const godine = naslov.map(function (r) { return r.join(' '); }).join(' ').match(/\b20\d\d\b/g);
+  if (godine && godine.indexOf(String(g)) === -1) return false; // već upisan plan druge godine
+  return ARH_kopirajListVrijednosti_(baza, baza, 'DINAMIKA', 'DINAMIKA ' + g);
+}
+
 /** Dnevni trigger u 22:00 — automatski export prošle godine prvog radnog dana u januaru. */
 function ARH_autoProvjera() {
+  try { ARH_sacuvajDinamiku_(); } catch (e) { Logger.log('DINAMIKA snimak: ' + e); }
   const job = ARH_ucitajJob_();
   const odluka = ARH_trebaAutoExport(new Date(), ARH_registar(), ARHIVA_NERADNI_DANI, ARH_jobRadi_(job));
   Logger.log('ARHIVA auto: ' + JSON.stringify(odluka));
@@ -527,6 +651,7 @@ function setupArhivaTrigger() {
   ARH_obrisiTriggere_('ARH_autoProvjera');
   ScriptApp.newTrigger('ARH_autoProvjera').timeBased().atHour(ARHIVA_CFG.SAT_OKIDACA).everyDays(1)
     .inTimezone('Europe/Sarajevo').create();
+  ARH_sacuvajDinamiku_();
   const g = new Date().getFullYear();
   Logger.log('Arhiva: dnevni okidač u ' + ARHIVA_CFG.SAT_OKIDACA + ':00. Export ' + g + ' će se pokrenuti ' +
     Utilities.formatDate(ARH_prviRadniDanJanuara(g + 1, ARHIVA_NERADNI_DANI), 'Europe/Sarajevo', 'dd.MM.yyyy'));
@@ -591,7 +716,7 @@ const ARH_PUTANJE_ARHIVE = [
   'login', 'stats', 'dashboard', 'sortimenti', 'primaci', 'otpremaci', 'kupci', 'odjeli',
   'primac-detail', 'otpremac-detail', 'primac-odjeli', 'otpremac-odjeli', 'odjeli-all',
   'primac-detail-admin', 'primac-odjeli-admin', 'get-odjeli-list', 'mjesecni-sortimenti',
-  'primaci-daily', 'otpremaci-daily', 'daily-chart', 'stanje-odjela', 'primaci-by-radiliste',
+  'primaci-daily', 'otpremaci-daily', 'daily-chart', 'primaci-by-radiliste',
   'otpremaci-by-radiliste', 'primaci-by-izvodjac', 'primaci-sortimenti-by-primac',
   'otpremaci-sortimenti-by-otpremac', 'primke', 'otpreme', 'get_dinamika', 'stanje-zaliha',
   'poslovodja-aktivnost', 'poslovodja-radilista', 'arhiva-godine', 'arhiva-status'

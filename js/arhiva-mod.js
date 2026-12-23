@@ -19,7 +19,10 @@
   var TEKUCA = new RealDate().getFullYear();
   var Y = null;
   try { Y = parseInt(sessionStorage.getItem(KEY), 10) || null; } catch (e) { /* privatni mod */ }
-  if (Y && Y >= TEKUCA) {
+  // Bez sačuvane prijave (odjava u drugom tabu) arhiva se napušta: prijava ide na živu godinu
+  var prijavljen = true;
+  try { prijavljen = !!localStorage.getItem('sumarija_user'); } catch (e) {}
+  if (Y && (Y >= TEKUCA || !prijavljen)) {
     Y = null;
     try { sessionStorage.removeItem(KEY); } catch (e) {}
   }

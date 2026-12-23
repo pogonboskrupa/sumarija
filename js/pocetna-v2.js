@@ -7,6 +7,7 @@
   const TARGET = 'tehnolog za gazdovanje sumama';
   const OPEN_KEY = 'pv2_open';
   const MJ = ['Januar', 'Februar', 'Mart', 'April', 'Maj', 'Juni', 'Juli', 'August', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'];
+  const MJ_GEN = ['januara', 'februara', 'marta', 'aprila', 'maja', 'juna', 'jula', 'augusta', 'septembra', 'oktobra', 'novembra', 'decembra'];
   const DANI = ['NED', 'PON', 'UTO', 'SRI', 'ČET', 'PET', 'SUB'];
   // Isti sortimenti koje sabira tabela "zadnjih 5 radnih dana" — da se brojevi slažu
   const Z5_KEYS = new Set(['TRUPCI Č', 'CEL.DUGA', 'CEL.CIJEPANA', 'TRUPCI L', 'OGR.DUGI', 'OGR.CIJEPANI']);
@@ -106,7 +107,7 @@
     const out = [];
     if (state.disp) out.push(state.disp);
     if (state.razlika != null && state.razlika < -0.5) {
-      out.push(alertHtml('a', '📉', `<b>Sječa ${f0(-state.razlika)} m³ ispod dinamike</b> — plan do kraja ${MJ[new Date().getMonth()].toLowerCase()}a`));
+      out.push(alertHtml('a', '📉', `<b>Sječa ${f0(-state.razlika)} m³ ispod dinamike</b> — plan do kraja ${MJ_GEN[new Date().getMonth()]}`));
     }
     (state.odjeli || []).forEach(a => out.push(a));
     if (state.pending > 0) out.push(alertHtml('b', '📝', `<b>${state.pending} ${plural(state.pending, 'unos čeka', 'unosa čekaju', 'unosa čeka')} pregled</b>`));

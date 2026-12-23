@@ -105,11 +105,13 @@ function readDinamikaPlan(dinamikaSheet, diag) {
 function getDinamikaForYear(year) {
   try {
     const ss = getBazaSpreadsheet();
-    const dinamikaSheet = ss.getSheetByName("DINAMIKA");
+    // Prošle godine imaju svoj list "DINAMIKA <GODINA>" (vidi ARH_sacuvajDinamiku_)
+    const prosla = parseInt(year) < new Date().getFullYear();
+    const dinamikaSheet = (prosla && ss.getSheetByName("DINAMIKA " + parseInt(year))) || ss.getSheetByName("DINAMIKA");
 
     if (!dinamikaSheet) {
       Logger.log('DINAMIKA sheet does not exist, returning zeros');
-      _dinamikaDiag = { greska: 'List DINAMIKA ne postoji u BAZA_PODATAKA (provjeri BAZA_PODATAKA_ID u config.gs)', plan: [] };
+      _dinamikaDiag = { greska: ARH_ZAHTJEV_GODINA ? 'Arhiva nema plan za ' + ARH_ZAHTJEV_GODINA + '. Dodajte u bazu list "DINAMIKA ' + ARH_ZAHTJEV_GODINA + '" i ponovite export.' : 'List DINAMIKA ne postoji u BAZA_PODATAKA (provjeri BAZA_PODATAKA_ID u config.gs)', plan: [] };
       return Array(12).fill(0);
     }
 

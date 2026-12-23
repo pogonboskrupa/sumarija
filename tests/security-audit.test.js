@@ -229,13 +229,13 @@ describe('Sigurnosni audit - staticka analiza', () => {
             assert.ok(hasVersion, 'APP_VERSION treba biti definisan u app.js');
         });
 
-        test('APP_VERSION sadrzi godinu (2025 ili 2026)', () => {
+        test('APP_VERSION je u formatu major.minor[.patch]', () => {
             const content = readFile(path.join(ROOT, 'js', 'app.js'));
             const versionMatch = content.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
             if (versionMatch) {
                 const version = versionMatch[1];
-                const hasYear = /202[5-9]/.test(version);
-                assert.ok(hasYear, `APP_VERSION treba sadrzati godinu: ${version}`);
+                const okFormat = /^\d+\.\d+(\.\d+)?$/.test(version);
+                assert.ok(okFormat, `APP_VERSION nije major.minor[.patch]: ${version}`);
                 console.log(`Trenutna verzija: ${version}`);
             }
         });

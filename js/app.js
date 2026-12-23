@@ -554,12 +554,16 @@ try {
                     const candidates = [];
                     for (let i = 0; i < localStorage.length; i++) {
                         const key = localStorage.key(i);
-                        if (!key || !key.startsWith('cache_') || key === cacheKey) continue;
+                        // Keš arhiva (arh<GODINA>:cache_*) se žrtvuje prvi; u modu arhive se
+                        // živi keš ne dira — on je offline podloga tekuće godine
+                        const arh = !!key && /^arh\d{4}:cache_/.test(key);
+                        const svoj = window.ARHIVA_GODINA ? `arh${window.ARHIVA_GODINA}:${cacheKey}` : cacheKey;
+                        if (!key || key === svoj || !(arh || (!window.ARHIVA_GODINA && key.startsWith('cache_')))) continue;
                         let ts = 0;
                         try { ts = JSON.parse(localStorage.getItem(key)).timestamp || 0; } catch(_) {}
-                        candidates.push({ key, ts });
+                        candidates.push({ key, ts, arh });
                     }
-                    candidates.sort((a, b) => a.ts - b.ts);
+                    candidates.sort((a, b) => (b.arh - a.arh) || (a.ts - b.ts));
                     if (!window._cacheQuotaWarned && typeof showWarning === 'function') {
                         window._cacheQuotaWarned = true;
                         showWarning('Offline prostor pun', 'Pregled najstarijih prikaza možda neće biti dostupan offline dok ih ponovo ne otvoriš online.', 7000);
@@ -968,7 +972,7 @@ try {
             try {
                 const savedUser = localStorage.getItem('sumarija_user');
                 const savedPass = localStorage.getItem('sumarija_pass');
-                Object.keys(localStorage).filter(k => k.startsWith('cache_')).forEach(k => localStorage.removeItem(k));
+                Object.keys(localStorage).filter(k => /^(arh\d{4}:)?cache_/.test(k)).forEach(k => localStorage.removeItem(k));
                 if (savedUser && savedPass) {
                     localStorage.setItem('sumarija_user', savedUser);
                     localStorage.setItem('sumarija_pass', savedPass);
@@ -2051,7 +2055,8 @@ try {
                     kpi('green', '🌲', 'Sječa ' + year, fmt0(totalSjeca), `${percentDinamika}% dinamike (plan Jan–${mjTekNaziv})`, sjecaPctDin) +
                     kpi('blue', '🚛', 'Otprema ' + year, fmt0(totalOtprema), `${otpremaPctSjeca.toFixed(1)}% od sječe`, otpremaPctSjeca) +
                     kpi('neutral', '🌳', 'Šuma / panj', fmt0(totalStanje), 'Posječeno, a nije otpremljeno') +
-                    kpi(razlikaDinamika >= 0 ? 'green' : 'red', razlikaDinamika >= 0 ? '📈' : '📉', 'Razlika sa dinamikom', (razlikaDinamika >= 0 ? '+' : '−') + fmt0(Math.abs(razlikaDinamika)), razlikaDinamika >= 0 ? 'Iznad plana' : 'Ispod plana') +
+                    (!(totalDinamika > 0) ? kpi('neutral', '📉', 'Razlika sa dinamikom', '—', 'Nema plana za ' + year, null, ' ') :
+                    kpi(razlikaDinamika >= 0 ? 'green' : 'red', razlikaDinamika >= 0 ? '📈' : '📉', 'Razlika sa dinamikom', (razlikaDinamika >= 0 ? '+' : '−') + fmt0(Math.abs(razlikaDinamika)), razlikaDinamika >= 0 ? 'Iznad plana' : 'Ispod plana')) +
                     kpi('amber', '📅', mjTekNaziv, fmt0(mjTekSjeca), `Otprema ${fmt0(mjTekOtprema)} m³` + (mjTekDin > 0 ? ` · dinamika ${fmt0(mjTekDin)} m³` : ''), mjTekDin > 0 ? mjTekPct : null, 'm³ sječa');
                 document.getElementById('summary-cards').innerHTML = summaryHTML;
 
