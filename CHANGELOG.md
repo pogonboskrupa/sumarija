@@ -3,6 +3,14 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.38
+- Arhiva, export (zahtijeva deploy): ispravljen pad na limitu od 9 KB kad ima unosa iz nove godine (lista fajlova i međuzbirovi su sad u privremenim listovima same arhive). Prekid usred exporta ne pravi duple redove, a prekid pri završetku se uspješno ponavlja. Posao zaglavljen iz ranije verzije ne blokira novi export.
+- Arhiva, plan: list DINAMIKA se arhivira samo ako pripada toj godini. U decembru se plan jednom sačuva u list `DINAMIKA <GODINA>` (dnevni okidač ili `setupArhivaTrigger()`). Bez plana kartica "Razlika sa dinamikom" prikazuje "—" umjesto pogrešne razlike.
+- Uloga "operativa": poslije prijave se odmah otvara početna (ranije je ostajala na "Učitavam početni prikaz...").
+- Keš arhive se čisti prvi kad se memorija preglednika napuni i briše se pri prijavi drugog korisnika; odjava iz arhive vraća na živu godinu.
+- Sigurnost: ugrađeni nalog `admin` više nema lozinku u kodu. Isključen je dok se u Script Properties ne postavi `ADMIN_PASSWORD`; admini iz lista Korisnici rade kao i ranije.
+- Sitno: "do kraja decembra" umjesto "decembara"; popravljen API `sortimenti`; test formata verzije usklađen sa sadašnjim brojanjem.
+
 ## 2.37
 - Arhiva se prikazuje kao stanje na dan 31.12.: natpisi "Stanje na dan 31.12.GGGG." umjesto vremena osvježavanja, a `STANJE_ZALIHA` u arhivi se pri exportu vraća sa dana exporta na 31.12. (oduzimaju se sječa i otprema iz nove godine, po odjelu i sortimentu; odjeli bez unosa iz nove godine ostaju isti). Zahtijeva deploy `arhiva.gs` i ponovni export (🔁 Ponovi export) da se postojeća arhiva 2025 osvježi.
 
