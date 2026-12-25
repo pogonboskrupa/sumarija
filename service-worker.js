@@ -8,11 +8,11 @@ const CACHE_NAME = `sumarija-cache-${CACHE_VERSION}`;
 const PRECACHE_LOCAL = [
     './', 'index.html', 'offline.html', 'manifest.webmanifest', 'logo-zuti.png', 'favicon.svg', 'favicon.png',
     'idb-helper.js', 'data-sync.js',
-    'css/main.css', 'css/login-optimized.css', 'css/tema.css', 'css/table-contrast-fix.css',
+    'css/main.css', 'css/login-optimized.css', 'css/tema.css', 'css/nalozi-v3.css', 'css/table-contrast-fix.css',
     'js/config-sumarija.js', 'js/izvjestaji-new.js', 'js/print-utils.js', 'js/kubikator.js', 'js/sihtarica.js',
     'js/utils.js', 'js/app.js', 'js/auth.js', 'js/ui.js', 'js/drag-scroll.js', 'js/charts.js',
     'js/godisnji-plan.js', 'js/karta-odjela.js', 'js/mapa-radnika.js', 'js/notifications.js',
-    'js/odjel-aktivnost.js', 'js/odjeli-kartice.js', 'js/profili.js', 'js/poslovodja-ui.js', 'js/dispozicije.js', 'js/poslovodja-mjesecni.js', 'js/zaglavlje.js', 'js/pocetna-v2.js', 'js/arhiva-mod.js'
+    'js/odjel-aktivnost.js', 'js/odjeli-kartice.js', 'js/profili.js', 'js/poslovodja-ui.js', 'js/dispozicije.js', 'js/poslovodja-mjesecni.js', 'js/zaglavlje.js', 'js/pocetna-v2.js', 'js/arhiva-mod.js', 'js/nalozi-v3.js'
 ];
 const PRECACHE_CDN = [
     'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.mini.min.js',

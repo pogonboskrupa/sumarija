@@ -176,7 +176,8 @@
     const sj = sum(primke), ot = sum(otpreme);
     const dani = [];
     // Počinje od jučer: današnji unosi se ubacuju tek idući radni dan
-    const cur = new Date(); cur.setHours(0, 0, 0, 0); cur.setDate(cur.getDate() - 1);
+    const cur = new Date(); cur.setHours(0, 0, 0, 0);
+    if (!window.ARHIVA_GODINA) cur.setDate(cur.getDate() - 1); // u arhivi je "danas" 31.12. i ulazi u prikaz
     for (let i = 0; dani.length < 5 && i < 21; i++) {
       const k = dmy(cur), wd = cur.getDay();
       if ((wd >= 1 && wd <= 5) || sj.has(k) || ot.has(k)) dani.push({ d: new Date(cur), k });

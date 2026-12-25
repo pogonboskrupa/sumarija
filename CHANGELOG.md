@@ -3,6 +3,14 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.39
+- Redizajn naloga poslovođa, primač i otpremač (`js/nalozi-v3.js`, `css/nalozi-v3.css`):
+  - Telefon koristi stvarnu širinu ekrana (ranije umanjenih 1280px): meni na dnu sa 6 stavki, prozor "Više", široke tabele kao kartice.
+  - Primač/otpremač, početna: "Primljeno/Otpremljeno u mjesecu" sa poređenjem do istog dana prošlog mjeseca, radni dani, prosjek, godina, zadnjih 5 radnih dana, po odjelima odnosno kupcima, vrsta drveta. Detaljne tabele ostaju ispod.
+  - Poslovođa: nova početna (na šta obratiti pažnju, sječa i otprema, na panju, moji odjeli, 5 dana); tabovi grupisani u Odjeli i Izvještaji.
+  - Dodaj, Moje sječe/otpreme i Dodani unosi su pod "Više". "Desktop prikaz" vraća stari raspored sa bočnim menijem.
+- Ispravke: "Zatvori" na kubikatoru vraća na početnu uloge (ranije na dashboard); bočni meni je čitljiv u zelenoj temi; u arhivi "zadnjih 5 dana" uključuje i 31.12.
+
 ## 2.38
 - Arhiva, export (zahtijeva deploy): ispravljen pad na limitu od 9 KB kad ima unosa iz nove godine (lista fajlova i međuzbirovi su sad u privremenim listovima same arhive). Prekid usred exporta ne pravi duple redove, a prekid pri završetku se uspješno ponavlja. Posao zaglavljen iz ranije verzije ne blokira novi export.
 - Arhiva, plan: list DINAMIKA se arhivira samo ako pripada toj godini. U decembru se plan jednom sačuva u list `DINAMIKA <GODINA>` (dnevni okidač ili `setupArhivaTrigger()`). Bez plana kartica "Razlika sa dinamikom" prikazuje "—" umjesto pogrešne razlike.

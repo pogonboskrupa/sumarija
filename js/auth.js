@@ -267,7 +267,7 @@
 
             if (userType === 'primac') {
                 tabsConfig = [
-                    { id: 'primac-personal', icon: '👷', label: 'Pregled sječe', active: true },
+                    { id: 'primac-personal', icon: '🏠', label: 'Početna', active: true },
                     { id: 'izvjestaji-primac', icon: '📋', label: 'Izvještaji' },
                     { id: 'primac-mapa', icon: '🗺️', label: 'Karta' },
                     { id: 'primac-godisnji', icon: '📅', label: 'Godišnji prikaz' },
@@ -279,7 +279,7 @@
                 ];
             } else if (userType === 'otpremac') {
                 tabsConfig = [
-                    { id: 'otpremac-personal', icon: '🚛', label: 'Pregled otpreme', active: true },
+                    { id: 'otpremac-personal', icon: '🏠', label: 'Početna', active: true },
                     { id: 'izvjestaji-otpremac', icon: '📋', label: 'Izvještaji' },
                     { id: 'otpremac-godisnji', icon: '📅', label: 'Godišnji prikaz' },
                     { id: 'otpremac-odjeli', icon: '🏭', label: 'Prikaz po odjelima' },
@@ -308,7 +308,8 @@
                 ];
             } else if (userType === 'poslovođa' || userType === 'poslovodja') {
                 tabsConfig = [
-                    { id: 'poslovodja-sjeca', icon: '🪓', label: 'SJEČA', active: true },
+                    { id: 'poslovodja-pocetna', icon: '🏠', label: 'Početna', active: true },
+                    { id: 'poslovodja-sjeca', icon: '🪓', label: 'SJEČA' },
                     { id: 'poslovodja-otprema', icon: '🚛', label: 'OTPREMA' },
                     { id: 'izvjestaji', icon: '📋', label: 'Izvještaji' },
                     { id: 'poslovodja-izvjestaj-odjeli', icon: '🏭', label: 'Izvještaj po odjelima' },
@@ -391,7 +392,11 @@
             const activeTab = tabsConfig.find(t => t.active);
             if (activeTab) {
                 window.currentTab = activeTab.id;
+                window.POCETNI_TAB = activeTab.id; // "Zatvori" na karti/kubikatoru/šihtarici vraća ovdje
             }
+
+            // Redizajn naloga poslovođa/primač/otpremač; za ostale uloge samo gasi ostatke
+            if (typeof window.nv3Postavi === 'function') window.nv3Postavi(tabsConfig);
 
             // Initialize Delta Sync System
             if (window.DataSync && !window.ARHIVA_GODINA) {
@@ -605,7 +610,7 @@
                 'pending-unosi-content',
                 'poslovodja-stanje-content',
                 'poslovodja-aktivni-content',
-                'poslovodja-sjeca-content', 'poslovodja-otprema-content',
+                'poslovodja-pocetna-content', 'poslovodja-sjeca-content', 'poslovodja-otprema-content',
                 'poslovodja-pregled-content', 'poslovodja-izvjestaj-odjeli-content', 'poslovodja-mjesecni-content', 'poslovodja-unosi-content',
                 'izvjestaji-content', 'izvjestaji-primac-content', 'izvjestaji-otpremac-content',
                 'mjesecni-sortimenti-content', 'stanje-odjela-admin-content',
@@ -648,7 +653,7 @@
             } else if (userType === 'otpremac') {
                 return loadOtpremacPersonal();
             } else if (userType === 'poslovođa' || userType === 'poslovodja') {
-                return loadPoslovodjaSjeca();
+                return loadPoslovodjaPocetna();
             } else if (userType === 'operateri') {
                 return loadKupci();
             } else if (userType === 'admin' || userType === 'operativa') {

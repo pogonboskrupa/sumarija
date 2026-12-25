@@ -3250,7 +3250,7 @@
         var home = _workerType === 'otpremac' ? 'otpremac-personal'
             : _workerType === 'poslovodja' ? 'poslovodja-sjeca'
             : 'primac-personal';
-        if (typeof switchTab === 'function') switchTab(home);
+        if (typeof switchTab === 'function') switchTab(window.POCETNI_TAB || home);
     };
 
     // ---- INICIJALIZACIJA ----
