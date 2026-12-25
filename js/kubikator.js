@@ -553,7 +553,7 @@ const KUBIKATOR_SORTIMENTI = [...KUBIKATOR_CETINARI, ...KUBIKATOR_LISCARI];
                  : (t === 'poslovodja' || t === 'poslovođa') ? 'poslovodja-sjeca'
                  : t === 'primac' ? 'primac-personal'
                  : 'dashboard';
-        if (typeof switchTab === 'function') switchTab(home);
+        if (typeof switchTab === 'function') switchTab(window.POCETNI_TAB || home);
     };
 
     window.initKubikator = function() {

@@ -27,6 +27,7 @@
                 'dinamika': 'dinamika-content',
                 'poslovodja-stanje': 'poslovodja-stanje-content',
                 'poslovodja-aktivni': 'poslovodja-aktivni-content',
+                'poslovodja-pocetna': 'poslovodja-pocetna-content',
                 'poslovodja-sjeca': 'poslovodja-sjeca-content',
                 'poslovodja-otprema': 'poslovodja-otprema-content',
                 'poslovodja-pregled': 'poslovodja-pregled-content',
@@ -211,6 +212,8 @@
                 if (typeof loadPoslovodjaAktivni === 'function') loadPoslovodjaAktivni();
             } else if (tab === 'poslovodja-stanje') {
                 loadPoslovodjaStanje();
+            } else if (tab === 'poslovodja-pocetna') {
+                loadPoslovodjaPocetna();
             } else if (tab === 'poslovodja-sjeca') {
                 loadPoslovodjaSjeca();
             } else if (tab === 'poslovodja-otprema') {

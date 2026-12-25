@@ -52,7 +52,6 @@ html[data-tema="zeleni"] .tabs { background: #cfdad2; border-bottom-color: var(-
 html[data-tema="zeleni"] #tabs-menu-mobile .tab { color: #1b2e23; }
 html[data-tema="zeleni"] #tabs-menu-mobile .tab:hover { background: #c0cfc5; }
 html[data-tema="zeleni"] #tabs-menu-mobile .tab.active { background: linear-gradient(#cfdad2, #b5cdbd); color: #0b5a38; }
-html[data-tema="zeleni"] .sidebar { background: #cfdad2; }
 
 /* Tabele */
 html[data-tema="zeleni"] .ot-table td { background: var(--t-row); border-bottom-color: var(--t-line); color: var(--t-text); }

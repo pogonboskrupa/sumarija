@@ -49,6 +49,7 @@
     <script src="js/arhiva-mod.js?v=2.38"></script>
     <link rel="stylesheet" href="css/table-contrast-fix.css?v=2.38">
     <link rel="stylesheet" href="css/tema.css?v=2.38">
+    <link rel="stylesheet" href="css/nalozi-v3.css?v=2.38">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,6 +97,7 @@
     <script src="js/zaglavlje.js?v=2.38" defer></script>
     <script src="js/profili.js?v=2.38" defer></script>
     <script src="js/pocetna-v2.js?v=2.38" defer></script>
+    <script src="js/nalozi-v3.js?v=2.38" defer></script>
     <script>
     // Dispozicije: periferni modul, učitava se tek na klik (ne usporava tab)
     window.otvoriDispozicije = function (force) {
@@ -157,8 +159,11 @@
         // i sadržaj se znao prikazati sitno/pomjereno uz vodoravno skrolanje.
         function setAppViewport() {
             const meta = document.querySelector('meta[name="viewport"]');
-            if (meta) meta.setAttribute('content',
-                'width=1280, user-scalable=yes, minimum-scale=0.2, maximum-scale=3.0, viewport-fit=cover');
+            // Poslovođa/primač/otpremač na telefonu: stvarna širina (js/nalozi-v3.js), ostali 1280
+            const mob = typeof window.nv3Mobilni === 'function' && window.nv3Mobilni();
+            if (meta) meta.setAttribute('content', mob
+                ? 'width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=3.0, viewport-fit=cover'
+                : 'width=1280, user-scalable=yes, minimum-scale=0.2, maximum-scale=3.0, viewport-fit=cover');
             markScreenClass();
         }
 
@@ -2465,6 +2470,7 @@
         </div>
 
         <!-- POSLOVOĐA CONTENT - SJEČA (Zadnjih 10 dana) -->
+        <div id="poslovodja-pocetna-content" class="container hidden"><div id="nv3-poslovodja" class="nv3-poc"></div></div>
         <div id="poslovodja-sjeca-content" class="container hidden">
             <div class="page-header">
                 <div class="page-header-left">
