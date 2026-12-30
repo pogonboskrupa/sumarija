@@ -3388,7 +3388,7 @@
                             ukupno: o.ukupnoSjeca || 0,
                             zadnjiDatum: o.zadnjaOtprema || '',
                             sekcije: [
-                                { naslov: '🪓 Sječa',  sort: o.sjeca   || {}, ukupno: o.ukupnoSjeca   || 0 },
+                                { naslov: '🪓 Sječa',  sort: typeof korigovanaSjeca === 'function' ? korigovanaSjeca(o) : (o.sjeca || {}), ukupno: o.ukupnoSjeca   || 0 },
                                 { naslov: '🚚 Otprema', sort: o.otprema || {}, ukupno: o.ukupnoOtprema || 0 }
                             ]
                         };

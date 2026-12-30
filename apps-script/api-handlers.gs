@@ -4633,96 +4633,135 @@ function handleOtremaciSortimentiByOtpremac(year, month, username, password) {
 // ========================================
 // PREKLASIRANJE HANDLERS
 // ========================================
+// List PREKLASIRANJE: ispravke klasiranja po odjelu (IZ sortimenta U sortiment). Aplikacija ih
+// primjenjuje na sječu i zalihu odjela; izvorni unosi i otprema se ne mijenjaju.
+// Admin radi za sve odjele, poslovođa samo za svoje (POSLOVOĐA u listu STANJE_ZALIHA).
+
+const PREKL_CETINARI = ['F/L Č', 'I Č', 'II Č', 'III Č', 'RD', 'CEL.DUGA', 'CEL.CIJEPANA', 'ŠKART'];
+const PREKL_LISCARI = ['F/L L', 'I L', 'II L', 'III L', 'OGR.DUGI', 'OGR.CIJEPANI', 'GULE'];
+
+/** Prijava + pravo na preklasiranje: { admin, ime } ili { error }. */
+function preklKorisnik_(username, password) {
+  const l = JSON.parse(handleLogin(username, password).getContent());
+  if (!l.success) return { error: 'Unauthorized' };
+  const tip = String(l.type || '').trim().toLowerCase();
+  if (tip !== 'admin' && tip !== 'poslovođa' && tip !== 'poslovodja') {
+    return { error: 'Preklasiranje mogu raditi samo admin i poslovođa' };
+  }
+  return { admin: tip === 'admin', ime: String(l.fullName || username).trim() };
+}
+
+/** Odjel iz lista STANJE_ZALIHA; poslovođi se vraćaju samo njegovi odjeli. */
+function preklOdjel_(k, username, password, odjel) {
+  const r = JSON.parse(handleStanjeZaliha(username, password, k.admin ? '' : k.ime).getContent());
+  if (r.error) throw new Error(r.error);
+  return (r.odjeli || []).find(function(o) { return o.odjel === odjel; }) || null;
+}
+
+function preklRedovi_(sheet) {
+  const data = sheet ? sheet.getDataRange().getValues() : [];
+  const out = [];
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    if (!row[0]) continue; // prazan red
+    // Sheets tekst "30.12.2026" zna pretvoriti u pravi datum
+    const d = parseDate(row[0]);
+    out.push({
+      rowIndex: i + 1, // 1-based za deleteRow
+      datum: isNaN(d.getTime()) ? String(row[0]) : formatDate(d),
+      odjel: String(row[1] || '').trim(),
+      iz: String(row[2] || '').trim(),
+      u: String(row[3] || '').trim(),
+      kolicina: parseFloat(row[4]) || 0,
+      napomena: String(row[5] || '').trim(),
+      korisnik: String(row[6] || '').trim(),
+      tip: String(row[7] || 'PREKLASIRANJE').trim() || 'PREKLASIRANJE'
+    });
+  }
+  return out;
+}
+
+/** Zaliha sortimenta sa uračunatim dosadašnjim preklasiranjima. */
+function preklStanje_(zaliha, redovi, odjel, sortiment) {
+  let v = parseFloat((zaliha || {})[sortiment]) || 0;
+  redovi.forEach(function(p) {
+    if (p.odjel !== odjel || p.tip === 'RAZLIKA_MJERENJA') return;
+    if (p.iz === sortiment) v -= p.kolicina;
+    if (p.u === sortiment) v += p.kolicina;
+  });
+  return Math.round(v * 100) / 100;
+}
 
 function handleAddPreklasiranje(params) {
+  const lock = LockService.getScriptLock();
+  let imaLock = false;
   try {
-    const loginResult = JSON.parse(handleLogin(params.username, params.password).getContent());
-    if (!loginResult.success) {
-      return createJsonResponse({ error: "Unauthorized" }, false);
-    }
-    if (loginResult.type !== 'admin') {
-      return createJsonResponse({ error: "Samo admin može unositi preklasiranja" }, false);
+    const k = preklKorisnik_(params.username, params.password);
+    if (k.error) return createJsonResponse({ error: k.error }, false);
+
+    const odjel = String(params.odjel || '').trim();
+    const iz = String(params.iz || '').trim();
+    const u = String(params.u || '').trim();
+    const tip = String(params.tip || 'PREKLASIRANJE').trim(); // PREKLASIRANJE | RAZLIKA_MJERENJA
+    const razlika = tip === 'RAZLIKA_MJERENJA';
+    const kolicina = razlika ? 0 : Math.round((parseFloat(params.kolicina) || 0) * 100) / 100;
+    // Tekst koji počinje sa = + - @ Sheets bi izvršio kao formulu
+    const napomena = String(params.napomena || '').trim().slice(0, 300).replace(/^[=+\-@]+/, '');
+
+    if (tip !== 'PREKLASIRANJE' && !razlika) return createJsonResponse({ error: 'Nepoznata vrsta unosa' }, false);
+    if (razlika && !k.admin) return createJsonResponse({ error: 'Razliku mjerenja unosi samo admin' }, false);
+    if (!odjel || !iz) return createJsonResponse({ error: 'Odjel i sortiment su obavezni' }, false);
+    const vrsta = [PREKL_CETINARI, PREKL_LISCARI].find(function(l) { return l.indexOf(iz) !== -1; });
+    if (!vrsta) return createJsonResponse({ error: 'Nepoznat sortiment: ' + iz }, false);
+    if (!razlika) {
+      if (iz === u) return createJsonResponse({ error: 'Izaberite dva različita sortimenta' }, false);
+      if (vrsta.indexOf(u) === -1) return createJsonResponse({ error: 'Preklasirati se može samo unutar iste vrste (četinari ili lišćari)' }, false);
+      if (!(kolicina > 0)) return createJsonResponse({ error: 'Količina mora biti veća od nule' }, false);
     }
 
-    const odjel     = (params.odjel || '').trim();
-    const iz        = (params.iz || '').trim();
-    const u         = (params.u || '').trim();
-    const kolicina  = parseFloat(params.kolicina);
-    const napomena  = (params.napomena || '').trim();
-    const tip       = (params.tip || 'PREKLASIRANJE').trim(); // PREKLASIRANJE | RAZLIKA_MJERENJA
+    imaLock = lock.tryLock(15000); // dva istovremena unosa ne smiju potrošiti istu zalihu
+    if (!imaLock) return createJsonResponse({ error: 'Sistem je zauzet, pokušajte ponovo za minut' }, false);
 
-    if (!odjel || !iz) {
-      return createJsonResponse({ error: "Odjel i iz/sortiment su obavezni" }, false);
-    }
-    if (tip === 'PREKLASIRANJE') {
-      if (!u) return createJsonResponse({ error: "U sortiment je obavezan za preklasiranje" }, false);
-      if (iz === u) return createJsonResponse({ error: "Iz i u sortiment moraju biti različiti" }, false);
-    }
-    if (tip === 'PREKLASIRANJE' && (isNaN(kolicina) || kolicina <= 0)) {
-      return createJsonResponse({ error: "Količina mora biti pozitivan broj" }, false);
-    }
+    const o = preklOdjel_(k, params.username, params.password, odjel);
+    if (!o) return createJsonResponse({ error: k.admin ? 'Odjel nije u listu STANJE_ZALIHA' : 'Ovo nije vaš odjel' }, false);
 
     const ss = getBazaSpreadsheet();
-    let sheet = ss.getSheetByName("PREKLASIRANJE");
-    if (!sheet) {
-      sheet = ss.insertSheet("PREKLASIRANJE");
-      const headers = ["DATUM", "ODJEL", "IZ_SORTIMENTA", "U_SORTIMENT", "KOLIČINA", "NAPOMENA", "KORISNIK", "TIP"];
-      sheet.appendRow(headers);
-      const headerRange = sheet.getRange(1, 1, 1, headers.length);
-      headerRange.setBackground("#1e3a5f");
-      headerRange.setFontColor("white");
-      headerRange.setFontWeight("bold");
+    let sheet = ss.getSheetByName('PREKLASIRANJE');
+    if (!razlika) {
+      const ima = preklStanje_(o.zaliha, preklRedovi_(sheet), odjel, iz);
+      if (kolicina > ima + 0.005) {
+        return createJsonResponse({ error: 'Na stanju je ' + ima.toFixed(2) + ' m³ sortimenta ' + iz + ', ne može se preklasirati ' + kolicina.toFixed(2) + ' m³' }, false);
+      }
     }
-
-    sheet.appendRow([formatDate(new Date()), odjel, iz, tip === 'RAZLIKA_MJERENJA' ? '' : u, kolicina, napomena, loginResult.fullName || params.username, tip]);
+    if (!sheet) {
+      sheet = ss.insertSheet('PREKLASIRANJE');
+      const headers = ['DATUM', 'ODJEL', 'IZ_SORTIMENTA', 'U_SORTIMENT', 'KOLIČINA', 'NAPOMENA', 'KORISNIK', 'TIP'];
+      sheet.appendRow(headers);
+      const h = sheet.getRange(1, 1, 1, headers.length);
+      h.setBackground('#1e3a5f');
+      h.setFontColor('white');
+      h.setFontWeight('bold');
+    }
+    sheet.appendRow([formatDate(new Date()), odjel, iz, razlika ? '' : u, kolicina, napomena, k.ime, tip]);
     invalidateAllCache();
-
-    Logger.log('Preklasiranje uneseno: ' + tip + ' ' + odjel + ' ' + iz + (tip === 'PREKLASIRANJE' ? ' -> ' + u : '') + ' ' + kolicina);
-    return createJsonResponse({ success: true, message: tip === 'RAZLIKA_MJERENJA' ? "Razlika mjerenja unesena" : "Preklasiranje uneseno" }, true);
-
+    return createJsonResponse({ success: true, message: razlika ? 'Razlika mjerenja unesena' : 'Preklasiranje uneseno' }, true);
   } catch (error) {
     Logger.log('ERROR in handleAddPreklasiranje: ' + error.toString());
     return createJsonResponse({ error: error.toString() }, false);
+  } finally {
+    if (imaLock) lock.releaseLock();
   }
 }
 
 function handleGetPreklasiranja(username, password, odjel) {
   try {
     const loginResult = JSON.parse(handleLogin(username, password).getContent());
-    if (!loginResult.success) {
-      return createJsonResponse({ error: "Unauthorized" }, false);
-    }
-
-    const ss = getBazaSpreadsheet();
-    const sheet = ss.getSheetByName("PREKLASIRANJE");
-    if (!sheet) {
-      return createJsonResponse({ success: true, preklasiranja: [] }, true);
-    }
-
-    const data = sheet.getDataRange().getValues();
-    const odjelFilter = odjel ? odjel.trim() : null;
-    const preklasiranja = [];
-
-    for (let i = 1; i < data.length; i++) {
-      const row = data[i];
-      if (!row[0]) continue; // prazan red
-      const odjelRow = String(row[1] || '').trim();
-      if (odjelFilter && odjelRow !== odjelFilter) continue;
-      preklasiranja.push({
-        rowIndex: i + 1, // 1-based za deleteRow
-        datum:    String(row[0] || ''),
-        odjel:    odjelRow,
-        iz:       String(row[2] || '').trim(),
-        u:        String(row[3] || '').trim(),
-        kolicina: parseFloat(row[4]) || 0,
-        napomena: String(row[5] || '').trim(),
-        korisnik: String(row[6] || '').trim(),
-        tip:      String(row[7] || 'PREKLASIRANJE').trim() || 'PREKLASIRANJE'
-      });
-    }
-
-    return createJsonResponse({ success: true, preklasiranja: preklasiranja }, true);
-
+    if (!loginResult.success) return createJsonResponse({ error: 'Unauthorized' }, false);
+    let l = preklRedovi_(getBazaSpreadsheet().getSheetByName('PREKLASIRANJE'));
+    if (odjel) l = l.filter(function(p) { return p.odjel === odjel.trim(); });
+    // Arhiva je stanje na dan 31.12. — kasnija preklasiranja se ne uračunavaju
+    if (ARH_ZAHTJEV_GODINA) l = l.filter(function(p) { return !(parseDate(p.datum).getFullYear() > ARH_ZAHTJEV_GODINA); });
+    return createJsonResponse({ success: true, preklasiranja: l }, true);
   } catch (error) {
     Logger.log('ERROR in handleGetPreklasiranja: ' + error.toString());
     return createJsonResponse({ error: error.toString() }, false);
@@ -4730,39 +4769,34 @@ function handleGetPreklasiranja(username, password, odjel) {
 }
 
 function handleDeletePreklasiranje(params) {
+  const lock = LockService.getScriptLock();
+  let imaLock = false;
   try {
-    const loginResult = JSON.parse(handleLogin(params.username, params.password).getContent());
-    if (!loginResult.success) {
-      return createJsonResponse({ error: "Unauthorized" }, false);
-    }
-    if (loginResult.type !== 'admin') {
-      return createJsonResponse({ error: "Samo admin može brisati preklasiranja" }, false);
-    }
+    const k = preklKorisnik_(params.username, params.password);
+    if (k.error) return createJsonResponse({ error: k.error }, false);
+    imaLock = lock.tryLock(15000);
+    if (!imaLock) return createJsonResponse({ error: 'Sistem je zauzet, pokušajte ponovo za minut' }, false);
 
-    const rowIndex = parseInt(params.rowIndex);
-    if (isNaN(rowIndex) || rowIndex < 2) {
-      return createJsonResponse({ error: "Neispravan rowIndex" }, false);
+    const sheet = getBazaSpreadsheet().getSheetByName('PREKLASIRANJE');
+    const rowIndex = parseInt(params.rowIndex, 10);
+    const p = preklRedovi_(sheet).find(function(x) { return x.rowIndex === rowIndex; });
+    if (!p) return createJsonResponse({ error: 'Unos više ne postoji, osvježite prikaz' }, false);
+    // Red se mogao pomjeriti ako je neko u međuvremenu brisao: sadržaj mora biti isti kao na ekranu
+    if (params.odjel != null && (p.odjel !== params.odjel || p.iz !== params.iz || p.u !== String(params.u || '') ||
+        Math.abs(p.kolicina - (parseFloat(params.kolicina) || 0)) > 0.005)) {
+      return createJsonResponse({ error: 'Lista se u međuvremenu promijenila, osvježite prikaz' }, false);
     }
-
-    const ss = getBazaSpreadsheet();
-    const sheet = ss.getSheetByName("PREKLASIRANJE");
-    if (!sheet) {
-      return createJsonResponse({ error: "PREKLASIRANJE sheet ne postoji" }, false);
+    if (!k.admin && p.korisnik.toUpperCase() !== k.ime.toUpperCase()) {
+      return createJsonResponse({ error: 'Možete obrisati samo svoj unos' }, false);
     }
-
-    const lastRow = sheet.getLastRow();
-    if (rowIndex > lastRow) {
-      return createJsonResponse({ error: "Red ne postoji" }, false);
-    }
-
     sheet.deleteRow(rowIndex);
     invalidateAllCache();
-
-    return createJsonResponse({ success: true, message: "Preklasiranje obrisano" }, true);
-
+    return createJsonResponse({ success: true, message: 'Preklasiranje obrisano' }, true);
   } catch (error) {
     Logger.log('ERROR in handleDeletePreklasiranje: ' + error.toString());
     return createJsonResponse({ error: error.toString() }, false);
+  } finally {
+    if (imaLock) lock.releaseLock();
   }
 }
 

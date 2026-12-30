@@ -28,6 +28,7 @@
                 'poslovodja-stanje': 'poslovodja-stanje-content',
                 'poslovodja-aktivni': 'poslovodja-aktivni-content',
                 'analiza': 'analiza-content',
+                'poslovodja-preklasiranje': 'poslovodja-preklasiranje-content',
                 'poslovodja-pocetna': 'poslovodja-pocetna-content',
                 'poslovodja-sjeca': 'poslovodja-sjeca-content',
                 'poslovodja-otprema': 'poslovodja-otprema-content',
@@ -54,7 +55,7 @@
         // koji su prikazani iz keša (vidi STALE_WAIT_MS u app.js). Ne dira forme, mape, kubikator,
         // šihtaricu niti prikaz u kojem korisnik trenutno kuca ili ima otvoren modal.
         (function () {
-            const NE_OSVJEZAVAJ = /^(add-|edit-|my-|sihtarica|kubikator|karta-odjela|primac-mapa|otpremac-mapa|poslovodja-mapa)/;
+            const NE_OSVJEZAVAJ = /^(add-|edit-|my-|sihtarica|kubikator|karta-odjela|primac-mapa|otpremac-mapa|poslovodja-mapa|poslovodja-preklasiranje)/;
             let timer = null;
             window.addEventListener('sumarija:cache-updated', () => {
                 clearTimeout(timer);
@@ -213,6 +214,8 @@
                 if (typeof loadPoslovodjaAktivni === 'function') loadPoslovodjaAktivni();
             } else if (tab === 'poslovodja-stanje') {
                 loadPoslovodjaStanje();
+            } else if (tab === 'poslovodja-preklasiranje') {
+                loadPoslovodjaPreklasiranje();
             } else if (tab === 'analiza') {
                 loadAnaliza();
             } else if (tab === 'poslovodja-pocetna') {

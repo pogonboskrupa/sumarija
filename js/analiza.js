@@ -124,13 +124,37 @@
   }
 
   /**
+   * Preklasirana roba mijenja sortiment, a datum sječe ostaje. Uzima se od zadnje posječene do dana
+   * preklasiranja, jer je to roba koja je tada još bila na stanju (starija je već otpremljena).
+   */
+  function preklasiraj(P, prekl, danas) {
+    prekl.filter(p => p.tip !== 'RAZLIKA_MJERENJA' && num(p.kolicina) > 0)
+      .map(p => ({ ...p, d: datum(p.datum) || pocetak(danas) })).sort((a, b) => a.d - b.d)
+      .forEach(p => {
+        const o = P.get(norm(p.odjel)), g = s => (CET.includes(s) ? 'c' : LIS.includes(s) ? 'l' : null);
+        const izv = o && g(p.iz) && g(p.u) && o[g(p.iz)].get(p.iz);
+        if (!izv) return;
+        const cilj = o[g(p.u)].get(p.u) || o[g(p.u)].set(p.u, new Map()).get(p.u);
+        let k = num(p.kolicina);
+        [...izv.keys()].filter(t => t <= +p.d).sort((a, b) => b - a).forEach(t => {
+          const uz = Math.min(izv.get(t), k);
+          if (uz <= 0) return;
+          izv.set(t, izv.get(t) - uz);
+          cilj.set(t, (cilj.get(t) || 0) + uz);
+          k -= uz;
+        });
+      });
+    return P;
+  }
+
+  /**
    * Neotpremljena roba po odjelu i sortimentu: posječeno − otpremljeno. Otprema se skida sa
    * najstarije sječe istog sortimenta; višak (drugačije klasirano pri otpremi) sa najstarije
    * sječe iste vrste; ono što ni tada nema pokriće je "visak" — za provjeru unosa.
    * Vraća i prosječno čekanje do otpreme (dani) za otpremu u zadnjih 90 dana.
    */
-  function neotpremljeno(primke, otpreme, danas) {
-    const P = poOdjelu(primke, danas), O = poOdjelu(otpreme, danas), d0 = +pocetak(danas);
+  function neotpremljeno(primke, otpreme, danas, prekl) {
+    const P = preklasiraj(poOdjelu(primke, danas), prekl || [], danas), O = poOdjelu(otpreme, danas), d0 = +pocetak(danas);
     let cekK = 0, cekD = 0;
     const uzmi = (partije, t, k) => {
       for (const x of partije) {
@@ -295,7 +319,7 @@
       + (prov.length ? kart('🔎 Provjeriti', `${prov.length} odjela sa razlikom od 5 m³ i više`, tabela(['Odjel', 'Sječa − otprema', 'List Stanje zaliha', 'Razlika', 'Otpremljeno bez sječe'],
         prov.map(x => red([`${esc(x.odjel)}<div class="od-meta">${esc(x.radiliste || '')}</div>`, f0(x.racun), x.lis == null ? 'nema odjela' : f0(x.lis), Math.abs(x.raz) >= 0.5 ? `<b>${predznak(x.raz)}</b>` : '-', x.visak >= 0.5 ? `<b class="an-c1">${f0(x.visak)}</b>` : '-'])))
         + nap('Razlika obično znači da nedostaje unos sječe ili otpreme, ili da je količina upisana na pogrešan odjel ili vrstu drveta.')) : '')
-      + nap('Starost je procjena jer se pri otpremi ne upisuje iz koje je sječe roba. Kad se u jednom sortimentu otpremi više nego što je posječeno, višak se skida sa najstarije sječe drugih sortimenata iste vrste.');
+      + nap('Starost je procjena jer se pri otpremi ne upisuje iz koje je sječe roba. Kad se u jednom sortimentu otpremi više nego što je posječeno, višak se skida sa najstarije sječe drugih sortimenata iste vrste. Preklasiranja su uračunata.');
 
     box.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { vrsta = b.dataset.v; crtajZalihu(box); }));
     box.querySelectorAll('[data-dt]').forEach(tr => {
@@ -395,7 +419,7 @@
       D = {
         primke: p.primke, otpreme: o.otpreme,
         stanje: s.odjeli.map(x => ({ ...x, zaliha: applyPreklasiranja(x.zaliha, x.odjel) || {} })),
-        neo: C.neotpremljeno(p.primke, o.otpreme, new Date()),
+        neo: C.neotpremljeno(p.primke, o.otpreme, new Date(), preklasiranjaPodaci),
         plan: Array.from({ length: 12 }, (_, i) => num(((d && d.dinamika) || {})[p2(i + 1)])),
       };
       // Tiho osvježavanje ne smije prekinuti kucanje cijene

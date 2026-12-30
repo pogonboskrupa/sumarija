@@ -39,7 +39,7 @@
   };
 
   // Tabovi koji pišu podatke ili prikazuju samo živo stanje
-  var SAKRIVENI = ['add-sjeca', 'add-otprema', 'my-sjece', 'my-otpreme', 'pending-unosi', 'poslovodja-unosi',
+  var SAKRIVENI = ['add-sjeca', 'add-otprema', 'my-sjece', 'my-otpreme', 'pending-unosi', 'poslovodja-unosi', 'poslovodja-preklasiranje',
     'kubikator', 'sihtarica-primac', 'sihtarica-otpremac', 'godisnji-plan',
     'karta-odjela', 'primac-mapa', 'otpremac-mapa', 'poslovodja-mapa'];
   window.arhivaFiltrirajTabove = function (tabovi) {
