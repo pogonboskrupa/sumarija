@@ -316,6 +316,7 @@
                     { id: 'poslovodja-mjesecni', icon: '📆', label: 'Mjesečni izvještaj' },
                     { id: 'poslovodja-aktivni', icon: '🪓', label: 'Aktivni odjeli' },
                     { id: 'poslovodja-stanje', icon: '📦', label: 'Stanje zaliha' },
+                    { id: 'poslovodja-preklasiranje', icon: '🔄', label: 'Preklasiranje' },
                     { id: 'poslovodja-mapa', icon: '🗺️', label: 'Karta' },
                     { id: 'poslovodja-pregled', icon: '📑', label: 'PREGLED' },
                     { id: 'poslovodja-unosi', icon: '📝', label: 'Dodani unosi', hasBadge: true }
@@ -351,6 +352,7 @@
             // Tab "Analiza" (prognoza, starost zalihe, vrijednost) — samo Tehnolog
             const anBox = document.getElementById('an-box');
             if (anBox) anBox.innerHTML = ''; // bez podataka prethodnog korisnika
+            if (typeof window.preklasiranjeReset === 'function') window.preklasiranjeReset();
             if (userType === 'admin' && typeof window.jeTehnolog === 'function' && window.jeTehnolog()) {
                 tabsConfig.splice(1, 0, { id: 'analiza', icon: '📈', label: 'Analiza' });
             }
@@ -617,7 +619,7 @@
                 'pending-unosi-content',
                 'poslovodja-stanje-content',
                 'poslovodja-aktivni-content',
-                'analiza-content', 'poslovodja-pocetna-content', 'poslovodja-sjeca-content', 'poslovodja-otprema-content',
+                'analiza-content', 'poslovodja-preklasiranje-content', 'poslovodja-pocetna-content', 'poslovodja-sjeca-content', 'poslovodja-otprema-content',
                 'poslovodja-pregled-content', 'poslovodja-izvjestaj-odjeli-content', 'poslovodja-mjesecni-content', 'poslovodja-unosi-content',
                 'izvjestaji-content', 'izvjestaji-primac-content', 'izvjestaji-otpremac-content',
                 'mjesecni-sortimenti-content', 'stanje-odjela-admin-content',

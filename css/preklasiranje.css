@@ -1,0 +1,51 @@
+/* Preklasiranje (js/preklasiranje.js) — koristi kartice i boje iz css/nalozi-v3.css */
+#poslovodja-preklasiranje-content { max-width: none; }
+.pk-gl { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); color: var(--nt); }
+.pk-pod { display: flex; gap: 8px; margin-bottom: 18px; }
+.pk-pod[hidden] { display: none; }
+.pk-pod button { border: 1px solid var(--nr); background: var(--nk); color: var(--nt); border-radius: 99px; padding: 11px 20px; font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.pk-pod button.active { background: #0b6b4c; border-color: #0b6b4c; color: #fff; }
+#prekl-admin { display: none; }
+#stanje-zaliha-content.sz-prekl .section > :not(.pk-pod):not(#prekl-admin) { display: none !important; }
+#stanje-zaliha-content.sz-prekl #prekl-admin { display: block; }
+.pk-n { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--nm); }
+.pk-gl .nv3-al { margin-bottom: 14px; }
+.nv3-al.g { background: #bfe3cd; color: #07492c; }
+.nv3-al.r { background: #f3cfcc; color: #7f1d1d; }
+.pk-gl label { display: inline-flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 700; color: var(--nm); }
+.pk-gl select, .pk-gl input { min-height: 46px; padding: 9px 12px; font-size: 16px; font-weight: 600; border: 1px solid var(--nr); border-radius: 10px; background: #fff; color: #14231b; font-family: inherit; max-width: 100%; }
+.pk-od { width: min(480px, 100%); }
+.pk-od select { width: 100%; }
+.pk-k { margin-top: 20px; }
+.pk-k h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+.pk-k h3 i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #0b6b4c; color: #fff; font-style: normal; font-size: 14px; }
+.pk-k h3 small { font-size: 13px; font-weight: 600; color: var(--nm); }
+.pk-g h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--nm); }
+.pk-g + .pk-g { margin-top: 12px; }
+.pk-sort { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+.pk-sort button { min-height: 58px; border: 1px solid var(--nr); background: var(--nk2); color: var(--nt); border-radius: 12px; padding: 8px 10px; text-align: left; font-family: inherit; cursor: pointer; }
+.pk-sort b, .pk-sort span { display: block; font-size: 13.5px; }
+.pk-sort span { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pk-sort button:disabled { opacity: .5; cursor: default; }
+.pk-sort button.active { background: #0b6b4c; border-color: #0b6b4c; color: #fff; }
+.pk-sort button.active .pk-neg { color: #fff; }
+.pk-red { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.pk-kol input { width: 150px; text-align: right; font-size: 19px !important; font-weight: 800 !important; }
+.pk-nap { flex: 1 1 260px; }
+.pk-sve { min-height: 46px; border: 1px solid var(--nr); background: var(--nk2); color: var(--nt); border-radius: 10px; padding: 0 16px; font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.pk-pregled { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 14px 0; padding: 12px 14px; border-radius: 11px; background: var(--nk2); font-size: 15.5px; font-variant-numeric: tabular-nums; }
+.pk-pregled span { display: block; font-size: 12.5px; font-weight: 700; color: var(--nm); }
+.pk-pregled.pk-los { background: #f3cfcc; color: #7f1d1d; font-weight: 700; }
+.pk-snimi { min-height: 50px; border: 0; background: #0b6b4c; color: #fff; border-radius: 12px; padding: 0 26px; font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer; }
+.pk-snimi:disabled { opacity: .5; cursor: default; }
+.pk-t { overflow-x: auto; }
+.pk-t .ot-table { font-size: 14px; }
+.pk-t thead th { background: #1e3a5f; color: #fff; text-align: left; }
+.pk-t thead th.num { text-align: right; }
+.pk-t tfoot td { background: #1e3a5f !important; color: #fff !important; font-weight: 800; }
+.pk-t .pk-w { white-space: normal; min-width: 120px; }
+.pk-gl .pk-neg { color: #b91c1c; } .pk-gl .pk-plus { color: var(--nzt); }
+.pk-br { border: 1px solid #dc2626; background: none; color: #b91c1c; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.pk-rm summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--nm); }
+.pk-rm .pk-n { margin-top: 10px; }
+@media (max-width: 700px) { .pk-sort { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pk-snimi { width: 100%; } .pk-nap { flex-basis: 100%; } .pk-nap input { width: 100%; } }

@@ -3450,6 +3450,13 @@ try {
             return result;
         }
 
+        // Sječa odjela po stvarnim klasama: preklasirana količina je i posječena kao drugi sortiment,
+        // pa sječa − otprema ostaje jednako zalihi. Bez preklasiranja se vraća izvorni zapis.
+        function korigovanaSjeca(odjel) {
+            const ima = preklasiranjaPodaci.some(p => p.odjel === odjel.odjel && p.tip !== 'RAZLIKA_MJERENJA');
+            return ima && odjel.sjeca ? buildCorrectedZaliha(applyPreklasiranja(odjel.sjeca, odjel.odjel)) : (odjel.sjeca || {});
+        }
+
         // Vraća {sortiment: true} za RAZLIKA_MJERENJA unose za dati odjel.
         // Ti sortimenti se prikazuju u kartici ali se isključuju iz ukupnih agregata.
         function getRazlikeExclusions(odjelNaziv) {
@@ -8217,7 +8224,7 @@ try {
             const razlExcl    = getRazlikeExclusions(od.odjel);
 
             const proj4  = od.projekat   || {};
-            const sjeca4 = od.sjeca      || {};
+            const sjeca4 = korigovanaSjeca(od);
             const otpr4  = od.otprema    || {};
             const zal4   = buildCorrectedZaliha(applyPreklasiranja(od.zaliha, od.odjel), razlExcl);
 
@@ -9565,8 +9572,7 @@ try {
                     szRenderSig = sig;
                 }
 
-                // Init preklasiranje admin section
-                initPreklasiranjeAdminSection();
+                if (typeof window.preklasiranjeAdmin === 'function') window.preklasiranjeAdmin();
                 markTabRendered('stanje-zaliha');
 
                 document.getElementById('loading-screen').classList.add('hidden');
@@ -9579,228 +9585,7 @@ try {
             }
         }
 
-        // ========================================
-        // PREKLASIRANJE - Admin UI
-        // ========================================
-
-        const SORTIMENTI_INDIVIDUALNI = [
-            "F/L Č","I Č","II Č","III Č","RD",
-            "CEL.DUGA","CEL.CIJEPANA","ŠKART",
-            "F/L L","I L","II L","III L",
-            "OGR.DUGI","OGR.CIJEPANI","GULE"
-        ];
-
-        function initPreklasiranjeAdminSection() {
-            const isAdmin = currentUser && String(currentUser.type || '').trim().toLowerCase() === 'admin';
-            const section = document.getElementById('preklasiranje-admin-section');
-            if (!section) return;
-            section.style.display = isAdmin ? 'block' : 'none';
-            if (isAdmin) renderPreklasiranjaTabelaAdmin();
-        }
-
-        function renderPreklasiranjaTabelaAdmin() {
-            const container = document.getElementById('preklasiranje-tabela-container');
-            if (!container) return;
-            const count = preklasiranjaPodaci.length;
-            const detailsOpen = `<details id="preklasiranje-detalji-details">
-                <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(135deg,#1e3a5f 0%,#2d5a87 100%);color:white;border-radius:8px;font-weight:600;font-size:14px;user-select:none;">
-                    <span id="preklasiranje-detalji-arrow" style="transition:transform .2s;display:inline-block;">▶</span>
-                    Detaljan prikaz — ${count} ${count === 1 ? 'unos' : 'unosa'}
-                </summary>
-                <div style="border:1px solid #e5e7eb;border-radius:0 0 8px 8px;margin-top:2px;">`;
-            if (!count) {
-                container.innerHTML = detailsOpen + '<p style="padding:16px;color:#4b5563;font-size:13px;margin:0;">Nema unesenih preklasiranja.</p></div></details>';
-                setupPreklDetToggle();
-                return;
-            }
-            let html = detailsOpen + `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;">
-                <thead><tr style="background:#1e3a5f;color:white;">
-                    <th style="padding:8px 10px;text-align:left;border:1px solid #374151;">Tip</th>
-                    <th style="padding:8px 10px;text-align:left;border:1px solid #374151;">Datum</th>
-                    <th style="padding:8px 10px;text-align:left;border:1px solid #374151;">Odjel</th>
-                    <th style="padding:8px 10px;text-align:left;border:1px solid #374151;">Sortiment / Iz → U</th>
-                    <th style="padding:8px 10px;text-align:right;border:1px solid #374151;">Kol. (m³)</th>
-                    <th style="padding:8px 10px;text-align:left;border:1px solid #374151;">Napomena</th>
-                    <th style="padding:8px 10px;text-align:left;border:1px solid #374151;">Korisnik</th>
-                    <th style="padding:8px 6px;border:1px solid #374151;"></th>
-                </tr></thead><tbody>`;
-            preklasiranjaPodaci.forEach(p => {
-                const isRazlika = p.tip === 'RAZLIKA_MJERENJA';
-                const tipBadge = isRazlika
-                    ? `<span style="background:#fef9c3;color:#92400e;border-radius:4px;padding:2px 6px;font-size:11px;white-space:nowrap;">Razlika mj.</span>`
-                    : `<span style="background:#dbeafe;color:#1e40af;border-radius:4px;padding:2px 6px;font-size:11px;white-space:nowrap;">Preklasiranje</span>`;
-                const sortimentCell = isRazlika
-                    ? `<td style="padding:7px 10px;border:1px solid #e5e7eb;font-style:italic;color:#92400e;background:#fef9c3;">${p.iz}</td>`
-                    : `<td style="padding:7px 10px;border:1px solid #e5e7eb;">${p.iz} → ${p.u}</td>`;
-                html += `<tr style="background:white;" onmouseover="this.style.background='#f9fafb'" onmouseout="this.style.background='white'">
-                    <td style="padding:7px 10px;border:1px solid #e5e7eb;">${tipBadge}</td>
-                    <td style="padding:7px 10px;border:1px solid #e5e7eb;">${p.datum || ''}</td>
-                    <td style="padding:7px 10px;border:1px solid #e5e7eb;font-weight:600;">${p.odjel}</td>
-                    ${sortimentCell}
-                    <td style="padding:7px 10px;border:1px solid #e5e7eb;text-align:right;font-family:monospace;">${(p.kolicina||0).toFixed(2)}</td>
-                    <td style="padding:7px 10px;border:1px solid #e5e7eb;color:#4b5563;">${p.napomena || '—'}</td>
-                    <td style="padding:7px 10px;border:1px solid #e5e7eb;color:#4b5563;">${p.korisnik || ''}</td>
-                    <td style="padding:4px 6px;border:1px solid #e5e7eb;text-align:center;">
-                        <button onclick="deletePreklasiranje(${p.rowIndex})" style="background:#fee2e2;border:none;color:#dc2626;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px;">Briši</button>
-                    </td>
-                </tr>`;
-            });
-            html += '</tbody></table></div></div></details>';
-            container.innerHTML = html;
-            setupPreklDetToggle();
-        }
-
-        function setupPreklDetToggle() {
-            const det = document.getElementById('preklasiranje-detalji-details');
-            const arrow = document.getElementById('preklasiranje-detalji-arrow');
-            if (det && arrow) {
-                det.addEventListener('toggle', () => {
-                    arrow.style.transform = det.open ? 'rotate(90deg)' : 'rotate(0deg)';
-                });
-            }
-        }
-
-        // Ažurira modal kada korisnik mijenja tip (Preklasiranje / Razlika mjerenja)
-        function onPreklTipChange() {
-            const isRazlika = document.getElementById('prekl-tip-razlika').checked;
-            const uContainer = document.getElementById('prekl-u-container');
-            const kolicContainer = document.getElementById('prekl-kolicina-container');
-            const izLabel = document.getElementById('prekl-iz-label');
-            const tipPreklLabel = document.getElementById('prekl-tip-preklasiranje-label');
-            const tipRazlikaLabel = document.getElementById('prekl-tip-razlika-label');
-            uContainer.style.display = isRazlika ? 'none' : '';
-            if (kolicContainer) kolicContainer.style.display = isRazlika ? 'none' : '';
-            izLabel.textContent = (isRazlika ? 'Sortiment *' : 'Iz sortimenta *');
-            tipPreklLabel.style.borderColor = isRazlika ? '#d1d5db' : '#1e3a5f';
-            tipRazlikaLabel.style.borderColor = isRazlika ? '#d97706' : '#d1d5db';
-        }
-
-        function openPreklasiranjeModal() {
-            // Reset tip
-            document.getElementById('prekl-tip-preklasiranje').checked = true;
-            onPreklTipChange();
-
-            // Populate odjeli dropdown
-            const odjelSel = document.getElementById('prekl-odjel');
-            odjelSel.innerHTML = '<option value="">— Odaberi odjel —</option>';
-            const odjeli = stanjeZalihaData.map(o => o.odjel).filter(Boolean).sort();
-            odjeli.forEach(o => {
-                odjelSel.innerHTML += `<option value="${o}">${o}</option>`;
-            });
-
-            // Populate sortimenti dropdowns
-            const izSel = document.getElementById('prekl-iz');
-            const uSel = document.getElementById('prekl-u');
-            izSel.innerHTML = '<option value="">— Odaberi —</option>';
-            uSel.innerHTML = '<option value="">— Odaberi —</option>';
-            SORTIMENTI_INDIVIDUALNI.forEach(s => {
-                izSel.innerHTML += `<option value="${s}">${s}</option>`;
-                uSel.innerHTML += `<option value="${s}">${s}</option>`;
-            });
-
-            document.getElementById('prekl-kolicina').value = '';
-            document.getElementById('prekl-napomena').value = '';
-            document.getElementById('prekl-error').style.display = 'none';
-            document.getElementById('prekl-submit-btn').disabled = false;
-            document.getElementById('preklasiranje-modal').style.display = 'flex';
-        }
-
-        function filterPreklUSort() {
-            const izVal = document.getElementById('prekl-iz').value;
-            const uSel = document.getElementById('prekl-u');
-            const current = uSel.value;
-            uSel.innerHTML = '<option value="">— Odaberi —</option>';
-            SORTIMENTI_INDIVIDUALNI.forEach(s => {
-                if (s !== izVal) uSel.innerHTML += `<option value="${s}">${s}</option>`;
-            });
-            if (current && current !== izVal) uSel.value = current;
-        }
-
-        function closePreklasiranjeModal() {
-            document.getElementById('preklasiranje-modal').style.display = 'none';
-        }
-
-        async function submitPreklasiranje() {
-            const tip      = document.querySelector('input[name="prekl-tip"]:checked').value;
-            const odjel    = document.getElementById('prekl-odjel').value.trim();
-            const iz       = document.getElementById('prekl-iz').value.trim();
-            const u        = tip === 'RAZLIKA_MJERENJA' ? '' : document.getElementById('prekl-u').value.trim();
-            const kolicina = tip === 'RAZLIKA_MJERENJA' ? '0' : document.getElementById('prekl-kolicina').value.trim();
-            const napomena = document.getElementById('prekl-napomena').value.trim();
-            const errEl    = document.getElementById('prekl-error');
-
-            if (!odjel || !iz) {
-                errEl.textContent = 'Popunite sva obavezna polja.';
-                errEl.style.display = 'block';
-                return;
-            }
-            if (tip === 'PREKLASIRANJE') {
-                if (!kolicina) {
-                    errEl.textContent = 'Unesite količinu.';
-                    errEl.style.display = 'block';
-                    return;
-                }
-                if (!u) {
-                    errEl.textContent = 'Odaberite u sortiment.';
-                    errEl.style.display = 'block';
-                    return;
-                }
-                if (iz === u) {
-                    errEl.textContent = 'Iz i u sortiment moraju biti različiti.';
-                    errEl.style.display = 'block';
-                    return;
-                }
-                if (parseFloat(kolicina) <= 0) {
-                    errEl.textContent = 'Količina mora biti pozitivna.';
-                    errEl.style.display = 'block';
-                    return;
-                }
-            }
-
-            const btn = document.getElementById('prekl-submit-btn');
-            btn.disabled = true;
-            btn.textContent = 'Slanje...';
-            errEl.style.display = 'none';
-
-            try {
-                const url = buildApiUrl('add-preklasiranje', {
-                    tip, odjel, iz, u, kolicina, napomena
-                });
-                const resp = await fetch(url).then(r => r.json());
-                if (!resp.success) throw new Error(resp.error || 'Nepoznata greška');
-
-                closePreklasiranjeModal();
-                // Refresh preklasiranja and re-render
-                const preklData = await fetchPreklasiranjaCached();
-                preklasiranjaPodaci = (preklData && preklData.preklasiranja) || [];
-                renderPreklasiranjaTabelaAdmin();
-                // Re-render zaliha tables with new corrections
-                renderStanjeZalihaTabela(stanjeZalihaData);
-                renderStanjeZalihaCards(stanjeZalihaData);
-            } catch (err) {
-                errEl.textContent = 'Greška: ' + err.message;
-                errEl.style.display = 'block';
-                btn.disabled = false;
-                btn.textContent = 'Spremi';
-            }
-        }
-
-        async function deletePreklasiranje(rowIndex) {
-            if (!confirm('Obrisati ovo preklasiranje?')) return;
-            try {
-                const url = buildApiUrl('delete-preklasiranje', { rowIndex });
-                const resp = await fetch(url).then(r => r.json());
-                if (!resp.success) throw new Error(resp.error || 'Greška pri brisanju');
-
-                const preklData = await fetchPreklasiranjaCached();
-                preklasiranjaPodaci = (preklData && preklData.preklasiranja) || [];
-                renderPreklasiranjaTabelaAdmin();
-                renderStanjeZalihaTabela(stanjeZalihaData);
-                renderStanjeZalihaCards(stanjeZalihaData);
-            } catch (err) {
-                alert('Greška: ' + err.message);
-            }
-        }
+        // Preklasiranje (unos, istorija): js/preklasiranje.js
 
         function populateStanjeZalihaDropdown() {
             const select = document.getElementById('stanje-zaliha-radiliste');
@@ -10052,7 +9837,7 @@ try {
                 // Redovi detaljne tabele (zaliha je korigirana preklasiranjem i razlikama mjerenja — logika neizmijenjena)
                 const redovi = VRSTE.map(([vrsta]) => vrsta === 'zaliha'
                     ? buildCorrectedZaliha(applyPreklasiranja(odjel.zaliha, odjel.odjel), getRazlikeExclusions(odjel.odjel))
-                    : (odjel[vrsta] || {}));
+                    : vrsta === 'sjeca' ? korigovanaSjeca(odjel) : (odjel[vrsta] || {}));
                 const razlExcl = getRazlikeExclusions(odjel.odjel);
                 // Kolona koja je nula u sva 4 reda (a nije zbirna) se skriva dok se ne klikne "Prikaži sve sortimente"
                 const sortKeys = (stanjeZalihaSortimenti && stanjeZalihaSortimenti.length) ? stanjeZalihaSortimenti : SZ_SORT_FULL;

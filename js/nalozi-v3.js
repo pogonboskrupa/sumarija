@@ -26,7 +26,7 @@
     'g-izvjestaji': { ico: '📋', naziv: 'Izvještaji', tabovi: ['izvjestaji', 'poslovodja-mjesecni'] },
   };
   const POSLOVODJA = {
-    glavni: ['poslovodja-pocetna', 'poslovodja-sjeca', 'poslovodja-otprema', 'g-odjeli', 'g-izvjestaji', 'poslovodja-mapa'],
+    glavni: ['poslovodja-pocetna', 'poslovodja-sjeca', 'poslovodja-otprema', 'g-odjeli', 'g-izvjestaji', 'poslovodja-preklasiranje', 'poslovodja-mapa'],
     telefon: ['poslovodja-pocetna', 'poslovodja-sjeca', 'poslovodja-otprema', 'g-odjeli', 'g-izvjestaji'],
   };
   const MJ = ['Januar', 'Februar', 'Mart', 'April', 'Maj', 'Juni', 'Juli', 'August', 'Septembar', 'Oktobar', 'Novembar', 'Decembar'];

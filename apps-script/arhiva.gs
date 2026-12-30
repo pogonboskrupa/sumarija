@@ -25,7 +25,7 @@ const ARHIVA_CFG = {
   BUDZET_MS: 4.5 * 60 * 1000,      // ostavi rezervu do limita od 6 min
   JOB_ZASTARIO_MS: 3 * 60 * 60 * 1000, // posao bez napretka 3 h = zaglavio
   TOLERANCIJA: 0.01,               // m³, razlika zbog zaokruživanja
-  LISTOVI_KOPIJA: ['STANJE_ZALIHA', 'INFO'], // DINAMIKA ide posebno (plan po godini)
+  LISTOVI_KOPIJA: ['STANJE_ZALIHA', 'INFO', 'PREKLASIRANJE'], // DINAMIKA ide posebno (plan po godini)
   LIST_RAD: '_RAD',                // privremeno: fajlovi odjela za obradu
   LIST_KASNIJE: '_KASNIJE',        // privremeno: zbirovi unosa iz nove godine po odjelu
   MAX_GRESAKA: 20,                 // Script Property prima najviše 9 KB
@@ -719,7 +719,7 @@ const ARH_PUTANJE_ARHIVE = [
   'primaci-daily', 'otpremaci-daily', 'daily-chart', 'primaci-by-radiliste',
   'otpremaci-by-radiliste', 'primaci-by-izvodjac', 'primaci-sortimenti-by-primac',
   'otpremaci-sortimenti-by-otpremac', 'primke', 'otpreme', 'get_dinamika', 'stanje-zaliha',
-  'poslovodja-aktivnost', 'poslovodja-radilista', 'arhiva-godine', 'arhiva-status'
+  'poslovodja-aktivnost', 'poslovodja-radilista', 'get-preklasiranja', 'arhiva-godine', 'arhiva-status'
 ];
 
 /** Vraća null ako je zahtjev u redu (i postavlja godinu arhive), inače poruku greške. */
