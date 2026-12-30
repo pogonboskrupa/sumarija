@@ -72,20 +72,44 @@ describe('završetak odjela', () => {
   });
 });
 
-describe('starost zalihe', () => {
-  const s = (dana, sortiment, kolicina) => { const d = D(2026, 12, 30); d.setDate(d.getDate() - dana); return { odjel: 'A 1', datum: dmy(d), sortiment, kolicina }; };
-  const r = [s(5, 'Σ ČETINARI', 10), s(45, 'Σ ČETINARI', 20), s(100, 'Σ ČETINARI', 50), s(30, 'LIŠĆARI', 8)];
-  test('zalihu čini zadnja posječena količina', () => {
-    const { lista } = C.starost([{ odjel: 'A 1', zaliha: { 'II Č': 40, 'OGR.DUGI': 8 } }], r, D(2026, 12, 30));
-    assert.deepEqual(lista[0].c, [10, 20, 0, 10, 0]);
-    assert.deepEqual(lista[0].l, [8, 0, 0, 0, 0]);
+describe('neotpremljena roba (sječa − otprema)', () => {
+  const danas = D(2026, 12, 30);
+  const r = (d, sortiment, kolicina, odjel) => ({ odjel: odjel || 'A 1', datum: dmy(d), sortiment, kolicina });
+  const jedan = (p, o) => C.neotpremljeno(p, o, danas).lista[0];
+  const sj = [r(D(2026, 9, 10), 'II L', 50), r(D(2026, 10, 5), 'II L', 40), r(D(2026, 12, 12), 'II L', 30)];
+
+  test('primjer iz plana: otprema 70 skida najstariju sječu', () => {
+    const x = jedan(sj, [r(D(2026, 12, 20), 'II L', 70)]);
+    assert.equal(x.l.ostalo, 50);
+    assert.deepEqual(x.l.partije.map(p => [p.k, p.dana]), [[20, 86], [30, 18]]);
+    assert.deepEqual(C.razredi(x.l.partije), [30, 0, 20, 0]);
   });
-  test('više zalihe nego sječe ide u "bez datuma", a minus se ne računa', () => {
-    const { lista, minusa } = C.starost([{ odjel: 'A 1', zaliha: { 'II Č': 100 } }, { odjel: 'C', zaliha: { 'II L': -5 } }], r, D(2026, 12, 30));
-    assert.equal(lista[0].c[4], 20);
-    assert.equal(lista[0].c.reduce((a, b) => a + b, 0), 100);
-    assert.equal(minusa, 1);
-    assert.deepEqual(lista[1].l, [0, 0, 0, 0, 0]);
+  test('svaki sortiment za sebe: otprema trupaca ne skida ogrjev', () => {
+    const x = jedan([r(D(2026, 8, 1), 'OGR.DUGI', 10), ...sj], [r(D(2026, 12, 20), 'II L', 120)]);
+    assert.deepEqual(x.l.partije.map(p => [p.s, p.k]), [['OGR.DUGI', 10]]);
+  });
+  test('višak u sortimentu ide na druge iste vrste, a bez pokrića ostaje za provjeru', () => {
+    const p = [r(D(2026, 8, 1), 'III L', 10), ...sj, r(D(2026, 8, 1), 'II Č', 5)];
+    const x = jedan(p, [r(D(2026, 12, 20), 'II L', 125)]);
+    assert.equal(x.l.ostalo, 5);
+    assert.equal(x.l.visak, 0);
+    const y = jedan(p, [r(D(2026, 12, 20), 'II L', 140)]);
+    assert.equal(y.l.visak, 10);
+    assert.equal(y.c.ostalo, 5, 'lišćari ne diraju četinare');
+  });
+  test('račun se uvijek slaže: ostalo − višak = sječa − otprema', () => {
+    const x = jedan(sj, [r(D(2026, 9, 1), 'I L', 33.3), r(D(2026, 12, 1), 'II L', 101.7)]);
+    assert.ok(Math.abs((x.l.ostalo - x.l.visak) - (x.l.sjeca - x.l.otprema)) < 1e-6);
+  });
+  test('međuzbirovi se ne broje dvaput, a samo upisan zbir grupe se ne gubi', () => {
+    const x = jedan([r(D(2026, 12, 1), 'II L', 10), r(D(2026, 12, 1), 'TRUPCI L', 10), r(D(2026, 12, 1), 'LIŠĆARI', 10), r(D(2026, 12, 2), 'LIŠĆARI', 7)], []);
+    assert.equal(x.l.sjeca, 17);
+    assert.deepEqual(x.l.partije.map(p => p.s), ['II L', 'Nerazvrstano']);
+  });
+  test('prosječno čekanje i spajanje naziva odjela', () => {
+    const { lista, cekanje } = C.neotpremljeno([r(D(2026, 12, 1), 'II L', 10)], [r(D(2026, 12, 11), 'II L', 10, 'a  1')], danas);
+    assert.equal(lista.length, 1);
+    assert.equal(cekanje, 10);
   });
 });
 
