@@ -3,6 +3,9 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.42
+- Analiza: na vrhu je samo "Nije otpremljeno", a sječa i otprema tih odjela (sve godine) su objašnjene sitnim tekstom, da se ne miješaju s godišnjim zbirovima.
+
 ## 2.41
 - Analiza (Tehnolog), redizajn:
   - "Neotpremljena roba" umjesto "Starost zalihe": posječeno − otpremljeno po odjelu i sortimentu, a otprema se skida sa najstarije sječe istog sortimenta (višak sa druge robe iste vrste). Koliko dugo čeka, po odjelima (klik: šta je ostalo i iz koje sječe), po sortimentima, sječa i otprema po mjesecima i prosječno čekanje do otpreme.
