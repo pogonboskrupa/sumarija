@@ -3,6 +3,12 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.40
+- Novi tab "Analiza", samo za korisnika "Tehnolog za gazdovanje šumama" (`js/analiza.js`, `css/analiza.css`, testovi `tests/analiza.test.js`):
+  - Prognoza plana: kraj mjeseca i godine po sadašnjem tempu, potrebno m³ po radnom danu, pregled po mjesecima i procjena kada odjeli ispunjavaju plan.
+  - Starost zalihe na panju po odjelima (0–30, 31–60, 61–90, preko 90 dana), sve ili samo četinari/lišćari. Procjena: prvo se otprema ono što je ranije posječeno.
+  - Vrijednost otpreme i zalihe u KM po cjenovniku koji korisnik unosi; cijene se čuvaju samo u pregledniku na tom uređaju.
+
 ## 2.39
 - Redizajn naloga poslovođa, primač i otpremač (`js/nalozi-v3.js`, `css/nalozi-v3.css`):
   - Telefon koristi stvarnu širinu ekrana (ranije umanjenih 1280px): meni na dnu sa 6 stavki, prozor "Više", široke tabele kao kartice.
