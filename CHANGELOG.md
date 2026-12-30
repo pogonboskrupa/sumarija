@@ -3,6 +3,14 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.43
+- Preklasiranje sortimenata urađeno iznova (`js/preklasiranje.js`, `css/preklasiranje.css`, testovi `tests/preklasiranje.test.js`; zahtijeva deploy `api-handlers.gs` i `arhiva.gs`):
+  - Poslovođa ima tab "Preklasiranje" za svoje odjele, admin podtab u "Stanje zaliha" za sve odjele.
+  - Unos u tri koraka uz prikaz stanja prije i poslije; može samo unutar iste vrste i najviše koliko ima na stanju.
+  - Pored zalihe se ispravlja i sječa odjela po sortimentima (Stanje zaliha, detalji odjela, Analiza). Otprema, ukupne količine i izvorni unosi primača ostaju isti.
+  - Istorija sa datumom, količinom i ko je unio; poslovođa briše samo svoje unose, admin sve.
+  - Arhiva godine sadrži i preklasiranja do 31.12.
+
 ## 2.42
 - Analiza: na vrhu je samo "Nije otpremljeno", a sječa i otprema tih odjela (sve godine) su objašnjene sitnim tekstom, da se ne miješaju s godišnjim zbirovima.
 
