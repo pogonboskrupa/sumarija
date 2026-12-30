@@ -3,6 +3,12 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.41
+- Analiza (Tehnolog), redizajn:
+  - "Neotpremljena roba" umjesto "Starost zalihe": posječeno − otpremljeno po odjelu i sortimentu, a otprema se skida sa najstarije sječe istog sortimenta (višak sa druge robe iste vrste). Koliko dugo čeka, po odjelima (klik: šta je ostalo i iz koje sječe), po sortimentima, sječa i otprema po mjesecima i prosječno čekanje do otpreme.
+  - "Provjeriti": otprema bez sječe i razlike prema listu Stanje zaliha od 5 m³ i više.
+  - Prognoza: sječa i otprema jedna pored druge, izbor mjesec/godina. Vrijednost: rezultati prvo, cjenovnik na dnu, dodana vrijednost robe koja čeka preko 90 dana.
+
 ## 2.40
 - Novi tab "Analiza", samo za korisnika "Tehnolog za gazdovanje šumama" (`js/analiza.js`, `css/analiza.css`, testovi `tests/analiza.test.js`):
   - Prognoza plana: kraj mjeseca i godine po sadašnjem tempu, potrebno m³ po radnom danu, pregled po mjesecima i procjena kada odjeli ispunjavaju plan.
