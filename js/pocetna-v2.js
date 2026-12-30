@@ -31,6 +31,8 @@
     catch (_) { return false; }
   }
 
+  window.jeTehnolog = isOn; // i tab "Analiza" je samo za ovog korisnika
+
   function readOpen() { try { return JSON.parse(localStorage.getItem(OPEN_KEY) || '{}') || {}; } catch (_) { return {}; } }
   function saveOpen(o) { try { localStorage.setItem(OPEN_KEY, JSON.stringify(o)); } catch (_) {} }
 

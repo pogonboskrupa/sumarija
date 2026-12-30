@@ -1,0 +1,30 @@
+/* Tab "Analiza" (js/analiza.js) — koristi kartice iz css/nalozi-v3.css */
+#analiza-content { max-width: none; }
+.an-g { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); color: var(--nt); }
+.an-pod, .an-f { display: flex; flex-wrap: wrap; gap: 8px; }
+.an-pod { margin-bottom: 16px; }
+.an-pod button, .an-f button { border: 1px solid var(--nr); background: var(--nk); color: var(--nt); border-radius: 99px; padding: 11px 20px; font: 700 15px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.an-f button { padding: 8px 16px; font-size: 13.5px; }
+.an-pod button.active, .an-f button.active { background: #0b6b4c; border-color: #0b6b4c; color: #fff; }
+.an-h { margin: 6px 0 -4px; font-size: 17px; font-weight: 800; }
+.an-s { font-size: 13px; font-weight: 600; color: var(--nm); margin-top: 3px; }
+.an-g .v.s { color: var(--nzt); } .an-g .v.o { color: var(--npt); }
+.an-g .v.an-z { color: #8a4300; } .an-g .an-c1, .an-g .v.an-c1 { color: #b91c1c; }
+.an-n { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--nm); }
+.an-g .nv3-al { margin: 0; }
+.an-t { overflow-x: auto; }
+.an-t .ot-table { font-size: 14px; }
+.an-t .ot-table td.num { font-size: 14px; }
+.an-t thead th { background: #1e3a5f; color: #fff; }
+.an-t tfoot td { background: #1e3a5f !important; color: #fff !important; font-weight: 800; }
+.an-kl { cursor: pointer; }
+.an-bud td { opacity: .75; }
+.an-b { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; }
+.an-tr { display: flex; height: 13px; min-width: 150px; border-radius: 7px; overflow: hidden; gap: 1px; }
+.an-tr i { display: block; height: 100%; }
+.an-cj { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.an-cj h4 { margin: 0 0 8px; font-size: 14px; }
+.an-cj label { display: inline-flex; flex-direction: column; gap: 3px; width: 132px; margin: 0 10px 10px 0; font-size: 12.5px; font-weight: 700; color: var(--nm); }
+.an-cj input { padding: 9px 10px; font-size: 15px; font-weight: 700; border: 1px solid var(--nr); border-radius: 9px; width: 100%; text-align: right; }
+.an-cj input.an-los, .an-cj input.an-los:focus { border: 2px solid #dc2626 !important; outline-color: #dc2626 !important; box-shadow: none !important; }
+@media (max-width: 800px) { .an-cj, .an-g .nv3-2 { grid-template-columns: minmax(0, 1fr); } .an-g .nv3-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

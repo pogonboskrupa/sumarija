@@ -348,6 +348,13 @@
                 return;
             }
 
+            // Tab "Analiza" (prognoza, starost zalihe, vrijednost) — samo Tehnolog
+            const anBox = document.getElementById('an-box');
+            if (anBox) anBox.innerHTML = ''; // bez podataka prethodnog korisnika
+            if (userType === 'admin' && typeof window.jeTehnolog === 'function' && window.jeTehnolog()) {
+                tabsConfig.splice(1, 0, { id: 'analiza', icon: '📈', label: 'Analiza' });
+            }
+
             // Mod arhive: bez tabova za unos i živih karata (js/arhiva-mod.js)
             if (typeof window.arhivaFiltrirajTabove === 'function') tabsConfig = window.arhivaFiltrirajTabove(tabsConfig);
 
@@ -610,7 +617,7 @@
                 'pending-unosi-content',
                 'poslovodja-stanje-content',
                 'poslovodja-aktivni-content',
-                'poslovodja-pocetna-content', 'poslovodja-sjeca-content', 'poslovodja-otprema-content',
+                'analiza-content', 'poslovodja-pocetna-content', 'poslovodja-sjeca-content', 'poslovodja-otprema-content',
                 'poslovodja-pregled-content', 'poslovodja-izvjestaj-odjeli-content', 'poslovodja-mjesecni-content', 'poslovodja-unosi-content',
                 'izvjestaji-content', 'izvjestaji-primac-content', 'izvjestaji-otpremac-content',
                 'mjesecni-sortimenti-content', 'stanje-odjela-admin-content',
