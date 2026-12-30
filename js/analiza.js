@@ -281,8 +281,9 @@
     const naj = l.filter(x => x.b[3] >= 0.5).slice(0, 3);
     box.innerHTML = cipovi('v', vrsta, [['sve', 'Sve'], ['c', 'Četinari'], ['l', 'Lišćari']])
       + (window.ARHIVA_GODINA ? `<div class="nv3-al b">Arhiva ima samo unose iz ${window.ARHIVA_GODINA}. godine, pa roba posječena ranije nije u ovom računu.</div>` : '')
-      + `<section class="nv3-c an-eq"><div><small>🪓 POSJEČENO</small><b>${f0(sj)}</b> m³</div><i>−</i><div><small>🚛 OTPREMLJENO${sj ? ` (${f0(ot / sj * 100)}%)` : ''}</small><b>${f0(ot)}</b> m³</div><i>=</i><div class="z"><small>🌳 NIJE OTPREMLJENO</small><b>${f0(T)}</b> m³</div>
-        <p>${l.length} odjela na kojima još ima robe, od početka sječe do danas${vis >= 0.5 ? `. U otpremi je ${f0(vis)} m³ bez pokrića u sječi, pa se račun za toliko razlikuje; vidi „Provjeriti“ ispod` : ''}.</p></section>`
+      + `<section class="nv3-c an-eq"><small>🌳 NIJE OTPREMLJENO${vrsta === 'sve' ? '' : vrsta === 'c' ? ', ČETINARI' : ', LIŠĆARI'}</small><div><b>${f0(T)}</b> m³</div>
+        <p>Roba koja još čeka na ${l.length} ${l.length % 10 === 1 && l.length % 100 !== 11 ? 'odjelu' : 'odjela'}. Na tim odjelima je od početka sječe (sve godine) posječeno ${f0(sj)} m³, a otpremljeno ${f0(ot)} m³${sj ? ` (${f0(ot / sj * 100)}%)` : ''}.</p>
+        <p>Ovo nisu sječa i otprema za tekuću godinu.${vis >= 0.5 ? ` U otpremi je ${f0(vis)} m³ bez pokrića u sječi, pa je ostatak za toliko veći od razlike; vidi „Provjeriti“ ispod.` : ''}</p></section>`
       + kart('⏳ Koliko dugo čeka', 'otprema se prvo skida sa najstarije sječe istog sortimenta', T > 0 ? traka(uk, 'an-vel') + `<div class="an-rz">${RAZ.map((r, i) => `<div><span><i class="an-b" style="background:${RB[i]}"></i>${r}</span><b>${f0(uk[i])} m³</b>${f0(uk[i] / T * 100)}%</div>`).join('')}</div>` : nap('Sva roba je otpremljena.'))
       + (naj.length ? `<div class="nv3-al a">⚠️ ${f0(uk[3])} m³ čeka duže od 90 dana. Najviše: ${naj.map(x => `${esc(x.odjel)} (${f0(x.b[3])} m³)`).join(', ')}.</div>` : '')
       + kart('🏭 Po odjelima', 'najstarije prvo · klik otvara šta je tačno ostalo', l.length ? tabela(['Odjel', 'Posječeno', 'Otpremljeno', 'Ostalo', ...RAZ, 'Najstarije od', 'Sastav'],
