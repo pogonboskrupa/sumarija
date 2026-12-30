@@ -19,6 +19,7 @@
 
   // Izbor korisnika po prikazu (admin / poslovođa)
   let S = null;
+  let poredak = 'sjeca'; // 'sjeca' = zadnja sječa prva, 'radiliste' = po radilištima abecedno
   const novi = () => ({ odjel: '', iz: '', u: '', kol: '', nap: '', salje: false, poruka: null });
   let odjeli = [];
 
@@ -34,11 +35,17 @@
     return m;
   }
 
+  const dm = ts => { const d = new Date(ts), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}.`; };
+  const poNazivu = (a, b) => String(a.odjel).localeCompare(String(b.odjel), 'bs', { numeric: true });
   function opcijeOdjela() {
+    if (poredak === 'sjeca') {
+      return '<option value="">Izaberite odjel…</option>' + odjeli.map(o => ({ o, t: _szZadnjaSjeca(o) || 0 })).sort((a, b) => b.t - a.t || poNazivu(a.o, b.o))
+        .map(({ o, t }) => `<option value="${esc(o.odjel)}"${o.odjel === S.odjel ? ' selected' : ''}>${esc(o.odjel)}${t ? ` (sječa ${dm(t)})` : ''}</option>`).join('');
+    }
     const g = new Map();
     odjeli.forEach(o => { const r = o.radiliste || 'Bez radilišta'; if (!g.has(r)) g.set(r, []); g.get(r).push(o); });
     return '<option value="">Izaberite odjel…</option>' + [...g].sort((a, b) => a[0].localeCompare(b[0], 'bs')).map(([r, l]) =>
-      `<optgroup label="${esc(r)}">${l.sort((a, b) => String(a.odjel).localeCompare(String(b.odjel), 'bs', { numeric: true })).map(o => `<option value="${esc(o.odjel)}"${o.odjel === S.odjel ? ' selected' : ''}>${esc(o.odjel)}</option>`).join('')}</optgroup>`).join('');
+      `<optgroup label="${esc(r)}">${l.sort(poNazivu).map(o => `<option value="${esc(o.odjel)}"${o.odjel === S.odjel ? ' selected' : ''}>${esc(o.odjel)}</option>`).join('')}</optgroup>`).join('');
   }
 
   /** Greška u unosu ili '' ako se može sačuvati. */
@@ -115,15 +122,17 @@
   function crtaj(box) {
     const o = odjeli.find(x => x.odjel === S.odjel), st = o && stanje(o);
     box.innerHTML = `<div class="pk-gl"><section class="nv3-c"><h2>🔄 Preklasiranje sortimenata<small>${jeAdmin() ? 'svi odjeli' : 'vaši odjeli'}</small></h2>
-        <p class="pk-n">Ispravlja klasu robe na stanju. Zaliha i sječa odjela se računaju po ispravnoj klasi, a ukupna količina i otprema ostaju iste.</p>
+        <p class="pk-n">Upisuje stvarnu klasu utvrđenu na međustovarištu, prije otpreme. Klasa se može povećati ili smanjiti. Zaliha i sječa odjela se vode po toj klasi, a primaču ostaje kako je prvobitno primio.</p>
         ${S.poruka ? `<div class="nv3-al ${S.poruka[0]}" role="status">${esc(S.poruka[1])}</div>` : ''}
         ${samoPregled() ? '<p class="pk-n">Arhiva je samo za pregled.</p>' : ''}
-        <label class="pk-od"><span>Odjel</span><select id="pk-odjel">${opcijeOdjela()}</select></label>
+        <div class="pk-red"><label class="pk-od"><span>Odjel</span><select id="pk-odjel">${opcijeOdjela()}</select></label>
+        <label><span>Poredaj odjele</span><select id="pk-red">${[['sjeca', 'Zadnja sječa prva'], ['radiliste', 'Po radilištima']].map(x => `<option value="${x[0]}"${x[0] === poredak ? ' selected' : ''}>${x[1]}</option>`).join('')}</select></label></div>
         ${o && !samoPregled() ? forma(o, st) : ''}</section>
       ${o ? tabelaStanja(o, st) : ''}${istorija()}${razlikaMj()}</div>`;
     const na = (sel, ev, f) => box.querySelectorAll(sel).forEach(e => e.addEventListener(ev, () => f(e)));
     const opet = fok => { crtaj(box); const e = fok && box.querySelector(fok); if (e) e.focus({ preventScroll: true }); };
     na('#pk-odjel', 'change', e => { S = { ...novi(), odjel: e.value }; opet('#pk-odjel'); });
+    na('#pk-red', 'change', e => { poredak = e.value; opet('#pk-red'); });
     na('[data-iz]', 'click', e => { const s = e.dataset.iz; if (S.iz !== s) { S.kol = ''; if (S.u === s || !vrstaOd(s).includes(S.u)) S.u = ''; } S.iz = s; S.poruka = null; opet(`[data-iz="${s}"]`); });
     na('[data-u]', 'click', e => { S.u = e.dataset.u; S.poruka = null; opet('#pk-kol'); });
     na('#pk-kol', 'input', e => { S.kol = e.value; pregled(box, o, st); });
@@ -182,11 +191,12 @@
     if (!box.children.length) requestLoadingScreen(TAB + '-content');
     try {
       const ime = currentUser.fullName || '';
-      const [d, pk] = await Promise.all([
-        fetchWithCache(buildApiUrl('stanje-zaliha', { poslovodja: ime }), 'cache_stanje_zaliha_' + (ime || 'all').replace(/\s+/g, '_'), false, 60000), fetchPreklasiranjaCached()]);
+      const [d, pk, sj] = await Promise.all([
+        fetchWithCache(buildApiUrl('stanje-zaliha', { poslovodja: ime }), 'cache_stanje_zaliha_' + (ime || 'all').replace(/\s+/g, '_'), false, 60000), fetchPreklasiranjaCached(), _szLoadSjeca()]);
       if (!d || d.error || !d.odjeli) throw new Error((d && d.error) || 'Podaci nisu dostupni, provjerite vezu.');
       if (!isActiveTab(TAB)) return;
       odjeli = d.odjeli;
+      stanjeZalihaSjeca = sj || stanjeZalihaSjeca;
       preklasiranjaPodaci = (pk && pk.preklasiranja) || [];
       S = S || novi();
       crtaj(box);

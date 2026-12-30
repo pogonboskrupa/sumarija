@@ -3,6 +3,10 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.44
+- Preklasiranje: odjeli se mogu poredati na dva načina. Podrazumijevano je prvi odjel sa zadnjom sječom (uz datum sječe), a drugi izbor je po radilištima, kao do sada.
+- Preklasiranje: objašnjenje na vrhu usklađeno s praksom (klasa se utvrđuje na međustovarištu prije otpreme, može gore ili dolje, primaču ostaje prvobitni prijem).
+
 ## 2.43
 - Preklasiranje sortimenata urađeno iznova (`js/preklasiranje.js`, `css/preklasiranje.css`, testovi `tests/preklasiranje.test.js`; zahtijeva deploy `api-handlers.gs` i `arhiva.gs`):
   - Poslovođa ima tab "Preklasiranje" za svoje odjele, admin podtab u "Stanje zaliha" za sve odjele.
