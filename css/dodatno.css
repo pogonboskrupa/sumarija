@@ -1,0 +1,25 @@
+/* Dodatno (js/dodatno.js) — kartice i boje iz css/nalozi-v3.css */
+#dodatno-content { max-width: none; }
+.dod-g { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); color: var(--nt); }
+.dod-n { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--nm); }
+.dod-g .nv3-al { margin-top: 12px; }
+#dod-box label { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 13px; font-weight: 700; color: var(--nm); }
+#dod-box select, #dod-box input, #dod-box textarea { width: 100%; min-height: 46px; padding: 9px 12px; font: 600 16px/1.4 inherit; font-family: inherit; border: 1px solid var(--nr); border-radius: 10px; background: #fff; color: #14231b; box-sizing: border-box; }
+#dod-box textarea { resize: vertical; }
+.dod-gl { min-height: 46px; margin-top: 12px; border: 0; background: #0b6b4c; color: #fff; border-radius: 12px; padding: 0 26px; font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer; }
+.dod-gl:disabled, .dod-ob:disabled { opacity: .55; cursor: default; }
+.dod-sifra { max-width: 360px; margin: 24px auto; }
+.dod-sifra .dod-gl { width: 100%; }
+.dod-sifra .nv3-al { margin-top: 12px; }
+.dod-f { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.dod-pr { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.dod-pr button, .dod-ob { border: 1px solid var(--nr); background: var(--nk2); color: var(--nt); border-radius: 99px; padding: 9px 15px; font-size: 13.5px; font-weight: 600; font-family: inherit; cursor: pointer; text-align: left; }
+.dod-pr .dod-cip { background: #0b6b4c; border-color: #0b6b4c; color: #fff; }
+.dod-nj { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--nr); border-left: 4px solid var(--nl); border-radius: 11px; background: var(--nk2); font-size: 15px; }
+.dod-opis { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; font-size: 15px; }
+#dod-rez { scroll-margin-top: 130px; }
+.dod-t { overflow-x: auto; }
+.dod-t .ot-table, .dod-t .ot-table td.num { font-size: 14px; }
+#dod-box .dod-t thead th { background: #1e3a5f; color: #fff; }
+.dod-t tfoot td { background: #1e3a5f !important; color: #fff !important; font-weight: 800; }
+@media (max-width: 700px) { .dod-f { grid-template-columns: repeat(2, minmax(0, 1fr)); } #dod-forma .dod-gl { width: 100%; } }

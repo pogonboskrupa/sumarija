@@ -353,6 +353,7 @@
             const anBox = document.getElementById('an-box');
             if (anBox) anBox.innerHTML = ''; // bez podataka prethodnog korisnika
             if (typeof window.preklasiranjeReset === 'function') window.preklasiranjeReset();
+            if (typeof window.dodatnoReset === 'function') window.dodatnoReset();
             if (userType === 'admin' && typeof window.jeTehnolog === 'function' && window.jeTehnolog()) {
                 tabsConfig.splice(1, 0, { id: 'analiza', icon: '📈', label: 'Analiza' });
             }
@@ -619,7 +620,7 @@
                 'pending-unosi-content',
                 'poslovodja-stanje-content',
                 'poslovodja-aktivni-content',
-                'analiza-content', 'poslovodja-preklasiranje-content', 'poslovodja-pocetna-content', 'poslovodja-sjeca-content', 'poslovodja-otprema-content',
+                'analiza-content', 'dodatno-content', 'poslovodja-preklasiranje-content', 'poslovodja-pocetna-content', 'poslovodja-sjeca-content', 'poslovodja-otprema-content',
                 'poslovodja-pregled-content', 'poslovodja-izvjestaj-odjeli-content', 'poslovodja-mjesecni-content', 'poslovodja-unosi-content',
                 'izvjestaji-content', 'izvjestaji-primac-content', 'izvjestaji-otpremac-content',
                 'mjesecni-sortimenti-content', 'stanje-odjela-admin-content',

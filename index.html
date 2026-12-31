@@ -52,6 +52,7 @@
     <link rel="stylesheet" href="css/nalozi-v3.css?v=2.44">
     <link rel="stylesheet" href="css/analiza.css?v=2.44">
     <link rel="stylesheet" href="css/preklasiranje.css?v=2.44">
+    <link rel="stylesheet" href="css/dodatno.css?v=2.44">
 
     <!-- Google Fonts - Inter for numbers, Comfortaa for labels -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,6 +103,7 @@
     <script src="js/nalozi-v3.js?v=2.44" defer></script>
     <script src="js/analiza.js?v=2.44" defer></script>
     <script src="js/preklasiranje.js?v=2.44" defer></script>
+    <script src="js/dodatno.js?v=2.44" defer></script>
     <script>
     // Dispozicije: periferni modul, učitava se tek na klik (ne usporava tab)
     window.otvoriDispozicije = function (force) {
@@ -285,6 +287,7 @@
                                  onclick="event.stopPropagation(); closeUserMenu(); toggleDesktopView();">🖥️ Desktop prikaz</div>
                             <div class="user-menu-item view-toggle-item" id="android-view-btn" title="Prebaci na Android prikaz"
                                  onclick="event.stopPropagation(); closeUserMenu(); toggleAndroidView();">📱 Android prikaz</div>
+                            <div class="user-menu-item" id="dodatno-menu-item" style="display:none;" onclick="event.stopPropagation(); otvoriDodatno();">➕ Dodatno</div>
                             <div class="user-menu-item" id="arhiva-menu-item" onclick="event.stopPropagation(); otvoriArhivuGodina();">📦 Arhiva godina</div>
                             <div class="user-menu-item tema-item" data-tema="svijetla" onclick="event.stopPropagation(); postaviTemu('svijetla');">☀️ Svijetli prikaz</div>
                             <div class="user-menu-item tema-item" data-tema="zeleni" onclick="event.stopPropagation(); postaviTemu('zeleni');">🌿 Sivkasto zeleni prikaz</div>
@@ -2478,6 +2481,8 @@
         <div id="poslovodja-preklasiranje-content" class="container hidden"><div id="prekl-poslovodja" class="pk-box"></div></div>
         <!-- ANALIZA (samo Tehnolog; js/analiza.js) -->
         <div id="analiza-content" class="container hidden"><div id="an-box"></div></div>
+        <!-- DODATNO (samo Tehnolog, iz menija; js/dodatno.js) -->
+        <div id="dodatno-content" class="container hidden"><div id="dod-box"></div></div>
         <div id="poslovodja-pocetna-content" class="container hidden"><div id="nv3-poslovodja" class="nv3-poc"></div></div>
         <div id="poslovodja-sjeca-content" class="container hidden">
             <div class="page-header">

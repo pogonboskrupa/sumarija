@@ -265,6 +265,10 @@ function doPost(e) {
         postData.type,
         postData.imageData
       );
+    } else if (path === 'dodatno-otkljucaj') {
+      return handleDodatnoOtkljucaj(postData);
+    } else if (path === 'dodatno-pitanje') {
+      return handleDodatnoPitanje(postData);
     }
 
     return createJsonResponse({ error: 'Unknown POST path' }, false);
