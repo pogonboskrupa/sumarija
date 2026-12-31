@@ -28,6 +28,7 @@
                 'poslovodja-stanje': 'poslovodja-stanje-content',
                 'poslovodja-aktivni': 'poslovodja-aktivni-content',
                 'analiza': 'analiza-content',
+                'dodatno': 'dodatno-content',
                 'poslovodja-preklasiranje': 'poslovodja-preklasiranje-content',
                 'poslovodja-pocetna': 'poslovodja-pocetna-content',
                 'poslovodja-sjeca': 'poslovodja-sjeca-content',
@@ -216,6 +217,8 @@
                 loadPoslovodjaStanje();
             } else if (tab === 'poslovodja-preklasiranje') {
                 loadPoslovodjaPreklasiranje();
+            } else if (tab === 'dodatno') {
+                loadDodatno();
             } else if (tab === 'analiza') {
                 loadAnaliza();
             } else if (tab === 'poslovodja-pocetna') {

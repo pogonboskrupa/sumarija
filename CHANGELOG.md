@@ -3,6 +3,12 @@
 Verzija se povećava skriptom `scripts/bump-version.sh [minor|major|patch]` (ažurira `VERSION` i `APP_VERSION` u `js/app.js`).
 Dodaj novi unos na vrh uz svaku novu verziju.
 
+## 2.45
+- Novo u meniju iza imena, samo za Tehnologa: "Dodatno" (`js/dodatno.js`, `css/dodatno.css`, `apps-script/dodatno.gs`, testovi `tests/dodatno.test.js`; zahtijeva deploy `dodatno.gs` i `main.gs`). Otvara se šifrom; pet pogrešnih pokušaja zaključava na 15 minuta.
+  - Izvod prijema i otpreme po filterima: period, primač, otpremač, kupac, odjel, radilište, izvođač, poslovođa, sortiment, sa izborom redova i kolona tabele i Excel exportom.
+  - Pitanje slobodnim tekstom preko Gemini ključa. AI samo prevodi pitanje u filter, a količine računa aplikacija. Googleu ide samo tekst pitanja. Ako ime nije jednoznačno, aplikacija pita.
+  - Podešavanja su u Script properties: `DODATNO_SIFRA`, `GEMINI_KLJUC`, opcionalno `GEMINI_MODEL`.
+
 ## 2.44
 - Preklasiranje: odjeli se mogu poredati na dva načina. Podrazumijevano je prvi odjel sa zadnjom sječom (uz datum sječe), a drugi izbor je po radilištima, kao do sada.
 - Preklasiranje: objašnjenje na vrhu usklađeno s praksom (klasa se utvrđuje na međustovarištu prije otpreme, može gore ili dolje, primaču ostaje prvobitni prijem).
